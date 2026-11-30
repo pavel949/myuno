@@ -67,6 +67,8 @@ it.each([
  state.language = language;
  show();
  expect(screen.getByTestId('cinematic-home')).toBeVisible();
+ expect(screen.getByTestId('cinematic-home')).toHaveAttribute('data-home-visual', 'editorial-ds21-20261130');
+ expect(screen.getByRole('heading', { level: 1, name: language === 'en' ? 'Phuket. Your way.' : language === 'ru' ? 'Пхукет. В вашем ритме.' : 'ภูเก็ต ในแบบของคุณ' })).toBeVisible();
  expect(screen.getByText('Existing public header')).toBeVisible();
  expect(screen.queryByRole('button', { name: 'Unified home search' })).toBeNull();
  expect(screen.queryByText('Search shortcuts')).toBeNull();

@@ -466,3 +466,52 @@
 @media (prefers-reduced-motion: reduce) {
   .cinematic-home.home-refined .home-reference-direction { transition: none; }
 }
+
+/* Public editorial homepage only: keep mobile overrides in the final mobile stylesheet.
+   Area cover art is the existing explicitly labelled illustration, not property photography. */
+@media (max-width: 767px) {
+  .cinematic-home.home-refined.home-editorial .home-reference-search .home-search-modes[data-marketplaces] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--section-title-gap);
+  }
+  .cinematic-home.home-refined.home-editorial .home-reference-search .home-search-modes[data-marketplaces] > :is(button, a) {
+    min-height: calc(var(--touch-target) * 1.5);
+    flex-direction: column;
+    gap: .375rem;
+    padding: .375rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-size: var(--home-ui-caption-small);
+    border-radius: var(--bible-radius-control);
+  }
+  .cinematic-home.home-refined.home-editorial :is(.home-locations, .home-services, .home-events, .home-experiences) .home-rail-viewport {
+    display: flex;
+    gap: var(--public-card-gap);
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+  }
+  .cinematic-home.home-refined.home-editorial :is(.home-locations, .home-services, .home-events, .home-experiences) .home-rail-viewport > article {
+    width: auto;
+    min-inline-size: 0;
+    max-width: none;
+    flex: 0 0 72%;
+  }
+  .cinematic-home.home-refined.home-editorial :is(.home-locations, .home-services) .home-rail-controls:not([hidden]) { display: flex; }
+  .cinematic-home.home-refined.home-editorial .home-locations .home-area-cover { display: block; }
+  .cinematic-home.home-refined.home-editorial .home-locations .home-guide-copy {
+    flex-direction: row;
+    align-items: center;
+    padding: var(--section-title-gap);
+    gap: var(--section-title-gap);
+  }
+  .cinematic-home.home-refined.home-editorial .home-locations .home-guide-pin { display: none; }
+  .cinematic-home.home-refined.home-editorial :is(.home-services .home-service-category-card, .home-locations .home-guide-card) {
+    border-radius: var(--bible-radius-card);
+    background: hsl(var(--card));
+    border-color: hsl(var(--border));
+  }
+  .cinematic-home.home-refined.home-editorial .home-locations .home-guide-card h3 { color: hsl(var(--card-foreground)); }
+}
+@media (max-width: 380px) {
+  .cinematic-home.home-refined.home-editorial .home-reference-search .home-search-modes[data-marketplaces] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

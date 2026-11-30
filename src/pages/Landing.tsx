@@ -39,8 +39,8 @@ export default function Landing() {
   const homeV2 = useFeatureFlag('home_v2', false);
 
   return (
-    <div className="cinematic-home premium-home home-refined home-editorial" data-testid="cinematic-home" data-home-variant={homeV2 ? 'v2' : 'classic'} data-home-visual="mobile-grid-20261122">
-      <SEOHead title={t({ ru: 'Жильё и услуги на Пхукете — myUNO', en: 'Your home and life in Phuket — myUNO', th: 'บ้านและชีวิตของคุณในภูเก็ต — myUNO' })} description={t(copy.lead)} />
+    <div className="cinematic-home premium-home home-refined home-editorial" data-testid="cinematic-home" data-home-variant={homeV2 ? 'v2' : 'classic'} data-home-visual="editorial-ds21-20261130">
+      <SEOHead title={t({ ru: 'Жильё и услуги на Пхукете — myUNO', en: 'Phuket rentals, property, experiences & services | myUNO', th: 'บ้านและชีวิตของคุณในภูเก็ต — myUNO' })} description={t(copy.lead)} />
       <a href="#home-main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[170] focus:bg-background focus:px-4 focus:py-3 focus:text-foreground focus:ring-2 focus:ring-ring" onClick={(event) => { event.preventDefault(); document.getElementById('home-main')?.focus(); }}>{t({ ru: 'Перейти к содержимому', en: 'Skip to content', th: 'ข้ามไปยังเนื้อหา' })}</a>
       <ConsumerTopBar />
       <main id="home-main" tabIndex={-1} className="outline-none">
@@ -88,7 +88,7 @@ export default function Landing() {
         </div>
       </footer>
       <BottomBar role={publicNavigationRole} aria-label={t({ ru: 'Основная навигация', en: 'Main navigation', th: 'เมนูหลัก' })} />
-      <ConciergeHelpSheet open={requestOpen} onOpenChange={setRequestOpen} topic="property" />
+      <ConciergeHelpSheet open={requestOpen} onOpenChange={setRequestOpen} topic="general" />
     </div>
   );
 }
