@@ -40,7 +40,7 @@ const virtual = {
  '@/components/layout/AppLayout': `import React from'react';export const AppLayout=({children})=><main data-canvas="consumer"><header style={{height:'var(--consumer-header-height,56px)',padding:'8px 16px',background:'#0A2240',color:'white',fontSize:12}}>MyUno · QA ONLY · Тестовые предложения · настоящая карта Пхукета</header>{children}</main>;`,
  '@/components/map/PoiClaimSheet': `export const PoiClaimSheet=()=>null;`,
  // Preserve production style/layers. Rewrite only static asset origins to local mirrors.
- 'maplibre-gl': `import real from '${root}/node_modules/maplibre-gl/dist/maplibre-gl.js';
+ 'maplibre-gl': `import * as real from '${root}/node_modules/maplibre-gl/dist/maplibre-gl.mjs';
  class FixtureMap extends real.Map{constructor(options){
    const style=structuredClone(options.style);
    if(!style?.sources?.omt?.url?.startsWith('pmtiles://'))throw Error('Expected production PMTiles style');
@@ -49,7 +49,7 @@ const virtual = {
    super({...options,style});window.fixtureMap=this;window.fixtureMapErrors=[];
    this.on('error',event=>window.fixtureMapErrors.push(String(event.error?.message||event.error)));
  }}
- export default {...real,Map:FixtureMap};`,
+ export * from '${root}/node_modules/maplibre-gl/dist/maplibre-gl.mjs'; export {FixtureMap as Map};`,
 };
 const entry=`import React from'react';import{createRoot}from'react-dom/client';import{MemoryRouter,useLocation}from'react-router-dom';import MapView from'${root}/src/pages/MapView.tsx';
  function Fixture(){const loc=useLocation();return <><output hidden data-testid="location">{loc.pathname+loc.search}</output><MapView/></>}
@@ -61,7 +61,7 @@ const bundle = await build({stdin:{contents:entry,loader:'tsx',resolveDir:root},
    if(args.path.startsWith('@/')){const base=path.join(root,'src',args.path.slice(2));const resolved=[base,base+'.ts',base+'.tsx',path.join(base,'index.ts'),path.join(base,'index.tsx')].find(p=>existsSync(p)&&statSync(p).isFile());if(!resolved)throw Error('Unresolved '+args.path);return{path:resolved};}
  });b.onLoad({filter:/.*/,namespace:'fixture'},args=>({contents:virtual[args.path],loader:'tsx',resolveDir:root}));}}]});
 const inputs=Object.keys(bundle.metafile.inputs);
-for(const required of ['src/pages/MapView.tsx','src/components/map/MapLibreMap.tsx','node_modules/maplibre-gl/dist/maplibre-gl.js','src/components/map/MapListBottomSheet.tsx','src/hooks/useMapListSync.ts']){
+for(const required of ['src/pages/MapView.tsx','src/components/map/MapLibreMap.tsx','node_modules/maplibre-gl/dist/maplibre-gl.mjs','src/components/map/MapListBottomSheet.tsx','src/hooks/useMapListSync.ts']){
  if(!inputs.includes(required))throw Error('Real component missing: '+required);
 }
 if(inputs.some(p=>p==='src/integrations/supabase/client.ts'))throw Error('Production client bundled');

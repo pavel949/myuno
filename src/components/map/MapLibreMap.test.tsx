@@ -15,7 +15,7 @@ const mock = vi.hoisted(() => ({
   elements: [] as HTMLElement[],
 }));
 vi.mock('@/contexts/LanguageContext', () => ({ useLanguage: () => ({ language: 'ru' }) }));
-vi.mock('maplibre-gl', () => ({ default: {
+vi.mock('maplibre-gl', () => ({
   Map: class {
     constructor(options: Record<string, unknown>) {
       mock.options.push(options);
@@ -43,7 +43,7 @@ vi.mock('maplibre-gl', () => ({ default: {
   NavigationControl: class {},
   ScaleControl: class {},
   addProtocol: vi.fn(),
-} }));
+}));
 
 const center = { lat: 7.98, lng: 98.31 };
 const markers = [

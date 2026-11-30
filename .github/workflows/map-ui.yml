@@ -3,6 +3,9 @@ on:
   pull_request:
     branches: [main]
     paths:
+      - 'package.json'
+      - 'package-lock.json'
+      - 'bun.lock'
       - 'src/pages/MapView*'
       - 'src/components/map/**'
       - 'src/hooks/useExploreLayers*'

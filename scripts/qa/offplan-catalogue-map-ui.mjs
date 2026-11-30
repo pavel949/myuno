@@ -79,7 +79,7 @@ const sources = [
   'src/components/property/OffplanProjectMap.tsx', 'src/components/map/MapLibreMap.tsx',
   'src/components/property/OffplanProjectCard.tsx', 'src/hooks/useProjectDocuments.ts',
 ];
-for (const file of [...sources, 'node_modules/maplibre-gl/dist/maplibre-gl.js']) assert(inputs.some(input => input === file || input.endsWith('/' + file)), 'Missing actual source: ' + file);
+for (const file of [...sources, 'node_modules/maplibre-gl/dist/maplibre-gl.mjs']) assert(inputs.some(input => input === file || input.endsWith('/' + file)), 'Missing actual source: ' + file);
 assert(!inputs.includes('src/integrations/supabase/client.ts'), 'Live Supabase client bundled');
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const receipt = {
