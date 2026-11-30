@@ -70,3 +70,5 @@ Navigation fixture drift from accepted `00924ea2c` is also repaired: all 76 cons
 
 The wide public layout fixture also compiles/serves the installed module worker explicitly, rather than letting esbuild treat Vite’s `?worker&url` import as executable worker code. Its actual-map-ready assertions remain intact. The final-head remote wide-layout result remains pending.
 The long design browser job is split into independent foundation/portal and journey jobs. Every previous test command is retained; shared compilation is repeated from the same head. The existing `isolated-ui` final gate now requires core, journeys and discovery to succeed. Its actual shell gate was checked against all 64 success/failure/cancelled/skipped combinations; only three successes admit the gate. Per-case assertions and timeouts were not relaxed.
+
+The original `isolated-core` check name remains an aggregate over both foundation and journey jobs, so an existing required-core rule still covers every former core scenario. Its actual shell gate rejected all non-success combinations in 16 simulated outcomes; `isolated-ui` still requires the full core and discovery result.
