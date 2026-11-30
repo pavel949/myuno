@@ -228,7 +228,14 @@ async def main():
                 await page.clock.set_fixed_time(datetime(2027, 5, 11, 12, tzinfo=timezone.utc))
                 try:
                     await page.goto(f'http://localhost:8080/fixture?lang={lang}', wait_until='domcontentloaded')
-                    await expect(page.locator('.home-rail-viewport')).to_have_count(6)
+                    await expect(page.locator('.home-rail-viewport')).to_have_count(7)
+                    for section in ['home-events','home-properties','home-experiences','home-sale-band','premium-newbuilds','home-services','home-locations']:
+                        await expect(page.locator(f'.{section} .home-rail-viewport')).to_have_count(1)
+                    await expect(page.locator('.home-events .home-rail article')).to_have_count(6)
+                    event_link=page.locator('.home-events .home-rail article a').first
+                    await expect(event_link).to_have_attribute('href', '/events/event-0')
+                    await event_link.click()
+                    await expect(page.get_by_test_id('location')).to_have_text('/events/event-0')
                     assert await page.evaluate('document.documentElement.scrollWidth <= innerWidth'), f'Page overflow {lang} {width}'
                     rental_heading = await page.locator('#home-stays-title').bounding_box()
                     purchase_heading = await page.locator('#home-newbuilds-title').bounding_box()
@@ -261,6 +268,11 @@ async def main():
 
                     # Editorial guide/service grids and horizontal listing rails keep their distinct layouts.
                     grid_sections=0;tested_controls=0
+                    if width<768:
+                        for area in ['home-services','home-locations','home-events','home-experiences']:
+                            rail=page.locator(f'.{area} .home-rail-viewport')
+                            assert await rail.evaluate('(el)=>getComputedStyle(el).display==="flex" && el.scrollWidth>el.clientWidth'), area
+                        await expect(page.locator('.home-locations .home-area-cover').first).to_be_visible()
                     for index, rail in enumerate(await page.locator('.home-rail-viewport').all()):
                         # Earlier media checks naturally reveal later service cards. Establish the tested start through the public keyboard contract.
                         await rail.focus();await rail.press('Home')
@@ -311,7 +323,7 @@ async def main():
                     # Native touch swipe tested through Chromium's input protocol.
                     if width < 768:
                         session = await context.new_cdp_session(page)
-                        for area in ['home-properties', 'premium-newbuilds', 'home-experiences']:
+                        for area in ['home-properties', 'premium-newbuilds', 'home-experiences', 'home-events', 'home-services', 'home-locations']:
                             rail = page.locator(f'.{area} .home-rail-viewport')
                             await rail.evaluate("""el => {
                                 el.scrollIntoView({block:'center', inline:'nearest', behavior:'instant'});
@@ -373,7 +385,7 @@ async def main():
                     await page.locator('.home-hero-banner').scroll_into_view_if_needed()
                     await page.screenshot(path=str(OUTPUT/f'{lang}-{width}-homepage.png'), full_page=True)
                     assert not errors, errors
-                    results.append({'language':lang,'width':width,'state':'data','pageOverflow':False,'sections':6,'gridSections':grid_sections,'keyboardControlledRails':tested_controls,'swipe':width<768,'nativeMobileTap':width<768,'verifiedMarketplaceEntries':4,'errors':errors})
+                    results.append({'language':lang,'width':width,'state':'data','pageOverflow':False,'sections':7,'gridSections':grid_sections,'keyboardControlledRails':tested_controls,'swipe':width<768,'nativeMobileTap':width<768,'verifiedMarketplaceEntries':4,'errors':errors})
                     print(json.dumps({'completed':len(results),'language':lang,'width':width,'seconds':round(time.monotonic()-case_started,2)}),flush=True)
                 except Exception:
                     await page.screenshot(path=str(OUTPUT/f"failure-{lang}-{width}.png"),full_page=True)
@@ -393,9 +405,10 @@ async def main():
             assert await page.evaluate('document.documentElement.scrollWidth<=innerWidth')
             if state=='error':
                 await expect(page.get_by_role('alert')).to_have_count(6)
-                communities = page.locator('#rental-communities')
-                await expect(communities.get_by_role('alert')).to_contain_text('Communities could not be loaded')
-                await expect(communities.get_by_role('button',name='Try again')).to_be_visible()
+                events = page.locator('.home-events')
+                await expect(events.get_by_role('alert')).to_be_visible()
+                await expect(events.get_by_role('button',name='Try again')).to_be_visible()
+                await expect(events.get_by_role('link',name='All events')).to_have_attribute('href','/events')
                 await page.locator('.home-properties').get_by_role('button',name='Try again').click()
                 assert await page.evaluate('window.fixtureRetries') == 1
                 assert 'No published' not in await page.locator('body').inner_text()
