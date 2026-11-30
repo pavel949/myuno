@@ -81,6 +81,45 @@ jobs:
         run: DS_PORTALS_CSS="$GITHUB_WORKSPACE/artifacts/design-system/core/pms/normal.css" DS_PORTALS_OUTPUT="$GITHUB_WORKSPACE/artifacts/design-system/portals" node scripts/qa/design-system-portals.mjs
         env:
           NODE_OPTIONS: --require ./scripts/qa/local-network-only.cjs
+      - name: Retain synthetic UI evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: design-system-core-${{ github.sha }}
+          path: |
+            artifacts/design-system
+            artifacts/ux-clarity
+          if-no-files-found: warn
+          retention-days: 14
+  isolated-journeys:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      VITE_SUPABASE_URL: http://127.0.0.1:54321
+      VITE_SUPABASE_PUBLISHABLE_KEY: isolated-verification-placeholder
+      VITE_SUPABASE_PROJECT_ID: isolated-verification
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install isolated browser dependencies
+        run: |
+          npm ci
+          python -m pip install playwright==1.55.0
+          python -m playwright install --with-deps chromium
+      - name: Guard authored theme sources
+        run: |
+          npm run design:check
+          node --test scripts/design-system-audit.test.mjs scripts/design-system-adoption-register.test.mjs scripts/v4-foundation.test.mjs
+          node scripts/design-system-adoption-register.mjs --check
+        env:
+          NODE_OPTIONS: --require ./scripts/qa/local-network-only.cjs
+      - name: Compile public PMS admin acceptance assets
+        run: node scripts/qa/design-system-convergence.mjs artifacts/design-system/core
+        env:
+          NODE_OPTIONS: --require ./scripts/qa/local-network-only.cjs
       - name: Shared forms dialogs and canonical spacing
         run: SHARED_SURFACES_CSS_FILE="$GITHUB_WORKSPACE/artifacts/design-system/core/pms/normal.css" SHARED_SURFACES_OUTPUT="$GITHUB_WORKSPACE/artifacts/design-system/shared" node scripts/qa/shared-surfaces-ui.mjs
         env:
@@ -133,7 +172,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: design-system-core-${{ github.sha }}
+          name: design-system-journeys-${{ github.sha }}
           path: |
             artifacts/design-system
             artifacts/ux-clarity
@@ -203,14 +242,16 @@ jobs:
   isolated-ui:
     # Preserve one fail-closed gate while independent fixtures run on separate runners.
     if: always()
-    needs: [isolated-core, isolated-discovery]
+    needs: [isolated-core, isolated-journeys, isolated-discovery]
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     steps:
       - name: Require every isolated browser shard
         env:
           CORE_RESULT: ${{ needs.isolated-core.result }}
+          JOURNEYS_RESULT: ${{ needs.isolated-journeys.result }}
           DISCOVERY_RESULT: ${{ needs.isolated-discovery.result }}
         run: |
           test "$CORE_RESULT" = success
+          test "$JOURNEYS_RESULT" = success
           test "$DISCOVERY_RESULT" = success
