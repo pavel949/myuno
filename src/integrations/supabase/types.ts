@@ -11357,6 +11357,7 @@ export type Database = {
       }
       life_tasks: {
         Row: {
+          category_id: string | null
           code: string
           created_at: string
           id: string
@@ -11369,6 +11370,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          category_id?: string | null
           code: string
           created_at?: string
           id?: string
@@ -11381,6 +11383,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          category_id?: string | null
           code?: string
           created_at?: string
           id?: string
@@ -11393,6 +11396,20 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "life_tasks_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "life_tasks_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "v_provider_catalog_match"
+            referencedColumns: ["category_id"]
+          },
           {
             foreignKeyName: "life_tasks_life_scenario_id_fkey"
             columns: ["life_scenario_id"]

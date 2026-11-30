@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ConciergeHelpSheet } from '@/components/concierge/ConciergeHelpSheet';
 import { APP_ROUTES } from '@/lib/config/routes';
+import { LifeTaskOfferings } from './LifeTaskOfferings';
 import { LifeOsPageHeader, LIFE_OS_CONTAINER, LIFE_OS_SECTION_TITLE } from './LifeOsPageHeader';
 
 export default function LifeScenarioPage() {
@@ -49,6 +50,7 @@ export default function LifeScenarioPage() {
               <span className="font-mono text-sm text-muted-foreground">{String(i + 1).padStart(2, '0')}</span>
               <span className="font-medium text-foreground">{taskTitle(t)}</span>
             </div>
+            {t.category && <LifeTaskOfferings category={t.category} isRu={isRu} />}
             <div className="flex flex-wrap gap-2">
               <Button variant="outline" className="min-h-11" onClick={() => setTask(t)}>{isRu ? 'Отправить заявку' : 'Send a request'}<ArrowRight className="size-4" aria-hidden="true" /></Button>
             </div>
