@@ -23,6 +23,7 @@ vi.mock('@/components/home/HomeDiscoveryPreview', () => ({
 }));
 vi.mock('@/components/home/HomePopulatedProjects', () => ({ HomePopulatedProjects: () => <section aria-label="Project gallery">Populated public projects</section> }));
 vi.mock('@/components/property/RentalCommunities', () => ({ RentalCommunities: () => <section>Vacation rental communities</section> }));
+vi.mock('@/components/home/HomeEventsPreview', () => ({ HomeEventsPreview: () => <section>Upcoming published events</section> }));
 vi.mock('@/components/home/HomeCatalogGalleries', () => ({ HomeLocationGallery: () => null, HomeExperienceGallery: () => <section>Published experiences</section>, HomeServiceGallery: () => <section>Service categories</section> }));
 vi.mock('@/hooks/useProperties', () => ({ useProperties: () => ({ data: [], isLoading: false, isError: false }) }));
 vi.mock('@/components/property/PropertyListingCard', () => ({ PropertyListingCard: () => null }));
@@ -96,13 +97,14 @@ it('reserves the shared mobile bar height and safe area below the footer, with n
  expect(tokens).toMatch(/@media \(min-width: 768px\)[\s\S]*--bottom-nav-h:\s*0px/);
 });
 
-it('uses one choice layer, groups property before island services and keeps consumer out of partner block', () => {
+it('uses one choice layer, leads with events and keeps consumer out of partner block', () => {
  show();
  const main = screen.getByRole('main');
- expect(within(main).getByRole('link', { name: /Homes for sale.*10,000,000/ })).toHaveAttribute('href', '/property/search?mode=buy&maxPrice=10000000');
- expect(main.textContent!.indexOf('Published housing')).toBeLessThan(main.textContent!.indexOf('Published sale homes'));
- expect(main.textContent!.indexOf('Published new developments')).toBeLessThan(main.textContent!.indexOf('Service categories'));
- expect(main.textContent!.indexOf('Published new developments')).toBeLessThan(main.textContent!.indexOf('Published experiences'));
+ expect(within(main).queryByRole('link', { name: /Homes for sale.*10,000,000/ })).toBeNull();
+ const order = ['Upcoming published events', 'Published housing', 'Published experiences', 'Published sale homes', 'Published new developments', 'Service categories'];
+ const positions = order.map(label => main.textContent!.indexOf(label));
+ expect(positions.every(position => position >= 0)).toBe(true);
+ expect(positions).toEqual([...positions].sort((a, b) => a - b));
  const partners = screen.getByRole('region', { name: 'For owners and partners' });
  expect(within(partners).queryByText('I need a home or service')).toBeNull();
  expect(within(partners).getByRole('link', { name: /I own property/ })).toHaveAttribute('href', '/owner/onboarding');

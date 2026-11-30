@@ -89,12 +89,11 @@ const AREA_GUIDES = [
 export function HomeLocationGallery() {
   const { language } = useLanguage();
   const t = (value: LangValues) => pickLang(language, value);
-  return <HomeGallery id="home-locations-title" className="home-locations" title={t({ ru: 'Районы Пхукета', en: 'Phuket areas', th: 'ย่านในภูเก็ต' })}
-    description={t({ ru: 'Сначала познакомьтесь с районом, затем выбирайте жильё.', en: 'Get to know an area before choosing a home.', th: 'ทำความรู้จักย่านก่อนเลือกที่พัก' })}
+  return <HomeGallery id="home-locations-title" className="home-locations" title={t({ ru: 'Найдите свой район', en: 'Find your neighbourhood', th: 'ค้นหาย่านที่ใช่' })}
     href={R.AREA_INDEX} linkLabel={t({ ru: 'Все районы', en: 'All areas', th: 'ทุกย่าน' })}>
     {AREA_GUIDES.map(area => { const cover = homeAreaCover(area.slug); return <article className="home-guide-card" key={area.slug}><Link className="home-area-guide-link" to={R.AREA_DETAIL(area.slug)}>
       <div className="home-area-cover"><img src={cover.src} alt={t(area.name)} width="640" height="360" loading="lazy" decoding="async" />{cover.kind === 'illustration' && <span className="home-area-cover-label">{t({ ru: 'Иллюстрация', en: 'Illustration', th: 'ภาพประกอบ' })}</span>}</div>
-      <div className="home-guide-copy"><MapPin className="home-guide-pin" size={22} aria-hidden="true" /><h3>{t(area.name)}</h3><p>{t({ ru: 'Знакомство с районом', en: 'Explore the area guide', th: 'ทำความรู้จักย่าน' })}</p>
+      <div className="home-guide-copy"><MapPin className="home-guide-pin" size={22} aria-hidden="true" /><h3>{t(area.name)}</h3>
       <span>{t({ ru: 'О районе', en: 'Area guide', th: 'คู่มือย่าน' })}<ArrowRight size={16} aria-hidden="true" /></span></div>
     </Link></article>; })}
   </HomeGallery>;
@@ -115,9 +114,9 @@ export function HomeExperienceGallery() {
     return image ? [{ item, image }] : [];
   }).slice(0, 12);
   const title = t({
-    ru: 'За пределами дома',
-    en: 'More of the island',
-    th: 'สัมผัสประสบการณ์บนเกาะ',
+    ru: 'Откройте Пхукет',
+    en: 'Discover Phuket',
+    th: 'ค้นพบภูเก็ต',
   });
   const state = isLoading || error || !preview.length ? (
     <>
@@ -127,7 +126,6 @@ export function HomeExperienceGallery() {
     </>
   ) : undefined;
   return <HomeGallery id="home-experiences-title" className="home-catalog home-experiences" title={title}
-    description={t({ ru: 'Идеи для прогулок и отдыха на острове.', en: 'Explore activities around the island.', th: 'กิจกรรมและไอเดียสำหรับพักผ่อนบนเกาะ' })}
     href={R.EXPERIENCES} linkLabel={t({ ru: 'Все впечатления', en: 'All experiences', th: 'ประสบการณ์ทั้งหมด' })} state={state}>
     {preview.map(({ item, image }) => (
       <article className="home-catalog-card" key={item.id}>
@@ -163,11 +161,10 @@ export function HomeServiceGallery() {
   // The shared catalog's static fallback is useful for app navigation, but is
   // not evidence of a live category. Keep loading/error/empty explicit here.
   const categories = catalog.isFromDB ? homeServiceCategories(catalog.categories) : [];
-  const title = t({ ru: 'Услуги для жизни и отдыха', en: 'Services for life and leisure', th: 'บริการสำหรับชีวิตและการพักผ่อน' });
+  const title = t({ ru: 'Жизнь проще', en: 'Life made easier', th: 'ชีวิตที่ง่ายขึ้น' });
   // Static taxonomy fallback is never promoted to published supply.
 
   return <><HomeGallery id="home-services-title" className="home-services marketplace-home-categories" title={title}
-    description={t({ ru: 'Выберите задачу — подробности и условия внутри.', en: 'Choose what you need, then check details and terms.', th: 'เลือกสิ่งที่ต้องการ แล้วดูรายละเอียดและเงื่อนไข' })}
     href={R.GOAL_SERVICES} linkLabel={t({ ru: 'Все категории', en: 'All categories', th: 'ทุกหมวดหมู่' })}
     state={!catalog.isLoading && !catalog.error && !categories.length ? <p className="home-catalog-state">{t({ ru: 'Подборка появится после публикации категорий. Полный каталог доступен по ссылке.', en: 'The preview will appear when categories are published. Explore the full catalogue using the link.', th: 'ตัวอย่างจะแสดงเมื่อเผยแพร่หมวดหมู่ ดูรายการทั้งหมดได้จากลิงก์' })}</p> : catalog.isLoading || catalog.error ? <CatalogState loading={catalog.isLoading} error={Boolean(catalog.error)} retry={catalog.refetch}
       empty={{ ru: 'Нет категорий для просмотра', en: 'No categories to explore', th: 'ยังไม่มีหมวดหมู่' }} /> : undefined}>

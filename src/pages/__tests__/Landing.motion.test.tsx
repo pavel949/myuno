@@ -16,6 +16,7 @@ vi.mock('@/components/legal/LegalEntityInfo', () => ({ LegalCopyright: () => nul
 vi.mock('@/components/concierge/ConciergeHelpSheet', () => ({ ConciergeHelpSheet: () => null }));
 vi.mock('@/components/home/HomeSearchEntry', () => ({ HomeSearchEntry: () => null, HomePlanLinks: () => null }));
 vi.mock('@/components/home/HomePopulatedProjects', () => ({ HomePopulatedProjects: () => null }));
+vi.mock('@/components/home/HomeEventsPreview', () => ({ HomeEventsPreview: () => <section>Upcoming published events</section> }));
 vi.mock('@/components/home/HomeCatalogGalleries', () => ({ HomeLocationGallery: () => null, HomeExperienceGallery: () => null, HomeServiceGallery: () => null }));
 vi.mock('@/components/home/HomeDiscoveryPreview', () => ({
   HomeHousingPreview: () => null,

@@ -1,6 +1,6 @@
 import { useId, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, Users } from 'lucide-react';
+import { ArrowRight, Users, BedDouble, Building2, Compass, Wrench } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { usePropertyFilterOptions } from '@/hooks/usePropertyFilterOptions';
 import { usePropertyQuickFilters } from '@/hooks/usePropertyQuickFilters';
@@ -102,13 +102,14 @@ export function HomeDiscoverySearch({ rentalOnly = false, hideModeSwitch = false
       {!rentalOnly && !hideModeSwitch && <div className="home-search-modes" data-marketplaces={allowActivities || undefined} role="group" aria-label={allowActivities ? t({ ru: 'Маркетплейсы myUNO', en: 'myUNO marketplaces', th: 'มาร์เก็ตเพลส myUNO' }) : t({ ru: 'Аренда или покупка', en: 'Rent or buy', th: 'เช่าหรือซื้อ' })}>
         {modes.map(value => (
           <button key={value} type="button" aria-pressed={mode === value} onClick={() => setMode(value)}>
-            {t(modeLabels[value])}
+            {allowActivities && (value === 'rent' ? <BedDouble className="size-5 shrink-0" aria-hidden="true" /> : value === 'buy' ? <Building2 className="size-5 shrink-0" aria-hidden="true" /> : null)}
+            <span>{t(modeLabels[value])}</span>
           </button>
         ))}
         {allowActivities && (
           <>
-            <Link className="ds-focus" to={APP_ROUTES.EXPERIENCES}>{t({ ru: 'Впечатления', en: 'Experiences', th: 'ประสบการณ์' })}</Link>
-            <Link className="ds-focus" to={APP_ROUTES.GOAL_SERVICES}>{t({ ru: 'Сервисы', en: 'Services', th: 'บริการ' })}</Link>
+            <Link className="ds-focus" to={APP_ROUTES.EXPERIENCES}><Compass className="size-5 shrink-0" aria-hidden="true" /><span>{t({ ru: 'Впечатления', en: 'Experiences', th: 'ประสบการณ์' })}</span></Link>
+            <Link className="ds-focus" to={APP_ROUTES.GOAL_SERVICES}><Wrench className="size-5 shrink-0" aria-hidden="true" /><span>{t({ ru: 'Сервисы', en: 'Services', th: 'บริการ' })}</span></Link>
           </>
         )}
       </div>}
