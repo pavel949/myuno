@@ -487,11 +487,11 @@
   grid-column: 1 / -1;
 }
 .cinematic-home.home-editorial .home-hero-search .home-search-modes[data-marketplaces] > :is(button, a) {
-  flex-direction: column;
-  gap: .375rem;
+  flex-direction: row;
+  gap: var(--section-title-gap);
   margin: 0;
   min-inline-size: 0;
-  min-block-size: calc(var(--touch-target) * 1.5);
+  min-block-size: var(--touch-target);
   padding: .5rem;
   border-radius: var(--bible-radius-control);
   overflow-wrap: anywhere;
