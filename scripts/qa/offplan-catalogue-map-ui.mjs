@@ -36,6 +36,7 @@ const docs = [
   { ...doc, id: 'wrong-project-doc', title: 'Other project fixture', project_id: 'synthetic-other' },
 ];
 const virtual = {
+  'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url': "export default '/maplibre-worker.mjs';",
   '@/contexts/LanguageContext': "export const useLanguage=()=>({language:'en',t:key=>key});",
   '@/contexts/CurrencyContext': "export const useCurrency=()=>({formatPrice:n=>String(n),currency:'THB'});",
   '@/contexts/AuthContext': 'export const useAuth=()=>({user:null,session:null,isLoading:false});',
@@ -56,14 +57,17 @@ const virtual = {
   };`,
 };
 const entry = `import React from'react';import{createRoot}from'react-dom/client';import{BrowserRouter,Routes,Route}from'react-router-dom';import{QueryClient,QueryClientProvider}from'@tanstack/react-query';import Index from'@/pages/property/OffplanIndex';import Detail from'@/pages/property/OffplanDetail';import{APP_ROUTES}from'@/lib/config/routes';const qc=new QueryClient({defaultOptions:{queries:{retry:false}}});createRoot(document.getElementById('root')).render(<QueryClientProvider client={qc}><BrowserRouter future={{v7_startTransition:true,v7_relativeSplatPath:true}}><main><Routes><Route path={APP_ROUTES.OFFPLAN_SEARCH} element={<Index/>}/><Route path={APP_ROUTES.OFFPLAN_DETAIL(':id')} element={<Detail/>}/></Routes></main></BrowserRouter></QueryClientProvider>);`;
+// Compile the actual installed module worker, with its real shared dependencies.
+await build({entryPoints:[path.join(root,'node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs')],bundle:true,format:'esm',outfile:path.join(output,'maplibre-worker.mjs')});
 const result = await build({
   stdin: { contents: entry, loader: 'tsx', resolveDir: root },
   outfile: path.join(output, 'fixture.js'), bundle: true, format: 'esm', jsx: 'automatic', metafile: true,
   define: { 'process.env.NODE_ENV': '"production"', 'import.meta.env.VITE_PHUKET_PMTILES_URL': JSON.stringify(origin + '/phuket.pmtiles'), 'import.meta.env.DEV': 'false' },
   loader: { '.svg': 'file', '.png': 'file', '.webp': 'file' },
   plugins: [{ name: 'offplan-browser-synthetic', setup(bundle) {
-    bundle.onResolve({ filter: /^@\// }, ({ path: spec }) => {
+    bundle.onResolve({ filter: /.*/ }, ({ path: spec }) => {
       if (Object.hasOwn(virtual, spec)) return { path: spec, namespace: 'fixture' };
+      if (!spec.startsWith('@/')) return;
       const lookup = path.join(root, 'src', spec.slice(2));
       const file = [lookup, lookup + '.ts', lookup + '.tsx', path.join(lookup, 'index.ts'), path.join(lookup, 'index.tsx')]
         .find(candidate => existsSync(candidate) && statSync(candidate).isFile());
@@ -79,7 +83,7 @@ const sources = [
   'src/components/property/OffplanProjectMap.tsx', 'src/components/map/MapLibreMap.tsx',
   'src/components/property/OffplanProjectCard.tsx', 'src/hooks/useProjectDocuments.ts',
 ];
-for (const file of [...sources, 'node_modules/maplibre-gl/dist/maplibre-gl.js']) assert(inputs.some(input => input === file || input.endsWith('/' + file)), 'Missing actual source: ' + file);
+for (const file of [...sources, 'node_modules/maplibre-gl/dist/maplibre-gl.mjs']) assert(inputs.some(input => input === file || input.endsWith('/' + file)), 'Missing actual source: ' + file);
 assert(!inputs.includes('src/integrations/supabase/client.ts'), 'Live Supabase client bundled');
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const receipt = {
@@ -118,6 +122,7 @@ try {
       if (routes.includes(url.pathname)) return route.fulfill({ contentType: 'text/html', body: html });
       if (url.pathname === '/favicon.ico') return route.fulfill({ status: 204 });
       if (url.pathname === '/fixture.svg') return route.fulfill({ contentType: 'image/svg+xml', body: cover });
+      if (url.pathname === '/maplibre-worker.mjs') return route.fulfill({path:path.join(output,'maplibre-worker.mjs'),contentType:'text/javascript'});
       if (url.pathname === '/fixture.js' || url.pathname === '/fixture.css') return route.fulfill({ path: path.join(output, url.pathname.slice(1)) });
       if (url.pathname === '/phuket.pmtiles') {
         const match = /^bytes=(\d+)-(\d*)$/.exec(req.headers().range || '');

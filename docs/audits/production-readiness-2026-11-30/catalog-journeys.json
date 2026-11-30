@@ -1,0 +1,54 @@
+[
+  {
+    "path": "/experiences",
+    "width": 390,
+    "category_controls": 6,
+    "selected_name": "Parks & attractions",
+    "selected_id": "parks",
+    "selected_url": "https://www.myuno.app/experiences?group=parks",
+    "search_url": "https://www.myuno.app/experiences?q=zz-audit-unmatched-20261130",
+    "search_retained": "zz-audit-unmatched-20261130",
+    "alerts": [],
+    "errors": [],
+    "outcome": "PASS"
+  },
+  {
+    "path": "/discover/services",
+    "width": 390,
+    "category_controls": 6,
+    "selected_name": "Home & Living",
+    "selected_id": "cat-home-living",
+    "selected_url": "https://www.myuno.app/discover/services?category=cat-home-living",
+    "search_url": "https://www.myuno.app/discover/services?q=zz-audit-unmatched-20261130",
+    "search_retained": "zz-audit-unmatched-20261130",
+    "alerts": [],
+    "errors": [],
+    "outcome": "PASS"
+  },
+  {
+    "path": "/experiences",
+    "width": 1440,
+    "category_controls": 6,
+    "selected_name": "Parks & attractions",
+    "selected_id": "parks",
+    "selected_url": "https://www.myuno.app/experiences?group=parks",
+    "search_url": "https://www.myuno.app/experiences?q=zz-audit-unmatched-20261130",
+    "search_retained": "zz-audit-unmatched-20261130",
+    "alerts": [],
+    "errors": [],
+    "outcome": "PASS"
+  },
+  {
+    "path": "/discover/services",
+    "width": 1440,
+    "category_controls": 6,
+    "selected_name": "Home & Living",
+    "selected_id": "cat-home-living",
+    "selected_url": "https://www.myuno.app/discover/services?category=cat-home-living",
+    "search_url": "https://www.myuno.app/discover/services?q=zz-audit-unmatched-20261130",
+    "search_retained": "zz-audit-unmatched-20261130",
+    "alerts": [],
+    "errors": [],
+    "outcome": "PASS"
+  }
+]

@@ -2777,7 +2777,7 @@
     },
     {
       "file": "src/components/admin/lifeos/LifeOSStructureTab.tsx",
-      "sha256": "59b1dc2c7e24989c5bb4e217d2b5feb1592654443b73b88be5a2cc9a8f235c3c",
+      "sha256": "92416127a27543524332f6bb2dcc5a6a4d946f3d2f6449344b9f861a6df1778a",
       "directRouteDeclarations": [],
       "runtime": "NOTTESTED",
       "visual": "NOTTESTED",
@@ -8579,7 +8579,7 @@
     },
     {
       "file": "src/components/navigation/v3/LifeScenarioPage.tsx",
-      "sha256": "a4536510341abfad56591120a5508e5bc26e0cc9b7d24d2f1c5b4ed4f3f53b65",
+      "sha256": "54b164bb464ff56cecfaa71989f5123e8cc5e370f1f54800709e53b3396633b7",
       "directRouteDeclarations": [
         {
           "id": "d8d947e6f56f1515",
@@ -8596,7 +8596,7 @@
           "source": "@/components/ui/button",
           "instances": 1,
           "lines": [
-            55
+            58
           ]
         }
       ]
@@ -8875,6 +8875,120 @@
           "lines": [
             118,
             121
+          ]
+        }
+      ]
+    },
+    {
+      "file": "src/components/owner-portal/OwnerStaysTab.tsx",
+      "sha256": "071b95a760983f9b2a737cb18d09688bf3e5f1f42d46db24086ec7ea26a37f95",
+      "directRouteDeclarations": [],
+      "runtime": "NOTTESTED",
+      "visual": "NOTTESTED",
+      "primitiveImports": [
+        {
+          "name": "Button",
+          "source": "@/components/ui/button",
+          "instances": 4,
+          "lines": [
+            53,
+            84,
+            87,
+            109
+          ]
+        },
+        {
+          "name": "Card",
+          "source": "@/components/ui/card",
+          "instances": 3,
+          "lines": [
+            61,
+            100,
+            130
+          ]
+        },
+        {
+          "name": "Input",
+          "source": "@/components/ui/input",
+          "instances": 2,
+          "lines": [
+            72,
+            76
+          ]
+        },
+        {
+          "name": "Textarea",
+          "source": "@/components/ui/textarea",
+          "instances": 1,
+          "lines": [
+            81
+          ]
+        }
+      ]
+    },
+    {
+      "file": "src/components/owner-portal/PortalChatTab.tsx",
+      "sha256": "be7cbcd2f58d946ff4191e66112fafb3a1e24c2861289b2bb7c34bffc92ac307",
+      "directRouteDeclarations": [],
+      "runtime": "NOTTESTED",
+      "visual": "NOTTESTED",
+      "primitiveImports": [
+        {
+          "name": "Button",
+          "source": "@/components/ui/button",
+          "instances": 1,
+          "lines": [
+            116
+          ]
+        },
+        {
+          "name": "Input",
+          "source": "@/components/ui/input",
+          "instances": 1,
+          "lines": [
+            104
+          ]
+        }
+      ]
+    },
+    {
+      "file": "src/components/owner-portal/PortalDocumentsTab.tsx",
+      "sha256": "a9a0d956798b64080ed6bbffe162fa6a3bc87f56dbf36c18e4c930a6a35d38bf",
+      "directRouteDeclarations": [],
+      "runtime": "NOTTESTED",
+      "visual": "NOTTESTED",
+      "primitiveImports": [
+        {
+          "name": "Button",
+          "source": "@/components/ui/button",
+          "instances": 1,
+          "lines": [
+            93
+          ]
+        },
+        {
+          "name": "Card",
+          "source": "@/components/ui/card",
+          "instances": 1,
+          "lines": [
+            83
+          ]
+        }
+      ]
+    },
+    {
+      "file": "src/components/owner-portal/PortalUtilitiesTab.tsx",
+      "sha256": "19dcd32f1c5ed428e4e9f85d66185e5dda11ca6faf3b837867928692b530fdd6",
+      "directRouteDeclarations": [],
+      "runtime": "NOTTESTED",
+      "visual": "NOTTESTED",
+      "primitiveImports": [
+        {
+          "name": "Card",
+          "source": "@/components/ui/card",
+          "instances": 1,
+          "lines": [
+            84
           ]
         }
       ]
@@ -12547,83 +12661,6 @@
       ]
     },
     {
-      "file": "src/components/owner/property/PropertyListingsTab.tsx",
-      "sha256": "19925096d4d9909630be7523bf00c6f547b4ad4ec4c7757ec310c6e396962b79",
-      "directRouteDeclarations": [],
-      "runtime": "NOTTESTED",
-      "visual": "NOTTESTED",
-      "primitiveImports": [
-        {
-          "name": "Button",
-          "source": "@/components/ui/button",
-          "instances": 2,
-          "lines": [
-            71,
-            112
-          ]
-        },
-        {
-          "name": "Input",
-          "source": "@/components/ui/input",
-          "instances": 1,
-          "lines": [
-            100
-          ]
-        },
-        {
-          "name": "SelectTrigger",
-          "source": "@/components/ui/select",
-          "instances": 1,
-          "lines": [
-            105
-          ]
-        },
-        {
-          "name": "StatusPill",
-          "source": "@/components/ui/status-pill",
-          "instances": 2,
-          "lines": [
-            132,
-            135
-          ]
-        }
-      ]
-    },
-    {
-      "file": "src/components/owner/property/PropertyOwnersTab.tsx",
-      "sha256": "11c8a86154be1c245218d177abab2546f411ec80daf694bf331950fb9bfd7ff6",
-      "directRouteDeclarations": [],
-      "runtime": "NOTTESTED",
-      "visual": "NOTTESTED",
-      "primitiveImports": [
-        {
-          "name": "Button",
-          "source": "@/components/ui/button",
-          "instances": 2,
-          "lines": [
-            79,
-            103
-          ]
-        },
-        {
-          "name": "Input",
-          "source": "@/components/ui/input",
-          "instances": 1,
-          "lines": [
-            100
-          ]
-        },
-        {
-          "name": "SelectTrigger",
-          "source": "@/components/ui/select",
-          "instances": 1,
-          "lines": [
-            92
-          ]
-        }
-      ]
-    },
-    {
       "file": "src/components/owner/property-detail/MarketplaceStatusCard.tsx",
       "sha256": "87c8efe45fc04882dfb090df356dfe2fb7932f7c8c59dc2f2d25201be7f9c500",
       "directRouteDeclarations": [],
@@ -13590,6 +13627,83 @@
           "instances": 1,
           "lines": [
             73
+          ]
+        }
+      ]
+    },
+    {
+      "file": "src/components/owner/property/PropertyListingsTab.tsx",
+      "sha256": "19925096d4d9909630be7523bf00c6f547b4ad4ec4c7757ec310c6e396962b79",
+      "directRouteDeclarations": [],
+      "runtime": "NOTTESTED",
+      "visual": "NOTTESTED",
+      "primitiveImports": [
+        {
+          "name": "Button",
+          "source": "@/components/ui/button",
+          "instances": 2,
+          "lines": [
+            71,
+            112
+          ]
+        },
+        {
+          "name": "Input",
+          "source": "@/components/ui/input",
+          "instances": 1,
+          "lines": [
+            100
+          ]
+        },
+        {
+          "name": "SelectTrigger",
+          "source": "@/components/ui/select",
+          "instances": 1,
+          "lines": [
+            105
+          ]
+        },
+        {
+          "name": "StatusPill",
+          "source": "@/components/ui/status-pill",
+          "instances": 2,
+          "lines": [
+            132,
+            135
+          ]
+        }
+      ]
+    },
+    {
+      "file": "src/components/owner/property/PropertyOwnersTab.tsx",
+      "sha256": "11c8a86154be1c245218d177abab2546f411ec80daf694bf331950fb9bfd7ff6",
+      "directRouteDeclarations": [],
+      "runtime": "NOTTESTED",
+      "visual": "NOTTESTED",
+      "primitiveImports": [
+        {
+          "name": "Button",
+          "source": "@/components/ui/button",
+          "instances": 2,
+          "lines": [
+            79,
+            103
+          ]
+        },
+        {
+          "name": "Input",
+          "source": "@/components/ui/input",
+          "instances": 1,
+          "lines": [
+            100
+          ]
+        },
+        {
+          "name": "SelectTrigger",
+          "source": "@/components/ui/select",
+          "instances": 1,
+          "lines": [
+            92
           ]
         }
       ]
@@ -14846,120 +14960,6 @@
           "instances": 1,
           "lines": [
             141
-          ]
-        }
-      ]
-    },
-    {
-      "file": "src/components/owner-portal/OwnerStaysTab.tsx",
-      "sha256": "071b95a760983f9b2a737cb18d09688bf3e5f1f42d46db24086ec7ea26a37f95",
-      "directRouteDeclarations": [],
-      "runtime": "NOTTESTED",
-      "visual": "NOTTESTED",
-      "primitiveImports": [
-        {
-          "name": "Button",
-          "source": "@/components/ui/button",
-          "instances": 4,
-          "lines": [
-            53,
-            84,
-            87,
-            109
-          ]
-        },
-        {
-          "name": "Card",
-          "source": "@/components/ui/card",
-          "instances": 3,
-          "lines": [
-            61,
-            100,
-            130
-          ]
-        },
-        {
-          "name": "Input",
-          "source": "@/components/ui/input",
-          "instances": 2,
-          "lines": [
-            72,
-            76
-          ]
-        },
-        {
-          "name": "Textarea",
-          "source": "@/components/ui/textarea",
-          "instances": 1,
-          "lines": [
-            81
-          ]
-        }
-      ]
-    },
-    {
-      "file": "src/components/owner-portal/PortalChatTab.tsx",
-      "sha256": "be7cbcd2f58d946ff4191e66112fafb3a1e24c2861289b2bb7c34bffc92ac307",
-      "directRouteDeclarations": [],
-      "runtime": "NOTTESTED",
-      "visual": "NOTTESTED",
-      "primitiveImports": [
-        {
-          "name": "Button",
-          "source": "@/components/ui/button",
-          "instances": 1,
-          "lines": [
-            116
-          ]
-        },
-        {
-          "name": "Input",
-          "source": "@/components/ui/input",
-          "instances": 1,
-          "lines": [
-            104
-          ]
-        }
-      ]
-    },
-    {
-      "file": "src/components/owner-portal/PortalDocumentsTab.tsx",
-      "sha256": "a9a0d956798b64080ed6bbffe162fa6a3bc87f56dbf36c18e4c930a6a35d38bf",
-      "directRouteDeclarations": [],
-      "runtime": "NOTTESTED",
-      "visual": "NOTTESTED",
-      "primitiveImports": [
-        {
-          "name": "Button",
-          "source": "@/components/ui/button",
-          "instances": 1,
-          "lines": [
-            93
-          ]
-        },
-        {
-          "name": "Card",
-          "source": "@/components/ui/card",
-          "instances": 1,
-          "lines": [
-            83
-          ]
-        }
-      ]
-    },
-    {
-      "file": "src/components/owner-portal/PortalUtilitiesTab.tsx",
-      "sha256": "19dcd32f1c5ed428e4e9f85d66185e5dda11ca6faf3b837867928692b530fdd6",
-      "directRouteDeclarations": [],
-      "runtime": "NOTTESTED",
-      "visual": "NOTTESTED",
-      "primitiveImports": [
-        {
-          "name": "Card",
-          "source": "@/components/ui/card",
-          "instances": 1,
-          "lines": [
-            84
           ]
         }
       ]
@@ -33991,6 +33991,194 @@
       ]
     },
     {
+      "file": "src/pages/owner-portal/OwnerPortalDashboard.tsx",
+      "sha256": "e814f9d3c7af50c7c42d5e44b5dbb7e2ec2cd8f476155bef9f69f79586fae80e",
+      "directRouteDeclarations": [
+        {
+          "id": "6c63b29255e1107b",
+          "path": "/my-property",
+          "actor": "read-only-owner",
+          "kind": "rendered-template"
+        }
+      ],
+      "runtime": "NOTTESTED",
+      "visual": "NOTTESTED",
+      "primitiveImports": [
+        {
+          "name": "Button",
+          "source": "@/components/ui/button",
+          "instances": 5,
+          "lines": [
+            81,
+            99,
+            185,
+            234,
+            265
+          ]
+        },
+        {
+          "name": "Card",
+          "source": "@/components/ui/card",
+          "instances": 4,
+          "lines": [
+            128,
+            155,
+            198,
+            258
+          ]
+        }
+      ]
+    },
+    {
+      "file": "src/pages/owner-portal/OwnerPortalPropertyView.tsx",
+      "sha256": "cfa5ce602c00310665880e91ae605378d0f0f023f592af358b3ff70dea9ad513",
+      "directRouteDeclarations": [
+        {
+          "id": "6d867c4e651caa64",
+          "path": "/my-property/:propertyId",
+          "actor": "read-only-owner",
+          "kind": "rendered-template"
+        }
+      ],
+      "runtime": "NOTTESTED",
+      "visual": "NOTTESTED",
+      "primitiveImports": [
+        {
+          "name": "Button",
+          "source": "@/components/ui/button",
+          "instances": 2,
+          "lines": [
+            59,
+            186
+          ]
+        },
+        {
+          "name": "Card",
+          "source": "@/components/ui/card",
+          "instances": 2,
+          "lines": [
+            110,
+            178
+          ]
+        },
+        {
+          "name": "Tabs",
+          "source": "@/components/ui/tabs",
+          "instances": 1,
+          "lines": [
+            125
+          ]
+        }
+      ]
+    },
+    {
+      "file": "src/pages/owner-portal/OwnerSignaturesInbox.tsx",
+      "sha256": "7783820ffbae64a79cbc7d46c9432ac53198d812f253b2b1793dcf106a0c048a",
+      "directRouteDeclarations": [
+        {
+          "id": "88804b8f44cf3321",
+          "path": "/my-property/signatures",
+          "actor": "read-only-owner",
+          "kind": "rendered-template"
+        }
+      ],
+      "runtime": "NOTTESTED",
+      "visual": "NOTTESTED",
+      "primitiveImports": [
+        {
+          "name": "Button",
+          "source": "@/components/ui/button",
+          "instances": 5,
+          "lines": [
+            135,
+            155,
+            177,
+            238,
+            242
+          ]
+        },
+        {
+          "name": "Card",
+          "source": "@/components/ui/card",
+          "instances": 2,
+          "lines": [
+            89,
+            211
+          ]
+        },
+        {
+          "name": "Sheet",
+          "source": "@/components/ui/sheet",
+          "instances": 1,
+          "lines": [
+            116
+          ]
+        },
+        {
+          "name": "Textarea",
+          "source": "@/components/ui/textarea",
+          "instances": 1,
+          "lines": [
+            170
+          ]
+        }
+      ]
+    },
+    {
+      "file": "src/pages/owner-portal/OwnerStatementsInbox.tsx",
+      "sha256": "774b3029724e0d3ebee2026e650ba133c9ba6ef4ab6a9c4018405f65a189448b",
+      "directRouteDeclarations": [
+        {
+          "id": "ade587223041918b",
+          "path": "/my-property/statements",
+          "actor": "read-only-owner",
+          "kind": "rendered-template"
+        }
+      ],
+      "runtime": "NOTTESTED",
+      "visual": "NOTTESTED",
+      "primitiveImports": [
+        {
+          "name": "Button",
+          "source": "@/components/ui/button",
+          "instances": 5,
+          "lines": [
+            153,
+            180,
+            207,
+            284,
+            288
+          ]
+        },
+        {
+          "name": "Card",
+          "source": "@/components/ui/card",
+          "instances": 2,
+          "lines": [
+            91,
+            248
+          ]
+        },
+        {
+          "name": "Sheet",
+          "source": "@/components/ui/sheet",
+          "instances": 1,
+          "lines": [
+            122
+          ]
+        },
+        {
+          "name": "Textarea",
+          "source": "@/components/ui/textarea",
+          "instances": 2,
+          "lines": [
+            173,
+            199
+          ]
+        }
+      ]
+    },
+    {
       "file": "src/pages/owner/AddProperty.tsx",
       "sha256": "a958b54f0da5a1333900d17b0783132d197989008e00d63e53596926d2f1c9ae",
       "directRouteDeclarations": [
@@ -39061,194 +39249,6 @@
           "instances": 1,
           "lines": [
             114
-          ]
-        }
-      ]
-    },
-    {
-      "file": "src/pages/owner-portal/OwnerPortalDashboard.tsx",
-      "sha256": "e814f9d3c7af50c7c42d5e44b5dbb7e2ec2cd8f476155bef9f69f79586fae80e",
-      "directRouteDeclarations": [
-        {
-          "id": "6c63b29255e1107b",
-          "path": "/my-property",
-          "actor": "read-only-owner",
-          "kind": "rendered-template"
-        }
-      ],
-      "runtime": "NOTTESTED",
-      "visual": "NOTTESTED",
-      "primitiveImports": [
-        {
-          "name": "Button",
-          "source": "@/components/ui/button",
-          "instances": 5,
-          "lines": [
-            81,
-            99,
-            185,
-            234,
-            265
-          ]
-        },
-        {
-          "name": "Card",
-          "source": "@/components/ui/card",
-          "instances": 4,
-          "lines": [
-            128,
-            155,
-            198,
-            258
-          ]
-        }
-      ]
-    },
-    {
-      "file": "src/pages/owner-portal/OwnerPortalPropertyView.tsx",
-      "sha256": "cfa5ce602c00310665880e91ae605378d0f0f023f592af358b3ff70dea9ad513",
-      "directRouteDeclarations": [
-        {
-          "id": "6d867c4e651caa64",
-          "path": "/my-property/:propertyId",
-          "actor": "read-only-owner",
-          "kind": "rendered-template"
-        }
-      ],
-      "runtime": "NOTTESTED",
-      "visual": "NOTTESTED",
-      "primitiveImports": [
-        {
-          "name": "Button",
-          "source": "@/components/ui/button",
-          "instances": 2,
-          "lines": [
-            59,
-            186
-          ]
-        },
-        {
-          "name": "Card",
-          "source": "@/components/ui/card",
-          "instances": 2,
-          "lines": [
-            110,
-            178
-          ]
-        },
-        {
-          "name": "Tabs",
-          "source": "@/components/ui/tabs",
-          "instances": 1,
-          "lines": [
-            125
-          ]
-        }
-      ]
-    },
-    {
-      "file": "src/pages/owner-portal/OwnerSignaturesInbox.tsx",
-      "sha256": "7783820ffbae64a79cbc7d46c9432ac53198d812f253b2b1793dcf106a0c048a",
-      "directRouteDeclarations": [
-        {
-          "id": "88804b8f44cf3321",
-          "path": "/my-property/signatures",
-          "actor": "read-only-owner",
-          "kind": "rendered-template"
-        }
-      ],
-      "runtime": "NOTTESTED",
-      "visual": "NOTTESTED",
-      "primitiveImports": [
-        {
-          "name": "Button",
-          "source": "@/components/ui/button",
-          "instances": 5,
-          "lines": [
-            135,
-            155,
-            177,
-            238,
-            242
-          ]
-        },
-        {
-          "name": "Card",
-          "source": "@/components/ui/card",
-          "instances": 2,
-          "lines": [
-            89,
-            211
-          ]
-        },
-        {
-          "name": "Sheet",
-          "source": "@/components/ui/sheet",
-          "instances": 1,
-          "lines": [
-            116
-          ]
-        },
-        {
-          "name": "Textarea",
-          "source": "@/components/ui/textarea",
-          "instances": 1,
-          "lines": [
-            170
-          ]
-        }
-      ]
-    },
-    {
-      "file": "src/pages/owner-portal/OwnerStatementsInbox.tsx",
-      "sha256": "774b3029724e0d3ebee2026e650ba133c9ba6ef4ab6a9c4018405f65a189448b",
-      "directRouteDeclarations": [
-        {
-          "id": "ade587223041918b",
-          "path": "/my-property/statements",
-          "actor": "read-only-owner",
-          "kind": "rendered-template"
-        }
-      ],
-      "runtime": "NOTTESTED",
-      "visual": "NOTTESTED",
-      "primitiveImports": [
-        {
-          "name": "Button",
-          "source": "@/components/ui/button",
-          "instances": 5,
-          "lines": [
-            153,
-            180,
-            207,
-            284,
-            288
-          ]
-        },
-        {
-          "name": "Card",
-          "source": "@/components/ui/card",
-          "instances": 2,
-          "lines": [
-            91,
-            248
-          ]
-        },
-        {
-          "name": "Sheet",
-          "source": "@/components/ui/sheet",
-          "instances": 1,
-          "lines": [
-            122
-          ]
-        },
-        {
-          "name": "Textarea",
-          "source": "@/components/ui/textarea",
-          "instances": 2,
-          "lines": [
-            173,
-            199
           ]
         }
       ]
