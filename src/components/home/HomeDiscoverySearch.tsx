@@ -46,9 +46,7 @@ export function HomeDiscoverySearch({ rentalOnly = false, hideModeSwitch = false
   const [showRefinements, setShowRefinements] = useState(!progressive);
   const showPropertyFields = allowActivities || showRefinements;
   const guestsInCalendar = allowActivities && showGuestsInline;
-  const rentalDurations = allowActivities && !showRefinements && tenancy !== 'long'
-    ? ['short', 'medium'] as const
-    : ['short', 'medium', 'long'] as const;
+  const rentalDurations = ['short', 'medium', 'long'] as const;
   const changeGuests = (value: string) => {
     setGuests(value);
     setGuestError(false);
@@ -114,7 +112,7 @@ export function HomeDiscoverySearch({ rentalOnly = false, hideModeSwitch = false
           </>
         )}
       </div>}
-      {mode === 'rent' && (
+      {mode === 'rent' && !allowActivities && (
         <div className="home-search-duration col-span-full flex flex-nowrap gap-1" role="group" aria-label={t({ ru: 'Срок аренды', en: 'Rental duration', th: 'ระยะเวลาเช่า' })}>
           {rentalDurations.map(value => <button className="min-h-11 border px-3 text-sm aria-pressed:bg-primary aria-pressed:text-primary-foreground" key={value} type="button" aria-pressed={tenancy === value} onClick={() => setTenancy(value)}>{value === 'short' ? t({ ru: 'Посуточно', en: 'Nightly', th: 'รายวัน' }) : value === 'medium' ? t({ ru: 'Помесячно', en: 'Monthly', th: 'รายเดือน' }) : t({ ru: 'На год', en: 'Yearly', th: 'รายปี' })}</button>)}
         </div>
