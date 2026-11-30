@@ -2,7 +2,7 @@
 
 ## Decision and score
 
-**Approximately 65/100 for a commercial launch with manual payments. Limited supervised pilot only; full operational GO is not established.** This is an expert readiness score with explicit weights, not a measured percentage of completed features. Unknown operational facts do not count as accepted gates. Online payment automation is outside this launch scope, as agreed by the owner.
+**Approximately 65/100 for a commercial launch with manual payments. A limited supervised pilot remains conditional on verified operator handoff; full operational GO is not established.** This is an expert readiness score with explicit weights, not a measured percentage of completed features. Unknown operational facts do not count as accepted gates. Online payment automation is outside this launch scope, as agreed by the owner.
 
 | Area | Weight | Score | Weighted points | Evidence and remaining limits |
 |---|---:|---:|---:|---|
