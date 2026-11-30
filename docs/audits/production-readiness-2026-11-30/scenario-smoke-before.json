@@ -1,0 +1,70 @@
+[
+  {
+    "width": 390,
+    "path": "/discover/leisure/celebration",
+    "status": 200,
+    "url": "https://www.myuno.app/discover/leisure/celebration",
+    "headings": [
+      "Page not found"
+    ],
+    "overflow": false,
+    "errors": [],
+    "blocked_posts": [
+      "/rest/v1/analytics_events",
+      "/rest/v1/rpc/get_all_currency_rates",
+      "/__l5e/trackevents"
+    ],
+    "alerts": []
+  },
+  {
+    "width": 390,
+    "path": "/discover/arrival/first_day",
+    "status": 200,
+    "url": "https://www.myuno.app/discover/arrival/first_day",
+    "headings": [
+      "Page not found"
+    ],
+    "overflow": false,
+    "errors": [],
+    "blocked_posts": [
+      "/rest/v1/analytics_events",
+      "/rest/v1/rpc/get_all_currency_rates",
+      "/__l5e/trackevents"
+    ],
+    "alerts": []
+  },
+  {
+    "width": 1440,
+    "path": "/discover/leisure/celebration",
+    "status": 200,
+    "url": "https://www.myuno.app/discover/leisure/celebration",
+    "headings": [
+      "Page not found"
+    ],
+    "overflow": false,
+    "errors": [],
+    "blocked_posts": [
+      "/rest/v1/analytics_events",
+      "/rest/v1/rpc/get_all_currency_rates",
+      "/__l5e/trackevents"
+    ],
+    "alerts": []
+  },
+  {
+    "width": 1440,
+    "path": "/discover/arrival/first_day",
+    "status": 200,
+    "url": "https://www.myuno.app/discover/arrival/first_day",
+    "headings": [
+      "Page not found"
+    ],
+    "overflow": false,
+    "errors": [],
+    "blocked_posts": [
+      "/rest/v1/analytics_events",
+      "/rest/v1/rpc/get_all_currency_rates",
+      "/__l5e/trackevents"
+    ],
+    "alerts": []
+  }
+]
