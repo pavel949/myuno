@@ -342,6 +342,19 @@ async def main():
                             except PlaywrightTimeoutError as error:
                                 raise AssertionError(f'{area}: horizontal swipe did not scroll the rail at {width}px') from error
                         await session.detach()
+                    # Assert actual computed hierarchy rather than matching stylesheet declarations.
+                    hierarchy=await page.evaluate("""() => {
+                      const h1=document.querySelector('#home-title'), h2=[...document.querySelectorAll('.home-gallery-heading h2')];
+                      const cards=[...document.querySelectorAll('.home-catalog-copy h3,.home-listing h3,.premium-project-copy h3,.home-guide-copy h3,.home-service-category-copy h3')];
+                      const style=e=>{const s=getComputedStyle(e);return {size:parseFloat(s.fontSize),family:s.fontFamily,lineHeight:parseFloat(s.lineHeight)}};
+                      const entries=[...document.querySelectorAll('.home-search-modes[data-marketplaces]>button,.home-search-modes[data-marketplaces]>a')];
+                      return {hero:style(h1),sections:h2.map(style),cards:cards.map(style),entries:entries.map(e=>({...style(e),height:e.getBoundingClientRect().height,overflow:e.scrollWidth>e.clientWidth+1}))};
+                    }""")
+                    assert len(hierarchy['sections'])==7 and len(hierarchy['entries'])==4, hierarchy
+                    assert all(hierarchy['hero']['size']>h['size'] for h in hierarchy['sections']), hierarchy
+                    assert max(c['size'] for c in hierarchy['cards'])<min(h['size'] for h in hierarchy['sections']), hierarchy
+                    assert all('Outfit' in h['family'] for h in [hierarchy['hero'],*hierarchy['sections'],*hierarchy['cards']]), hierarchy
+                    assert all('Manrope' in e['family'] and e['size']>=13 and e['height']>=44 and not e['overflow'] for e in hierarchy['entries']), hierarchy
                     await check_home_entry(page, lang, width)
                     await expect(page.locator('.premium-newbuilds .home-rail article')).to_have_count(6)
                     # The rail controls must never intercept the catalogue header action.
