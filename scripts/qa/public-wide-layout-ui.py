@@ -40,7 +40,7 @@ async def main():
             async def route(request):
                 parsed = urlparse(request.request.url)
                 name = 'fixture.html' if parsed.path == '/fixture' else parsed.path.lstrip('/')
-                types = {'fixture.html': 'text/html', 'fixture.js': 'text/javascript', 'fixture.css': 'text/css'}
+                types = {'fixture.html': 'text/html', 'fixture.js': 'text/javascript', 'fixture.css': 'text/css', 'maplibre-worker.mjs': 'text/javascript'}
                 if parsed.netloc == 'localhost:8080' and request.request.method == 'GET' and name in types:
                     await request.fulfill(path=str(OUTPUT / name), content_type=types[name])
                 elif (surface == 'housing' and view == 'map' and parsed.scheme == 'http'
