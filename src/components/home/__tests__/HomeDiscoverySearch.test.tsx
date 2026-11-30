@@ -65,9 +65,7 @@ describe('Home discovery themed controls and catalogue handoff', () => {
     state.language = 'en';
     renderControls(<HomeDiscoverySearch allowActivities showGuestsInline progressive />);
     expect(screen.queryByRole('spinbutton')).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Yearly' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Filters' }));
-    expect(screen.getByRole('button', { name: 'Yearly' })).toBeVisible();
 
     fireEvent.click(screen.getByRole('button', { name: 'Dates and guests' }));
     fireEvent.click(day('20'));

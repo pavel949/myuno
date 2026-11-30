@@ -19,7 +19,7 @@ import { ChevronDown, ChevronRight, ExternalLink, AlertTriangle } from 'lucide-r
 
 interface Sit { id: string; code: string; title_en: string; title_ru: string; is_active: boolean; priority: number }
 interface Scen { id: string; life_situation_id: string; code: string; title_en: string; title_ru: string; is_active: boolean; priority: number | null }
-interface Task { id: string; life_scenario_id: string; title_en: string; title_ru: string; is_active: boolean; priority: number | null }
+interface Task { id: string; life_scenario_id: string; title_en: string; title_ru: string; is_active: boolean; priority: number | null; category: { name_en: string; name_ru: string } | null }
 
 async function fetchAll<T>(table: 'life_scenarios' | 'life_tasks', cols: string): Promise<T[]> {
   const out: T[] = [];
@@ -57,7 +57,7 @@ export function LifeOSStructureTab() {
       const [s, sc, t, m] = await Promise.all([
         supabase.from('life_situations').select('id, code, title_en, title_ru, is_active, priority').order('priority'),
         fetchAll<Scen>('life_scenarios', 'id, life_situation_id, code, title_en, title_ru, is_active, priority'),
-        fetchAll<Task>('life_tasks', 'id, life_scenario_id, title_en, title_ru, is_active, priority'),
+        fetchAll<Task>('life_tasks', 'id, life_scenario_id, title_en, title_ru, is_active, priority, category:categories(name_en, name_ru)'),
         fetchMapCounts(),
       ]);
       if (s.error) throw s.error;
@@ -121,7 +121,7 @@ export function LifeOSStructureTab() {
         ))}
       </div>
       <div className="flex flex-wrap items-center gap-4">
-        <Input className="flex-1" value={q} onChange={(e) => setQ(e.target.value)} placeholder={ru ? 'Поиск' : 'Search'} aria-label={ru ? 'Поиск' : 'Search'} />
+        <Input className="w-full min-w-0 sm:w-auto sm:flex-1" value={q} onChange={(e) => setQ(e.target.value)} placeholder={ru ? 'Поиск' : 'Search'} aria-label={ru ? 'Поиск' : 'Search'} />
         <div className="flex items-center gap-2">
           <Switch id="gaps-only" checked={gapsOnly} onCheckedChange={setGapsOnly} />
           <Label htmlFor="gaps-only">{ru ? 'Только с пробелами' : 'Gaps only'}</Label>
@@ -161,12 +161,12 @@ export function LifeOSStructureTab() {
                         </div>
                         <ul className="ml-4 list-disc text-sm text-muted-foreground">
                           {x.tasks.length === 0 && <li>{ru ? 'Шагов нет' : 'No steps'}</li>}
-                          {x.tasks.map((t) => <li key={t.id}>{ru ? t.title_ru : t.title_en}</li>)}
+                          {x.tasks.map((t) => <li key={t.id}>{ru ? t.title_ru : t.title_en}{t.category && <Badge variant="secondary" className="ml-2">{ru ? t.category.name_ru : t.category.name_en}</Badge>}</li>)}
                         </ul>
                       </div>
                     ))}
                     <p className="text-xs text-muted-foreground">
-                      {ru ? 'Шаги пока не привязаны к сервисам: ведут на заявку команде.' : 'Steps are not linked to services yet: they lead to a team request.'}
+                      {ru ? 'Шаг с меткой категории показывает сервисы этой категории. Шаги без метки ведут на заявку команде.' : 'A step with a category label shows that category’s services. Steps without one lead to a team request.'}
                     </p>
                   </div>
                 )}

@@ -2800,7 +2800,7 @@
     },
     {
       "file": "src/components/admin/lifeos/LifeOSStructureTab.tsx",
-      "sha256": "1a0dda958d80db1af82f6a6e33ffcb1b33ae190f3256086590cf999838544471",
+      "sha256": "92416127a27543524332f6bb2dcc5a6a4d946f3d2f6449344b9f861a6df1778a",
       "directRouteDeclarations": [],
       "runtime": "NOTTESTED",
       "visual": "NOTTESTED",
@@ -6364,7 +6364,7 @@
     },
     {
       "file": "src/components/home/HomeDiscoverySearch.tsx",
-      "sha256": "a66e715f5a0c194b5686856341ddc80e737edde3e386aa263b73f4ff9360e2d6",
+      "sha256": "5864528d71bcff1f159e635a03534cf01d444112232499b1740341ed298814e2",
       "directRouteDeclarations": [],
       "runtime": "NOTTESTED",
       "visual": "NOTTESTED",
@@ -6374,7 +6374,7 @@
           "source": "@/components/ui/input",
           "instances": 1,
           "lines": [
-            145
+            144
           ]
         },
         {
@@ -6382,10 +6382,10 @@
           "source": "@/components/ui/select",
           "instances": 4,
           "lines": [
-            125,
-            162,
-            174,
-            187
+            124,
+            161,
+            173,
+            186
           ]
         }
       ]
@@ -8594,7 +8594,7 @@
     },
     {
       "file": "src/components/navigation/v3/LifeScenarioPage.tsx",
-      "sha256": "1af76b16fdf17a6f1e82e305a9409e68e076d82bfae6f4340c9b6abaa55a45d6",
+      "sha256": "54b164bb464ff56cecfaa71989f5123e8cc5e370f1f54800709e53b3396633b7",
       "directRouteDeclarations": [
         {
           "id": "d8d947e6f56f1515",
@@ -8611,7 +8611,7 @@
           "source": "@/components/ui/button",
           "instances": 1,
           "lines": [
-            53
+            58
           ]
         }
       ]

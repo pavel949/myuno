@@ -1,6 +1,6 @@
 import { useId, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, Users } from 'lucide-react';
+import { ArrowRight, Users, BedDouble, Building2, Compass, Wrench } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { usePropertyFilterOptions } from '@/hooks/usePropertyFilterOptions';
 import { usePropertyQuickFilters } from '@/hooks/usePropertyQuickFilters';
@@ -46,9 +46,7 @@ export function HomeDiscoverySearch({ rentalOnly = false, hideModeSwitch = false
   const [showRefinements, setShowRefinements] = useState(!progressive);
   const showPropertyFields = allowActivities || showRefinements;
   const guestsInCalendar = allowActivities && showGuestsInline;
-  const rentalDurations = allowActivities && !showRefinements && tenancy !== 'long'
-    ? ['short', 'medium'] as const
-    : ['short', 'medium', 'long'] as const;
+  const rentalDurations = ['short', 'medium', 'long'] as const;
   const changeGuests = (value: string) => {
     setGuests(value);
     setGuestError(false);
@@ -104,17 +102,18 @@ export function HomeDiscoverySearch({ rentalOnly = false, hideModeSwitch = false
       {!rentalOnly && !hideModeSwitch && <div className="home-search-modes" data-marketplaces={allowActivities || undefined} role="group" aria-label={allowActivities ? t({ ru: 'Маркетплейсы myUNO', en: 'myUNO marketplaces', th: 'มาร์เก็ตเพลส myUNO' }) : t({ ru: 'Аренда или покупка', en: 'Rent or buy', th: 'เช่าหรือซื้อ' })}>
         {modes.map(value => (
           <button key={value} type="button" aria-pressed={mode === value} onClick={() => setMode(value)}>
-            {t(modeLabels[value])}
+            {allowActivities && (value === 'rent' ? <BedDouble className="size-5 shrink-0" aria-hidden="true" /> : value === 'buy' ? <Building2 className="size-5 shrink-0" aria-hidden="true" /> : null)}
+            <span>{t(modeLabels[value])}</span>
           </button>
         ))}
         {allowActivities && (
           <>
-            <Link className="ds-focus" to={APP_ROUTES.EXPERIENCES}>{t({ ru: 'Впечатления', en: 'Experiences', th: 'ประสบการณ์' })}</Link>
-            <Link className="ds-focus" to={APP_ROUTES.GOAL_SERVICES}>{t({ ru: 'Сервисы', en: 'Services', th: 'บริการ' })}</Link>
+            <Link className="ds-focus" to={APP_ROUTES.EXPERIENCES}><Compass className="size-5 shrink-0" aria-hidden="true" /><span>{t({ ru: 'Впечатления', en: 'Experiences', th: 'ประสบการณ์' })}</span></Link>
+            <Link className="ds-focus" to={APP_ROUTES.GOAL_SERVICES}><Wrench className="size-5 shrink-0" aria-hidden="true" /><span>{t({ ru: 'Сервисы', en: 'Services', th: 'บริการ' })}</span></Link>
           </>
         )}
       </div>}
-      {mode === 'rent' && (
+      {mode === 'rent' && !allowActivities && (
         <div className="home-search-duration col-span-full flex flex-nowrap gap-1" role="group" aria-label={t({ ru: 'Срок аренды', en: 'Rental duration', th: 'ระยะเวลาเช่า' })}>
           {rentalDurations.map(value => <button className="min-h-11 border px-3 text-sm aria-pressed:bg-primary aria-pressed:text-primary-foreground" key={value} type="button" aria-pressed={tenancy === value} onClick={() => setTenancy(value)}>{value === 'short' ? t({ ru: 'Посуточно', en: 'Nightly', th: 'รายวัน' }) : value === 'medium' ? t({ ru: 'Помесячно', en: 'Monthly', th: 'รายเดือน' }) : t({ ru: 'На год', en: 'Yearly', th: 'รายปี' })}</button>)}
         </div>

@@ -65,6 +65,7 @@ async def check_home_entry(page, lang, width):
         const controls = ['location', 'dates', 'type', 'bedrooms', 'refine', 'submit'];
         return {
           form: rect(form),
+          panel: rect(document.querySelector('.home-hero-search')),
           photo: rect(document.querySelector('.home-hero-banner-photo')),
           banner: rect(document.querySelector('.home-hero-banner')),
           controls: controls.map(name => rect(form.querySelector('.home-search-' + name))),
@@ -82,16 +83,14 @@ async def check_home_entry(page, lang, width):
         scrolled = await page.evaluate("""
           () => {
             const header = document.querySelector('.consumer-header').getBoundingClientRect();
-            const search = document.querySelector('.home-hero-search');
-            const panel = search.getBoundingClientRect();
-            return {headerTop: header.top, headerBottom: header.bottom, headerHeight: header.height,
-              panelTop: panel.top, panelPosition: getComputedStyle(search).position, scroll: scrollY};
+            const panel = document.querySelector('.home-hero-search').getBoundingClientRect();
+            return {headerBottom: header.bottom, panelTop: panel.top, panelBottom: panel.bottom, position: getComputedStyle(document.querySelector('.home-hero-search')).position, scroll: scrollY};
           }
         """)
-        # Current homepage search stays in document flow; only the header remains pinned.
-        assert scrolled['scroll'] > 0 and abs(scrolled['panelTop'] + 200) <= 2, scrolled
-        assert scrolled['panelPosition'] in ('relative', 'static'), scrolled
-        assert abs(scrolled['headerTop']) <= 1 and abs(scrolled['headerBottom'] - scrolled['headerHeight']) <= 1, scrolled
+        # Accepted 96e13afdd: the panel must scroll away instead of covering content.
+        assert scrolled['scroll'] > 0 and scrolled['position'] not in ['sticky', 'fixed'], scrolled
+        assert abs(scrolled['panelTop'] - (geometry['panel']['top'] - scrolled['scroll'])) <= 2, scrolled
+        assert scrolled['panelBottom'] <= scrolled['headerBottom'], scrolled
         await page.evaluate("window.scrollTo({top: 0, behavior: 'instant'})")
 
     emergency = page.locator('.home-hero-banner').get_by_role('button', name={
@@ -229,7 +228,14 @@ async def main():
                 await page.clock.set_fixed_time(datetime(2027, 5, 11, 12, tzinfo=timezone.utc))
                 try:
                     await page.goto(f'http://localhost:8080/fixture?lang={lang}', wait_until='domcontentloaded')
-                    await expect(page.locator('.home-rail-viewport')).to_have_count(6)
+                    await expect(page.locator('.home-rail-viewport')).to_have_count(7)
+                    for section in ['home-events','home-properties','home-experiences','home-sale-band','premium-newbuilds','home-services','home-locations']:
+                        await expect(page.locator(f'.{section} .home-rail-viewport')).to_have_count(1)
+                    await expect(page.locator('.home-events .home-rail article')).to_have_count(6)
+                    event_link=page.locator('.home-events .home-rail article a').first
+                    await expect(event_link).to_have_attribute('href', '/events/event-0')
+                    await event_link.click()
+                    await expect(page.get_by_test_id('location')).to_have_text('/events/event-0')
                     assert await page.evaluate('document.documentElement.scrollWidth <= innerWidth'), f'Page overflow {lang} {width}'
                     rental_heading = await page.locator('#home-stays-title').bounding_box()
                     purchase_heading = await page.locator('#home-newbuilds-title').bounding_box()
@@ -262,6 +268,11 @@ async def main():
 
                     # Editorial guide/service grids and horizontal listing rails keep their distinct layouts.
                     grid_sections=0;tested_controls=0
+                    if width<768:
+                        for area in ['home-services','home-locations','home-events','home-experiences']:
+                            rail=page.locator(f'.{area} .home-rail-viewport')
+                            assert await rail.evaluate('(el)=>getComputedStyle(el).display==="flex" && el.scrollWidth>el.clientWidth'), area
+                        await expect(page.locator('.home-locations .home-area-cover').first).to_be_visible()
                     for index, rail in enumerate(await page.locator('.home-rail-viewport').all()):
                         # Earlier media checks naturally reveal later service cards. Establish the tested start through the public keyboard contract.
                         await rail.focus();await rail.press('Home')
@@ -312,7 +323,7 @@ async def main():
                     # Native touch swipe tested through Chromium's input protocol.
                     if width < 768:
                         session = await context.new_cdp_session(page)
-                        for area in ['home-properties', 'premium-newbuilds', 'home-experiences']:
+                        for area in ['home-properties', 'premium-newbuilds', 'home-experiences', 'home-events', 'home-services', 'home-locations']:
                             rail = page.locator(f'.{area} .home-rail-viewport')
                             await rail.evaluate("""el => {
                                 el.scrollIntoView({block:'center', inline:'nearest', behavior:'instant'});
@@ -331,6 +342,19 @@ async def main():
                             except PlaywrightTimeoutError as error:
                                 raise AssertionError(f'{area}: horizontal swipe did not scroll the rail at {width}px') from error
                         await session.detach()
+                    # Assert actual computed hierarchy rather than matching stylesheet declarations.
+                    hierarchy=await page.evaluate("""() => {
+                      const h1=document.querySelector('#home-title'), h2=[...document.querySelectorAll('.home-gallery-heading h2')];
+                      const cards=[...document.querySelectorAll('.home-catalog-copy h3,.home-listing h3,.premium-project-copy h3,.home-guide-copy h3,.home-service-category-copy h3')];
+                      const style=e=>{const s=getComputedStyle(e);return {size:parseFloat(s.fontSize),family:s.fontFamily,lineHeight:parseFloat(s.lineHeight)}};
+                      const entries=[...document.querySelectorAll('.home-search-modes[data-marketplaces]>button,.home-search-modes[data-marketplaces]>a')];
+                      return {hero:style(h1),sections:h2.map(style),cards:cards.map(style),entries:entries.map(e=>({...style(e),height:e.getBoundingClientRect().height,overflow:e.scrollWidth>e.clientWidth+1}))};
+                    }""")
+                    assert len(hierarchy['sections'])==7 and len(hierarchy['entries'])==4, hierarchy
+                    assert all(hierarchy['hero']['size']>h['size'] for h in hierarchy['sections']), hierarchy
+                    assert max(c['size'] for c in hierarchy['cards'])<min(h['size'] for h in hierarchy['sections']), hierarchy
+                    assert all('Outfit' in h['family'] for h in [hierarchy['hero'],*hierarchy['sections'],*hierarchy['cards']]), hierarchy
+                    assert all('Manrope' in e['family'] and e['size']>=13 and e['height']>=44 and not e['overflow'] for e in hierarchy['entries']), hierarchy
                     await check_home_entry(page, lang, width)
                     await expect(page.locator('.premium-newbuilds .home-rail article')).to_have_count(6)
                     # The rail controls must never intercept the catalogue header action.
@@ -374,7 +398,7 @@ async def main():
                     await page.locator('.home-hero-banner').scroll_into_view_if_needed()
                     await page.screenshot(path=str(OUTPUT/f'{lang}-{width}-homepage.png'), full_page=True)
                     assert not errors, errors
-                    results.append({'language':lang,'width':width,'state':'data','pageOverflow':False,'sections':6,'gridSections':grid_sections,'keyboardControlledRails':tested_controls,'swipe':width<768,'nativeMobileTap':width<768,'verifiedMarketplaceEntries':4,'errors':errors})
+                    results.append({'language':lang,'width':width,'state':'data','pageOverflow':False,'sections':7,'gridSections':grid_sections,'keyboardControlledRails':tested_controls,'swipe':width<768,'nativeMobileTap':width<768,'verifiedMarketplaceEntries':4,'errors':errors})
                     print(json.dumps({'completed':len(results),'language':lang,'width':width,'seconds':round(time.monotonic()-case_started,2)}),flush=True)
                 except Exception:
                     await page.screenshot(path=str(OUTPUT/f"failure-{lang}-{width}.png"),full_page=True)
@@ -394,9 +418,10 @@ async def main():
             assert await page.evaluate('document.documentElement.scrollWidth<=innerWidth')
             if state=='error':
                 await expect(page.get_by_role('alert')).to_have_count(6)
-                communities = page.locator('#rental-communities')
-                await expect(communities.get_by_role('alert')).to_contain_text('Communities could not be loaded')
-                await expect(communities.get_by_role('button',name='Try again')).to_be_visible()
+                events = page.locator('.home-events')
+                await expect(events.get_by_role('alert')).to_be_visible()
+                await expect(events.get_by_role('button',name='Try again')).to_be_visible()
+                await expect(events.get_by_role('link',name='All events')).to_have_attribute('href','/events')
                 await page.locator('.home-properties').get_by_role('button',name='Try again').click()
                 assert await page.evaluate('window.fixtureRetries') == 1
                 assert 'No published' not in await page.locator('body').inner_text()
