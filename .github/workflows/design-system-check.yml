@@ -9,7 +9,7 @@ concurrency:
   group: design-system-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
-  isolated-core:
+  isolated-foundation:
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     env:
@@ -239,6 +239,18 @@ jobs:
             artifacts/ux-clarity
           if-no-files-found: warn
           retention-days: 14
+  isolated-core:
+    # Preserve the original required check: all former core scenarios must pass.
+    if: always()
+    needs: [isolated-foundation, isolated-journeys]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Require both original core scenario groups
+        env:
+          FOUNDATION_RESULT: ${{ needs.isolated-foundation.result }}
+          JOURNEYS_RESULT: ${{ needs.isolated-journeys.result }}
+        run: test "$FOUNDATION_RESULT" = success && test "$JOURNEYS_RESULT" = success
   isolated-ui:
     # Preserve one fail-closed gate while independent fixtures run on separate runners.
     if: always()
