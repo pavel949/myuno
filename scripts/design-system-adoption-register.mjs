@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import os from 'node:os';
+import { deflateRawSync } from 'node:zlib';
 import { spawnSync } from 'node:child_process';
 import ts from 'typescript';
 import { pathToFileURL } from 'node:url';
@@ -45,9 +46,12 @@ function reportGeneratedDelta(root, routeRegister) {
    const result=spawnSync('git',['diff','--no-index','--unified=0','--',path.join(root,file),generated],{encoding:'utf8',maxBuffer:32*1024*1024});
    if(result.error||![0,1].includes(result.status))throw Error('Unable to generate inventory delta: '+(result.stderr||result.error));
    if(result.status===0)continue;
-   const patch=Buffer.from(result.stdout,'utf8').toString('base64');
-   for(let offset=0;offset<patch.length;offset+=12000)console.log('MYUNO_REGISTER_DELTA '+file+' '+(offset/12000)+' '+patch.slice(offset,offset+12000));
-   console.log('MYUNO_REGISTER_SHA256 '+file+' '+crypto.createHash('sha256').update(content).digest('hex'));
+   const patch=deflateRawSync(Buffer.from(result.stdout,'utf8'),{level:9}).toString('base64');
+   console.log('MYUNO_REGISTER_SHA256 '+file+' '+crypto.createHash('sha256').update(content).digest('hex')+' '+patch.length);
+   for(let offset=0;offset<patch.length;offset+=6000)console.log('MYUNO_REGISTER_DEFLATE '+file+' '+(offset/6000)+' '+patch.slice(offset,offset+6000));
+   const artifacts=path.join(root,'artifacts/design-system/generated-inventory');
+   fs.mkdirSync(artifacts,{recursive:true});
+   fs.writeFileSync(path.join(artifacts,path.basename(file)),content);
   }
  }finally{fs.rmSync(directory,{recursive:true,force:true});}
 }
