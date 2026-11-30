@@ -42,6 +42,8 @@ This score stays capped while requests cannot be proven to reach the responsible
 
 8. **Homepage expectations lagged accepted design:** the gallery fixture still required a sticky desktop search panel and the old Russian “Услуги” label. Accepted commits `96e13afdd542939221a00214001f2a803e7e01fa` and `00924ea2c046becef84f6dac85fe564673c3c721` deliberately made the panel scroll away and renamed the entry to “Сервисы”. The test now verifies normal panel scrolling without content overlay and the current label, preserving navigation, search, date, filter and gallery assertions. No production CSS was reverted.
 
+The full design-convergence fixture also retained a two-group layout assertion after accepted `1fb7e3608` removed the homepage rental-duration chips. It now explicitly requires their absence and checks the remaining marketplace group stays within the form, preserving six-control alignment and all contrast/theme/rebrand assertions.
+
 No changes to auth/RLS, production schema, money, inventory, canonical request ownership or notification recipients. The new tests use synthetic data; there are no production business QA writes.
 
 ## Remaining acceptance gates

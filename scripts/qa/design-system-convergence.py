@@ -88,14 +88,15 @@ async def main():
         const heading = document.querySelector('.home-hero-banner h1');
         const controls = ['location', 'dates', 'type', 'bedrooms', 'refine', 'submit'];
         const modes = form?.querySelector('.home-search-modes')?.getBoundingClientRect();
-        const duration = form?.querySelector('.home-search-duration')?.getBoundingClientRect();
+        const bounds = form?.getBoundingClientRect();
         return {
           formCount: document.querySelectorAll('.home-hero-search form.home-search').length,
           modeButtons: form ? [...form.querySelectorAll('.home-search-modes button')].map(button => button.getAttribute('aria-pressed')) : [],
           marketplaceLinks: form ? [...form.querySelectorAll('.home-search-modes a')].map(link => link.getAttribute('href')) : [],
           title: Boolean(heading?.textContent?.trim()),
           photoLoaded: Boolean(photo?.complete && photo.naturalWidth > 0),
-          splitModeRow: Boolean(modes && duration && Math.abs(modes.top - duration.top) <= 2 && modes.right <= duration.left + 1),
+          durationCount: form?.querySelectorAll('.home-search-duration').length ?? 0,
+          modesFit: Boolean(modes && bounds && modes.left >= bounds.left - 1 && modes.right <= bounds.right + 1),
           bottoms: controls.map(control => form?.querySelector('.home-search-' + control)?.getBoundingClientRect().bottom ?? null),
         };
       }
@@ -103,8 +104,10 @@ async def main():
      assert hero['formCount']==1 and hero['modeButtons']==['true','false'], {'searchModes':hero}
      assert hero['marketplaceLinks']==['/experiences','/discover/services'], {'marketplaceLinks':hero}
      assert hero['title'] and hero['photoLoaded'], {'homepageHero':hero}
+     # Accepted 1fb7e3608 removes homepage duration chips; catalogue duration stays separate.
+     assert hero['durationCount']==0, {'obsoleteHomepageDuration':hero}
      if width>=1024:
-      assert hero['splitModeRow'], {'searchGroupsOverlap':hero}
+      assert hero['modesFit'], {'searchModesOverflow':hero}
       assert None not in hero['bottoms'], {'missingDesktopControls':hero}
       assert max(hero['bottoms'])-min(hero['bottoms'])<=2, {'desktopSearchAlignment':hero}
     if role in ['pms','admin']:
