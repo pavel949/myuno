@@ -24,7 +24,7 @@ HOME_COPY = {
     'ru': {
         'form': 'Поиск на myUNO', 'rent': 'Аренда', 'activity': 'Впечатления', 'buy': 'Покупка',
         'guests': 'Количество гостей', 'filters': 'Фильтры', 'area_label': 'Выберите район', 'area': 'Равай',
-        'done': 'Готово', 'services': 'Услуги',
+        'done': 'Готово', 'services': 'Сервисы',
     },
     'th': {
         'form': 'ค้นหาใน myUNO', 'rent': 'เช่า', 'activity': 'ประสบการณ์', 'buy': 'ซื้อ',
@@ -65,6 +65,7 @@ async def check_home_entry(page, lang, width):
         const controls = ['location', 'dates', 'type', 'bedrooms', 'refine', 'submit'];
         return {
           form: rect(form),
+          panel: rect(document.querySelector('.home-hero-search')),
           photo: rect(document.querySelector('.home-hero-banner-photo')),
           banner: rect(document.querySelector('.home-hero-banner')),
           controls: controls.map(name => rect(form.querySelector('.home-search-' + name))),
@@ -79,14 +80,17 @@ async def check_home_entry(page, lang, width):
         bottoms = [control['bottom'] for control in geometry['controls']]
         assert max(bottoms) - min(bottoms) <= 2, geometry
         await panel.evaluate("(el) => window.scrollTo({top: scrollY + el.getBoundingClientRect().top + 200, behavior: 'instant'})")
-        sticky = await page.evaluate("""
+        scrolled = await page.evaluate("""
           () => {
             const header = document.querySelector('.consumer-header').getBoundingClientRect();
             const panel = document.querySelector('.home-hero-search').getBoundingClientRect();
-            return {headerBottom: header.bottom, panelTop: panel.top, scroll: scrollY};
+            return {headerBottom: header.bottom, panelTop: panel.top, panelBottom: panel.bottom, position: getComputedStyle(document.querySelector('.home-hero-search')).position, scroll: scrollY};
           }
         """)
-        assert sticky['scroll'] > 0 and abs(sticky['headerBottom'] - sticky['panelTop']) <= 2, sticky
+        # Accepted 96e13afdd: the panel must scroll away instead of covering content.
+        assert scrolled['scroll'] > 0 and scrolled['position'] not in ['sticky', 'fixed'], scrolled
+        assert abs(scrolled['panelTop'] - (geometry['panel']['top'] - scrolled['scroll'])) <= 2, scrolled
+        assert scrolled['panelBottom'] <= scrolled['headerBottom'], scrolled
         await page.evaluate("window.scrollTo({top: 0, behavior: 'instant'})")
 
     emergency = page.locator('.home-hero-banner').get_by_role('button', name={

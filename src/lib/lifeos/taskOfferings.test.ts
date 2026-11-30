@@ -15,4 +15,14 @@ describe('Life OS step offerings', () => {
     expect(taskCategoryPath({ app_path: '//example.com' })).toBeNull();
     expect(taskCategoryPath({ app_path: null })).toBeNull();
   });
+  it.each(['__proto__', 'constructor', 'toString', 'hasOwnProperty'])('does not treat inherited object key %s as a public offering source', slug => {
+    expect(taskOfferingSource({ slug })).toBeNull();
+  });
+  it.each(['/\\outside.invalid', '/\\\\outside.invalid', '/\t/outside.invalid', '/\n/outside.invalid', '/%5coutside.invalid', '/%2f%2foutside.invalid', '/.%2e//outside.invalid', '/%zz'])('rejects browser-normalized or malformed path %j', app_path => {
+    expect(taskCategoryPath({ app_path })).toBeNull();
+  });
+  it('preserves a valid local search and section while normalizing path segments', () => {
+    expect(taskCategoryPath({ app_path: ' /services/../flowers?district=bang-tao#shops ' })).toBe('/flowers?district=bang-tao#shops');
+  });
+
 });

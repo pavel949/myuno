@@ -14,18 +14,26 @@ export interface LifeTaskCategory {
 
 export type TaskOfferingSource = 'flower_shops';
 
-const SOURCES: Record<string, TaskOfferingSource> = {
-  flowers: 'flower_shops',
-};
+const SOURCES = new Map<string, TaskOfferingSource>([['flowers', 'flower_shops']]);
 
 export function taskOfferingSource(category: Pick<LifeTaskCategory, 'slug'> | null | undefined): TaskOfferingSource | null {
   if (!category) return null;
-  return SOURCES[category.slug] ?? null;
+  return SOURCES.get(category.slug) ?? null;
+}
+
+function hasUnsafePathCharacters(value: string): boolean {
+  return [...value].some(character => character === '\\' || character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127);
 }
 
 /** Only same-site paths are followed; anything else is treated as "no section". */
 export function taskCategoryPath(category: Pick<LifeTaskCategory, 'app_path'> | null | undefined): string | null {
   const path = category?.app_path?.trim();
-  if (!path || !path.startsWith('/') || path.startsWith('//')) return null;
-  return path;
+  if (!path || !path.startsWith('/') || path.startsWith('//') || hasUnsafePathCharacters(path)) return null;
+  try {
+    const base = 'https://life-task.invalid';
+    const url = new URL(path, base);
+    const decodedPath = decodeURIComponent(url.pathname);
+    if (url.origin !== base || url.pathname.startsWith('//') || decodedPath.startsWith('//') || hasUnsafePathCharacters(decodedPath)) return null;
+    return url.pathname + url.search + url.hash;
+  } catch { return null; }
 }
