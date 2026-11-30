@@ -240,5 +240,15 @@
         "archiver-utils"
       ]
     }
-  ]
+  ],
+  "including_development": {
+    "total": 34,
+    "critical": 2,
+    "high": 2,
+    "critical_packages": [
+      "vitest",
+      "tinypool"
+    ],
+    "scope": "local/CI test tooling; not static browser bundle"
+  }
 }
