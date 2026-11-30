@@ -472,13 +472,13 @@
 @media (max-width: 767px) {
   .cinematic-home.home-refined.home-editorial .home-reference-search .home-search-modes[data-marketplaces] {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: var(--section-title-gap);
+    gap: .25rem;
   }
   .cinematic-home.home-refined.home-editorial .home-reference-search .home-search-modes[data-marketplaces] > :is(button, a) {
-    min-height: calc(var(--touch-target) * 1.5);
+    min-height: var(--touch-target);
     flex-direction: column;
-    gap: .375rem;
-    padding: .375rem;
+    gap: .25rem;
+    padding: .25rem;
     white-space: normal;
     overflow-wrap: anywhere;
     font-size: var(--home-ui-caption-small);
@@ -506,7 +506,7 @@
   }
   .cinematic-home.home-refined.home-editorial .home-locations .home-guide-pin { display: none; }
   .cinematic-home.home-refined.home-editorial :is(.home-services .home-service-category-card, .home-locations .home-guide-card) {
-    border-radius: var(--bible-radius-card);
+    border-radius: var(--radius-md);
     background: hsl(var(--card));
     border-color: hsl(var(--border));
   }
@@ -515,3 +515,4 @@
 @media (max-width: 380px) {
   .cinematic-home.home-refined.home-editorial .home-reference-search .home-search-modes[data-marketplaces] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+.cinematic-home.home-refined.home-editorial .home-rail-controls button svg { width: 1rem; height: 1rem; }

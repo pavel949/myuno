@@ -19,6 +19,8 @@ for (const asset of ['yachts/catamaran-53-1.webp', 'catalog/flowers/pink-garden-
 }
 await rm(path.join(output, 'results.json'), { force: true });
 const virtual = {
+  '@/hooks/useFeatureFlag': `export const useFeatureFlag=()=>false;`,
+  '@/hooks/useEvents': `import{rows,loading,error,retry}from'home-fixture';export const useEvents=({fromDate}={})=>({events:rows.map((p,i)=>({id:'event-'+i,is_active:true,event_date:fromDate,title_en:'Fixture event '+(i+1),title_ru:'Тестовое событие '+(i+1),images:['http://localhost:8080/fixture-home.svg']})),isLoading:loading,error:error?new Error('Fixture error'):null,refetch:retry});`,
   '@/hooks/usePlatformSocialLinks': `export const usePlatformSocialLinks=()=>({data:{}});`,
   'home-fixture': `
     const params=new URLSearchParams(location.search);export const lang=params.get('lang')||'en';export const state=params.get('state')||'data';
@@ -111,7 +113,7 @@ if (snapshotArg) {
 if(snapshotArg) virtual['@/lib/catalog/useCatalogFromDB'] = `import{catalog}from'home-fixture';export const useCatalogFromDB=()=>({categories:catalog.categories||[],isFromDB:true,isLoading:false,error:null,refetch:()=>{}});`;
 const result = await build({
   stdin: {
-    contents: `import React from'react';import{createRoot}from'react-dom/client';import{MemoryRouter,useLocation}from'react-router-dom';import Landing from'@/pages/Landing';import{UnifiedChatFAB}from'@/components/chat/UnifiedChatFAB';function Fixture(){const loc=useLocation();return <><Landing/><UnifiedChatFAB/><output hidden data-testid="location">{loc.pathname+loc.search}</output></>;}createRoot(document.getElementById('root')).render(<MemoryRouter future={{v7_startTransition:true,v7_relativeSplatPath:true}}><Fixture/></MemoryRouter>);`,
+    contents: `import React from'react';import{createRoot}from'react-dom/client';import{MemoryRouter,useLocation}from'react-router-dom';import{QueryClient,QueryClientProvider}from'@tanstack/react-query';import Landing from'@/pages/Landing';import{UnifiedChatFAB}from'@/components/chat/UnifiedChatFAB';function Fixture(){const loc=useLocation();return <><Landing/><UnifiedChatFAB/><output hidden data-testid="location">{loc.pathname+loc.search}</output></>;}const queryClient=new QueryClient({defaultOptions:{queries:{retry:false},mutations:{retry:false}}});createRoot(document.getElementById('root')).render(<QueryClientProvider client={queryClient}><MemoryRouter future={{v7_startTransition:true,v7_relativeSplatPath:true}}><Fixture/></MemoryRouter></QueryClientProvider>);`,
     loader: 'tsx',
     resolveDir: root,
   },
@@ -174,7 +176,7 @@ const css = await Promise.all(styleSources.map(async (file, index) => {
   return response.text();
 }));
 await writeFile(path.join(output, 'fixture.css'), css.join('\n'));
-await writeFile(path.join(output,'source-receipt.json'),JSON.stringify({mode:'Synthetic public data; actual homepage components; no production mutations; local fallback fonts',sources:await Promise.all(['src/pages/Landing.tsx','src/components/home/HomeGallery.tsx','src/components/home/HomeCatalogGalleries.tsx','src/components/home/HomeDiscoveryPreview.tsx','src/components/property/RentalCommunities.tsx','src/components/home/HomeDiscoverySearch.tsx','src/components/home/HomeSearchDateRange.tsx','src/lib/propertySearchQuery.ts','src/lib/services/publicServiceCategories.ts',...styleSources].map(async file=>({file,sha256:(await import('node:crypto')).createHash('sha256').update(await readFile(path.join(root,file))).digest('hex')})))},null,2));
+await writeFile(path.join(output,'source-receipt.json'),JSON.stringify({mode:'Synthetic public data; actual homepage components; no production mutations; local fallback fonts',sources:await Promise.all(['src/pages/Landing.tsx','src/components/home/HomeGallery.tsx','src/components/home/HomeEventsPreview.tsx','src/components/home/HomeCatalogGalleries.tsx','src/components/home/HomeDiscoveryPreview.tsx','src/components/property/RentalCommunities.tsx','src/components/home/HomeDiscoverySearch.tsx','src/components/home/HomeSearchDateRange.tsx','src/lib/propertySearchQuery.ts','src/lib/services/publicServiceCategories.ts',...styleSources].map(async file=>({file,sha256:(await import('node:crypto')).createHash('sha256').update(await readFile(path.join(root,file))).digest('hex')})))},null,2));
 await writeFile(
   path.join(output, 'fixture.html'),
   '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/fixture.css"></head><body><div id="root"></div><script type="module" src="/fixture.js"></script></body></html>',
