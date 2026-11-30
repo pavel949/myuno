@@ -38,6 +38,10 @@ This score stays capped while requests cannot be proven to reach the responsible
 
 6. **Browser fixture interface drift:** the services discovery fixture did not export the new `useLifeScenarios` / `scenarioSlug` interface consumed by the actual situation page. Its synthetic empty-scenario dataset now models that interface; production components and acceptance assertions remain unchanged.
 
+7. **Homepage fixture provider drift:** the homepage now consumes a React Query feature flag, but the anonymous gallery fixture did not provide its query context. The fixture now supplies the real QueryClientProvider and a fresh synthetic `home_v2=false` cache entry, retaining the actual flag hook, six-gallery assertions, all languages/viewports and the guard that forbids production data access.
+
+8. **Homepage expectations lagged accepted design:** the gallery fixture still required a sticky desktop search panel and the old Russian “Услуги” label. Accepted commits `96e13afdd542939221a00214001f2a803e7e01fa` and `00924ea2c046becef84f6dac85fe564673c3c721` deliberately made the panel scroll away and renamed the entry to “Сервисы”. The test now verifies normal panel scrolling without content overlay and the current label, preserving navigation, search, date, filter and gallery assertions. No production CSS was reverted.
+
 No changes to auth/RLS, production schema, money, inventory, canonical request ownership or notification recipients. The new tests use synthetic data; there are no production business QA writes.
 
 ## Remaining acceptance gates
@@ -50,3 +54,5 @@ No changes to auth/RLS, production schema, money, inventory, canonical request o
 ## Verification receipt
 
 Local verification: 582 test files / 6,221 tests passed with isolated PostgreSQL and network denial. Final targeted path/prototype/context regressions passed (17 tests); the wider navigation group passed 34 tests. TypeScript passed, authored lint has zero errors, design audit has zero new/structural findings. Production build passed after the geometry fix; the final source build is checked again before release. Final full-suite, typecheck, build, lint, CI and publication results are recorded in the associated PR and release receipt; pending stages are not represented as completed.
+
+Isolated homepage matrix after fixture alignment: EN 11 checks, RU 8, TH 8; each language covers 320, 360, 375, 390, 430, 768, 1440 and 1920 CSS pixels, with three additional shared read-state checks in EN. All passed with production database access forbidden.
