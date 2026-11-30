@@ -470,10 +470,6 @@
 /* Public editorial homepage only: keep mobile overrides in the final mobile stylesheet.
    Area cover art is the existing explicitly labelled illustration, not property photography. */
 @media (max-width: 767px) {
-  .cinematic-home.home-refined.home-editorial .home-reference-search .home-search-modes[data-marketplaces] {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: .25rem;
-  }
   .cinematic-home.home-refined.home-editorial .home-reference-search .home-search-modes[data-marketplaces] > :is(button, a) {
     min-height: var(--touch-target);
     flex-direction: column;
@@ -501,7 +497,7 @@
   .cinematic-home.home-refined.home-editorial .home-locations .home-guide-copy {
     flex-direction: row;
     align-items: center;
-    padding: var(--section-title-gap);
+    padding: var(--section-gap-tight);
     gap: var(--section-title-gap);
   }
   .cinematic-home.home-refined.home-editorial .home-locations .home-guide-pin { display: none; }
@@ -511,9 +507,6 @@
     border-color: hsl(var(--border));
   }
   .cinematic-home.home-refined.home-editorial .home-locations .home-guide-card h3 { color: hsl(var(--card-foreground)); }
-}
-@media (max-width: 380px) {
-  .cinematic-home.home-refined.home-editorial .home-reference-search .home-search-modes[data-marketplaces] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 .cinematic-home.home-refined.home-editorial .home-rail-controls button svg { width: 1rem; height: 1rem; }
 
@@ -666,9 +659,6 @@
   .cinematic-home.home-refined.home-editorial :is(.home-listing,.home-catalog-copy,.premium-project-copy,.home-service-category-copy,.home-guide-copy,.home-audience-card) h3 {
     font-size: var(--type-h4-size);
     line-height: var(--type-h4-leading);
-  }
-  .cinematic-home.home-refined.home-editorial .home-locations .home-guide-copy {
-    padding: var(--section-gap-tight);
   }
 }
 /* Thai combines tall marks and native line breaking; no negative tracking. */
