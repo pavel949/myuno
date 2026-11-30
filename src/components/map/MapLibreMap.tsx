@@ -4,10 +4,14 @@ import type { Map as MlMap, MapGeoJSONFeature, StyleSpecification } from 'maplib
 import { Protocol } from 'pmtiles';
 import { Crosshair, Loader2 } from 'lucide-react';
 import 'maplibre-gl/dist/maplibre-gl.css';
+import mapWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { isValidMapPosition, resolvePmtilesUrl } from '@/lib/map/basemap';
 import phuketPmtilesAsset from '@/assets/map/phuket.pmtiles.asset.json';
 
+
+// V6 ships a separate module worker; let Vite bundle and publish its exact asset.
+maplibregl.setWorkerUrl(mapWorkerUrl);
 
 // ---------- pmtiles protocol registration (once per page) ----------
 let protocolRegistered = false;

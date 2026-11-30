@@ -29,6 +29,7 @@ const places=Object.fromEntries(['salons-map','gyms-map','pharmacies-map','veter
 places['restaurants-map']=restaurants;
 places['communities-map']=[{slug:'qa-bangkok',name_en:'QA Bangkok community',name_ru:'Тестовое сообщество в Бангкоке',lat:13.75,lng:100.52}];
 const virtual = {
+  'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url': "export default '/maplibre-worker.mjs';",
  '@/contexts/LanguageContext': `export const useLanguage=()=>({language:'ru'});`,
  '@/contexts/CurrencyContext': `export const useCurrency=()=>({formatPrice:n=>'฿'+n});`,
  '@/contexts/LocationContext': `const getCityConfig=()=>({lat:7.98,lng:98.31});export const useLocation=()=>({getCityConfig});`,
@@ -54,6 +55,8 @@ const virtual = {
 const entry=`import React from'react';import{createRoot}from'react-dom/client';import{MemoryRouter,useLocation}from'react-router-dom';import MapView from'${root}/src/pages/MapView.tsx';
  function Fixture(){const loc=useLocation();return <><output hidden data-testid="location">{loc.pathname+loc.search}</output><MapView/></>}
  createRoot(document.getElementById('root')).render(<MemoryRouter initialEntries={['/map'+location.search]} future={{v7_startTransition:true,v7_relativeSplatPath:true}}><Fixture/></MemoryRouter>);`;
+// Compile the actual installed module worker, with its real shared dependencies.
+await build({entryPoints:[path.join(root,'node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs')],bundle:true,format:'esm',outfile:path.join(output,'maplibre-worker.mjs')});
 const bundle = await build({stdin:{contents:entry,loader:'tsx',resolveDir:root},bundle:true,format:'esm',jsx:'automatic',outfile:path.join(output,'fixture.js'),metafile:true,
  define:{'process.env.NODE_ENV':'"production"','import.meta.env.VITE_PHUKET_PMTILES_URL':'undefined','import.meta.env.DEV':'false'},
  plugins:[{name:'map-fixture',setup(b){b.onResolve({filter:/.*/},args=>{
@@ -96,7 +99,7 @@ const glyphCache=new Map();
 const assetErrors=[];
 const assetRequests=[];
 await writeFile(path.join(output,'fixture-cover.svg'),'<svg xmlns="http://www.w3.org/2000/svg" width="640" height="320" viewBox="0 0 640 320"><rect width="640" height="320" fill="#dbe8ed"/><path d="M170 230V140L320 60 470 140V230Z" fill="#0a2240"/><rect x="290" y="150" width="60" height="80" fill="#f4f0e8"/><text x="320" y="285" text-anchor="middle" font-family="sans-serif" font-size="20" fill="#0a2240">QA ONLY · SYNTHETIC VILLA IMAGE</text></svg>');
-const allowedFiles=new Set(['fixture.html','fixture.css','fixture.js','fixture-cover.svg']);
+const allowedFiles=new Set(['fixture.html','fixture.css','fixture.js','fixture-cover.svg','maplibre-worker.mjs']);
 const server=createServer(async(req,res)=>{
  res.on('finish',()=>assetRequests.push({path:req.url,method:req.method,status:res.statusCode,range:req.headers.range??null}));
  try{
@@ -125,7 +128,7 @@ const server=createServer(async(req,res)=>{
   }
   const file=pathname.slice(1)||'fixture.html';
   if(!allowedFiles.has(file)){res.writeHead(404).end();return;}
-  res.setHeader('Content-Type',file.endsWith('.js')?'text/javascript':file.endsWith('.css')?'text/css':file.endsWith('.svg')?'image/svg+xml':'text/html');res.end(await readFile(path.join(output,file)));
+  res.setHeader('Content-Type',/\.m?js$/.test(file)?'text/javascript':file.endsWith('.css')?'text/css':file.endsWith('.svg')?'image/svg+xml':'text/html');res.end(await readFile(path.join(output,file)));
  }catch(error){assetErrors.push(String(error));res.writeHead(502).end('Static asset preparation failed');}
 });
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
@@ -206,7 +209,7 @@ try{
    const mapErrors=await page.evaluate(()=>window.fixtureMapErrors);
    if(errors.length||denied.length||mapErrors.length||assetErrors.length)throw Error(JSON.stringify({errors,denied,mapErrors,assetErrors}));
    results.push({head,viewport,outcome:'PASS',renderer:'real MapLibre WebGL',data:'synthetic offers; real public Phuket PMTiles and production map style; NOT live offer/backend acceptance',basemap:archiveEvidence,geography,glyphRanges:[...glyphCache.keys()],legend,fonts:'UI webfonts not loaded by isolated shell; browser fallbacks only. Map glyphs are real Noto Sans Regular.',shell:'AppLayout replaced with labelled QA header; full navigation shell NOT tested',screenshots:['map','services','selected','list'].map(name=>`${viewport.width}-${name}.png`)});
-  }catch(error){await screenshot('failure');throw error;}finally{await context.close();}
+  }catch(error){await screenshot('failure');const failure={head,viewport,outcome:'FAIL',error:String(error),errors,denied,mapErrors:await page.evaluate(()=>window.fixtureMapErrors||[]).catch(()=>[]),assetErrors};results.push(failure);console.error('Map browser diagnostics',JSON.stringify(failure));throw error;}finally{await context.close();}
  }
 }finally{await writeFile(path.join(output,'asset-requests.json'),JSON.stringify({requests:assetRequests,errors:assetErrors},null,2));await writeFile(path.join(output,'results.json'),JSON.stringify(results,null,2));await browser?.close();await new Promise(resolve=>server.close(resolve));}
 console.log(JSON.stringify(results,null,2));

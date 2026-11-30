@@ -43,6 +43,7 @@ vi.mock('maplibre-gl', () => ({
   NavigationControl: class {},
   ScaleControl: class {},
   addProtocol: vi.fn(),
+  setWorkerUrl: vi.fn(),
 }));
 
 const center = { lat: 7.98, lng: 98.31 };
