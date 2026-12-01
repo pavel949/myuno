@@ -35,7 +35,7 @@ export const en: Record<string, string> = {
   'discover.errorLoad': 'We could not load the list. Please refresh, or message us and we will help by hand.',
   'discover.retryAction': 'Try again',
   'discover.open': 'Open',
-  'discover.miniAppsForYou': 'Mini-apps for you',
+  'discover.miniAppsForYou': 'Services for you',
   'discover.cluster.arrive': 'Arriving and first days',
   'discover.cluster.live': 'Everyday life',
   'discover.cluster.manage': 'My home and rentals',

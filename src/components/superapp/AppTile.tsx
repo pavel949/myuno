@@ -44,7 +44,7 @@ export const AppTile: React.FC<AppTileProps> = ({
           />
         )}
       </div>
-      <span className="mt-2 text-[11px] leading-tight text-foreground line-clamp-2 font-medium">
+      <span className="mt-2 w-full text-[11px] leading-tight text-foreground line-clamp-2 font-medium break-normal hyphens-auto">
         {label}
       </span>
       {caption && (

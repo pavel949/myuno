@@ -10,6 +10,7 @@ import { useParams, Link } from 'react-router-dom';
 import { ArrowLeft, ArrowUpRight, ShieldCheck, MapPin } from 'lucide-react';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { pickLang } from '@/lib/i18n/pickLang';
 import {
   useLifeSituations,
   useResolveLifeOSContext,
@@ -159,7 +160,7 @@ export default function SituationDetailPage() {
   const { language } = useLanguage();
   const isRu = language === 'ru';
 
-  const { data: situations, isLoading: situationsLoading } = useLifeSituations();
+  const { data: situations, isLoading: situationsLoading, isError: situationsError, refetch: refetchSituations } = useLifeSituations();
   const { data: items, isLoading: itemsLoading, isError } = useResolveLifeOSContext(code ?? null);
   const { data: counts } = useSituationServiceCounts();
   const { effectivePersonas } = useUserPersonas();
@@ -192,7 +193,13 @@ export default function SituationDetailPage() {
   return (
     <AppLayout>
       <div className={LIFE_OS_CONTAINER}>
-        {!situation && <LifeOsPageHeader current={isRu ? "Ситуация" : "Situation"} title={situationsLoading ? "" : (isRu ? "Ситуация не найдена" : "Situation not found")} />}
+        {!situation && <LifeOsPageHeader current={isRu ? "Ситуация" : "Situation"} title={situationsLoading ? "" : situationsError ? pickLang(language, { ru: 'Не удалось загрузить страницу', en: 'Could not load this page', th: 'ไม่สามารถโหลดหน้านี้ได้' }) : (isRu ? "Ситуация не найдена" : "Situation not found")} />}
+        {!situationsLoading && situationsError && !situation && (
+          <div role="alert" className="border border-destructive/40 bg-destructive/5 p-4 text-sm text-destructive">
+            <p>{pickLang(language, { ru: 'Проверьте соединение и повторите попытку.', en: 'Check your connection and try again.', th: 'ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง' })}</p>
+            <Button variant="outline" className="mt-3 min-h-11" onClick={() => { void refetchSituations(); }}>{pickLang(language, { ru: 'Повторить', en: 'Try again', th: 'ลองอีกครั้ง' })}</Button>
+          </div>
+        )}
         {situationsLoading && (
           <div className="space-y-4 mb-8">
             <Skeleton className="h-16 w-16 rounded-none" />
@@ -201,7 +208,7 @@ export default function SituationDetailPage() {
           </div>
         )}
 
-        {!situationsLoading && !situation && (
+        {!situationsLoading && !situationsError && !situation && (
           <div className="py-16 text-center">
             <Link className="ds-focus inline-flex min-h-11 items-center underline underline-offset-4" to={APP_ROUTES.DISCOVER_SITUATIONS}>{isRu ? 'Все жизненные ситуации' : 'All life situations'}</Link>
             <p className="text-muted-foreground text-sm">
@@ -221,6 +228,17 @@ export default function SituationDetailPage() {
               </div>}
             />
 
+            {scenarioQuery.isLoading && (
+              <div className="mb-10 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true">
+                {Array.from({ length: 3 }).map((_, i) => <Skeleton key={`scenario-skeleton-${i}`} className="h-[76px] rounded-none" />)}
+              </div>
+            )}
+            {scenarioQuery.isError && (
+              <div role="alert" className="mb-10 border border-destructive/40 bg-destructive/5 p-4 text-sm text-destructive">
+                <p>{pickLang(language, { ru: 'Не удалось загрузить разделы этой ситуации.', en: 'Could not load the sections of this situation.', th: 'ไม่สามารถโหลดส่วนของสถานการณ์นี้ได้' })}</p>
+                <Button variant="outline" className="mt-3 min-h-11" onClick={() => { void scenarioQuery.refetch(); }}>{pickLang(language, { ru: 'Повторить', en: 'Try again', th: 'ลองอีกครั้ง' })}</Button>
+              </div>
+            )}
             {(scenarioQuery.data ?? []).length > 0 && (
               <section className="mb-10" aria-labelledby="situation-scenarios-title">
                 <h2 id="situation-scenarios-title" className={cn(LIFE_OS_SECTION_TITLE, 'mb-4 pb-2 border-b border-border')}>{isRu ? 'С чего начать' : 'Where to start'}</h2>

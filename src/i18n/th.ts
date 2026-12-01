@@ -35,7 +35,7 @@ export const th: Record<string, string> = {
   'discover.errorLoad': 'ไม่สามารถโหลดสถานการณ์ได้',
   'discover.retryAction': 'ลองอีกครั้ง',
   'discover.open': 'เปิด',
-  'discover.miniAppsForYou': 'มินิแอปสำหรับคุณ',
+  'discover.miniAppsForYou': 'บริการสำหรับคุณ',
   'discover.cluster.arrive': 'มาถึง',
   'discover.cluster.live': 'การใช้ชีวิต',
   'discover.cluster.manage': 'การจัดการ',

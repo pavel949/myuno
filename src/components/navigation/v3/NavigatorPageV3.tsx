@@ -12,6 +12,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { MapPin, Search, SlidersHorizontal, X, ChevronDown } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { pickLang } from '@/lib/i18n/pickLang';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { useLifeSituations, useLifeOSRole, type LifeOSRole } from '@/hooks/useLifeOS';
 import { useSituationServiceCounts } from '@/hooks/useSituationServiceCounts';
@@ -184,11 +185,11 @@ export default function NavigatorPageV3() {
       <div className={LIFE_OS_CONTAINER}>
         <LifeOsPageHeader title={t('discover.title')} lead={t('discover.subtitle')}>
           {/* Role + search single row */}
-          <div className="mt-6 flex items-center gap-3">
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
             <button
               type="button"
               onClick={() => setRoleSheetOpen(true)}
-              className="inline-flex items-center gap-2 px-3 py-2.5 text-[13px] font-medium border border-border text-foreground hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors shrink-0 min-h-[44px]"
+              className="inline-flex items-center gap-2 px-3 py-2.5 text-[13px] font-medium border border-border text-foreground hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors shrink-0 min-h-[44px] self-start sm:self-auto"
               aria-label={t('discover.editRole')}
             >
               <span className="text-muted-foreground">
@@ -200,7 +201,7 @@ export default function NavigatorPageV3() {
               <SlidersHorizontal aria-hidden="true" className="w-3 h-3 text-muted-foreground" strokeWidth={2} />
             </button>
 
-            <div className="relative flex-1 min-w-0">
+            <div className="relative w-full min-w-0 sm:flex-1">
               <Search
                 aria-hidden="true"
                 className="absolute left-4 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-muted-foreground pointer-events-none"
@@ -222,7 +223,7 @@ export default function NavigatorPageV3() {
                 <button
                   type="button"
                   onClick={() => setQuery('')}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-muted-foreground hover:text-foreground transition-colors"
+                  className="ds-focus absolute right-0 top-1/2 flex size-11 -translate-y-1/2 items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
                   aria-label={t('discover.clearSearch')}
                 >
                   <X aria-hidden="true" className="w-4 h-4" strokeWidth={1.75} />
@@ -232,16 +233,16 @@ export default function NavigatorPageV3() {
           </div>
 
           {/* Map link */}
-          <div className="mt-4 flex flex-wrap justify-end gap-2">
+          <div className="mt-2 flex flex-wrap gap-x-5 gap-y-0">
             <Link
               to={APP_ROUTES.RELOCATE}
-              className="inline-flex min-h-11 items-center gap-1.5 px-3 py-2 text-sm font-medium border border-border text-muted-foreground hover:text-foreground hover:border-primary/40 transition-colors"
+              className="ds-focus inline-flex min-h-11 items-center gap-1.5 text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground transition-colors"
             >
-              {isRu ? 'План переезда за 9 шагов' : 'Relocation plan in 9 steps'}
+              {pickLang(language, { ru: 'План переезда за 9 шагов', en: 'Relocation plan in 9 steps', th: 'แผนย้ายถิ่นฐาน 9 ขั้นตอน' })}
             </Link>
             <Link
               to={mapUrl}
-              className="inline-flex min-h-11 items-center gap-1.5 px-3 py-2 text-sm font-medium border border-border text-muted-foreground hover:text-foreground hover:border-primary/40 transition-colors"
+              className="ds-focus inline-flex min-h-11 items-center gap-1.5 text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground transition-colors"
             >
               <MapPin aria-hidden="true" className="w-3.5 h-3.5" strokeWidth={1.75} />
               {t('discover.map')}

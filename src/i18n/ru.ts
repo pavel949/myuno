@@ -35,7 +35,7 @@ export const ru: Record<string, string> = {
   'discover.errorLoad': 'Не получилось загрузить список. Обновите страницу или напишите нам — поможем вручную.',
   'discover.retryAction': 'Попробовать снова',
   'discover.open': 'Открыть',
-  'discover.miniAppsForYou': 'Мини-приложения для вас',
+  'discover.miniAppsForYou': 'Сервисы для вас',
   'discover.cluster.arrive': 'Приезд и первые дни',
   'discover.cluster.live': 'Повседневная жизнь',
   'discover.cluster.manage': 'Мой дом и аренда',

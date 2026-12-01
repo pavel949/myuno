@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router-dom';
 import { ArrowRight, CircleCheck } from 'lucide-react';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { pickLang } from '@/lib/i18n/pickLang';
 import { useLifeScenarios, useLifeSituations, useLifeTasks, scenarioSlug, type LifeTask } from '@/hooks/useLifeOS';
 import { buildSituationListUrl } from '@/lib/navigation/situationUrls';
 import { Button } from '@/components/ui/button';
@@ -36,15 +37,16 @@ export default function LifeScenarioPage() {
   return <AppLayout>
     <div className={LIFE_OS_CONTAINER}>
       {loading && <div className="space-y-3"><Skeleton className="h-9 w-2/3" /><Skeleton className="h-5 w-1/2" /></div>}
-      {!loading && failed && <p role="alert" className="text-destructive">{isRu ? 'Не удалось загрузить раздел. Обновите страницу.' : 'Could not load this section. Please refresh.'}</p>}
+      {!loading && failed && <div role="alert" className="border border-destructive/40 bg-destructive/5 p-4 text-sm text-destructive">
+        <p>{pickLang(language, { ru: 'Не удалось загрузить раздел.', en: 'Could not load this section.', th: 'ไม่สามารถโหลดส่วนนี้ได้' })}</p>
+        <Button variant="outline" className="mt-3 min-h-11" onClick={() => { void situations.refetch(); void scenarios.refetch(); void tasks.refetch(); }}>{pickLang(language, { ru: 'Повторить', en: 'Try again', th: 'ลองอีกครั้ง' })}</Button>
+      </div>}
       {!loading && !failed && !scenario && <>
         <LifeOsPageHeader current={isRu ? 'Раздел' : 'Section'} title={isRu ? 'Раздел не найден' : 'Section not found'} />
         <Link className="ds-focus inline-flex min-h-11 items-center underline underline-offset-4" to={APP_ROUTES.DISCOVER_SITUATIONS}>{isRu ? 'Все жизненные ситуации' : 'All life situations'}</Link>
       </>}
       {!loading && !failed && scenario && situation && <>
-        <LifeOsPageHeader current={title} title={title} lead={desc}>
-          <Link className="ds-focus mt-3 inline-flex min-h-11 items-center gap-1 text-sm text-muted-foreground underline underline-offset-4" to={buildSituationListUrl(situation.code)}>{situationTitle}</Link>
-        </LifeOsPageHeader>
+        <LifeOsPageHeader current={title} parent={{ label: situationTitle, to: buildSituationListUrl(situation.code) }} title={title} lead={desc} />
         <section aria-labelledby="life-tasks-title">
           <h2 id="life-tasks-title" className={`${LIFE_OS_SECTION_TITLE} mb-4 border-b border-border pb-2`}>{isRu ? 'Что нужно сделать' : 'What to do'}</h2>
           {(tasks.data ?? []).length === 0 ? <p className="text-muted-foreground">{isRu ? 'Шаги для этого раздела ещё готовятся.' : 'Steps for this section are being prepared.'}</p> :

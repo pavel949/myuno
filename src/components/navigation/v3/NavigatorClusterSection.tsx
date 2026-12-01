@@ -107,7 +107,7 @@ function NavigatorClusterSectionImpl({
         counts={counts}
         source="cluster_section"
         trackContext={{ cluster: clusterId }}
-        variant="compact"
+        variant="prominent"
       />
 
     </section>

@@ -55,7 +55,7 @@ export default function LifeFlowPage() {
         {/* HEADER */}
         <div className="border-b border-border/50">
           <div className="flex items-center gap-3 p-4 max-w-5xl mx-auto">
-            <BackButton fallbackPath={APP_ROUTES.HOME} variant="ghost" size="sm" />
+            <BackButton fallbackPath={APP_ROUTES.DISCOVER_SITUATIONS} variant="ghost" size="lg" />
           </div>
 
           {currentSituation && (

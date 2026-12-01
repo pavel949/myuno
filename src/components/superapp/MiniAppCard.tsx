@@ -77,7 +77,7 @@ function pickHint(
     const roleTags = ROLE_TO_TAGS[role] ?? [];
     if (svc.roleTags.some((t) => t === 'all' || roleTags.includes(t))) {
       const lbl = ROLE_LABELS[role];
-      return `${t('discover.roleLabel')}: ${isRu ? lbl.ru : lbl.en}`;
+      return `${t('discover.for')}: ${isRu ? lbl.ru : lbl.en}`;
     }
   }
 
