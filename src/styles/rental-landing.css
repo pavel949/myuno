@@ -498,3 +498,4 @@
 }
 .rental-search-section .home-search.home-search { align-items: stretch; }
 .rental-search-section .home-search.home-search > * { align-self: stretch; }
+.rental-search-section .home-search.home-search > :is(.home-search-location, .home-search-dates, .home-search-guests, .home-search-type, .home-search-bedrooms, .home-search-submit) { align-self: stretch; height: auto; margin: 0; }
