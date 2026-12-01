@@ -7,7 +7,7 @@
 - Code of the filter and search controls in every marketplace catalogue.
 - Read-only queries on the shared lists and on the district values stored in records.
 
-Not checked: signed-in views, Thai and English rendering, catalogues hidden from guests by the reduced storefront mode.
+Not checked: signed-in views, Thai and English rendering, catalogues hidden from guests.
 
 ## Part 1. Life OS discover: findings
 
@@ -52,14 +52,12 @@ Confirmed problems:
 | Concept | Shared list today | State |
 |---|---|---|
 | Districts | `lookup_values`, type `district` | 22 active values, RU/EN names; 6 of them have no city set |
-| Districts (alternative tables) | `city_areas`, `locations` | both empty, not used by any page |
-| Cities | `cities` | 5 rows, only Phuket active |
+| Districts (other tables) | `city_areas`, `locations` | both empty, unused |
 | Service categories | `categories` + `category_groups` | 91 / 15, read by Services and Life OS |
 | Property type, amenities, views, pool, parking and 50 more lists | `lookup_values` | 406 values in total |
 | Experience categories | `experience_categories` | used by Experiences |
 | Product categories | `marketplace_categories` | used by Market |
-| Filter definitions per vertical | `catalog_facet_definitions` | 16 rows, no page reads them |
-| Currencies | `currencies.ts` + rate lookup | used across the app |
+| Filter definitions per vertical | `catalog_facet_definitions` | 16 rows, no page reads them (left as is) |
 
 ### Where filters do not use them
 
@@ -88,7 +86,6 @@ Also confirmed:
 - Two different hooks share the name `usePropertyFilterOptions` (one in `hooks/usePropertyFilterOptions.ts`, one in `hooks/useDynamicFilterOptions.ts`).
 - Records store the district as free text in English ("Bang Tao", "Layan"), not the shared key. Restaurants hold spelling variants ("Cherng Talay" and "Cherngtalay") and values outside the shared list ("Old Town", "Panwa", "Kalim", "Wichit", plus Bangkok, Pattaya and Samui areas). Tours, experiences and yachts have almost no district filled in (110 of 116 tours empty, all 97 yachts empty).
 - An unknown price band passes every result instead of none (`filterUtils.ts`); an unknown education category silently becomes "all".
-- About 49 source files contain hand-typed district names; most are landing-page text, not filters.
 
 ## Proposed work
 
@@ -139,16 +136,10 @@ A test that fails when a catalogue page declares a local district, cuisine or pr
 - Adding missing districts to the shared list ("Old Town", "Kalim", "Wichit", "Ratsada") and setting the city on the 6 districts without one.
 - Filling in districts for tours, experiences and yachts — the values are unknown and must come from you or the providers.
 
-## Optional ideas
-
-- Use `catalog_facet_definitions` to drive which filters each catalogue shows. It has 16 rows and no reader today; adopting it is a larger change than this plan needs.
-- Move district guides (prices, yields) out of the static file into the database.
-
 ## Technical details
 
 - Shared district hook: built on existing `useTaxonomy('district')`; no new table, no new client. Matcher is a pure function in `src/lib/taxonomies/` with unit tests.
 - Filter values written to the address stay as shared keys; the matcher converts to the stored text when querying, so no data change is required for Steps 4–5.
 - Life OS changes stay in `src/components/navigation/v3`, `src/pages/discover`, `src/lib/lifeos`, `src/lib/navigation`; titles and order stay in `life_situations` per the existing folder rule.
-- Catalogue pages keep `MiniAppLayout`, the shared grid and card; vertical request/booking semantics are untouched.
 - No migrations, no edge function changes, no production writes in Steps 1–6.
 - Checks: unit tests per step, link registry test, browser pass at 384px and 1280px on each changed page.
