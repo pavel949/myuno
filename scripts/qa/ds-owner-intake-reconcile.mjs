@@ -17,7 +17,7 @@ const mocks={
  '@/components/uno/GlobalPreferencesControls':`export const GlobalPreferencesControls=()=>null;`,
  '@/components/layout/AppLayout':`export const AppLayout=({children})=><main>{children}</main>;`,
  '@/components/referral/OwnerReferralCard':`export const OwnerReferralCard=()=>null;`,
- '@/hooks/useUniversalLead':`export const useUniversalLead=()=>({submitLead:{isPending:false,mutateAsync:async payload=>{window.fixtureLeads.push(structuredClone(payload));if(window.fixtureHold)return new Promise((resolve,reject)=>{window.fixtureRejectPending=()=>reject(Error('Synthetic unavailable response'));window.fixtureResolvePending=()=>resolve({id:'synthetic-receipt'})});return{id:'synthetic-receipt'}}}});`,
+ '@/hooks/useUniversalLead':`export const useUniversalLead=()=>({submitLead:{isPending:false,mutateAsync:async payload=>{window.fixtureLeads.push(structuredClone(payload));if(window.fixtureHold)return new Promise((resolve,reject)=>{window.fixtureRejectPending=()=>reject({code:'P0001',message:'phone_required'});window.fixtureRejectUncertain=()=>reject(Error('Synthetic unavailable response'));window.fixtureResolvePending=()=>resolve({id:'synthetic-receipt'})});return{id:'synthetic-receipt'}}}});`,
  '@/hooks/useCapitalIntroRequest':`export const useCapitalIntroRequest=()=>({isPending:false,mutateAsync:()=>{throw Error('Capital writer forbidden')}});`,
  '@/hooks/useConsultationRequests':`export const useConsultationRequests=()=>({requestFullManagement:{mutateAsync:()=>{throw Error('Operational management submission forbidden')}}});`,
  '@/hooks/usePropertyCare':`export const useOwnerProperties=()=>({data:[]});`,

@@ -10,16 +10,18 @@ vi.mock('@/hooks/useUniversalLead', () => ({ useUniversalLead: () => ({ submitLe
 beforeEach(() => { fixture.submit.mockReset(); fixture.language = 'en'; });
 afterEach(cleanup);
 function show() { render(<LandingLeadForm variant="universal" verticalId="properties" entryPoint="synthetic-owner" />); fireEvent.change(screen.getByLabelText(/Name/), { target: { value: 'Synthetic owner' } }); fireEvent.change(screen.getByLabelText(/Phone/), { target: { value: '+66000000000' } }); }
-it.each([null, { id: '' }, { id: '  ' }])('keeps the form and shows unconfirmed error for missing receipt %s, permits explicit retry', async receipt => {
+it.each([null, { id: '' }, { id: '  ' }])('keeps the form and shows unconfirmed error for missing receipt %s, blocks unverified retry', async receipt => {
  fixture.submit.mockResolvedValueOnce(receipt).mockResolvedValueOnce({ id: 'synthetic-request' }); show();
- fireEvent.click(screen.getByRole('button', { name: 'Submit request' })); expect(await screen.findByRole('alert')).toHaveTextContent('not confirmed'); expect(screen.queryByText('Request saved')).toBeNull();
- fireEvent.click(screen.getByRole('button', { name: 'Submit request' })); expect(await screen.findByText('Request saved')).toBeVisible(); expect(screen.getByText(/A team reply is pending/)).toBeVisible(); expect(fixture.submit).toHaveBeenCalledTimes(2);
+ fireEvent.click(screen.getByRole('button', { name: 'Submit request' })); expect(await screen.findByRole('alert')).toHaveTextContent('Do not send a new request'); expect(screen.queryByText('Request saved')).toBeNull();
+ expect(screen.getByRole('button', { name: 'Submit request' })).toBeDisabled();
+ fireEvent.submit(screen.getByRole('button', { name: 'Submit request' }).closest('form')!); expect(fixture.submit).toHaveBeenCalledOnce();
+ expect(screen.getByRole('link', { name: 'Contact the team (opens a new tab)' })).toHaveAttribute('href', '/contact');
 });
 it('preserves inputs after server error and synchronously prevents concurrent submit events', async () => {
  let reject!: (error: Error) => void; fixture.submit.mockImplementationOnce(() => new Promise((_resolve, no) => { reject = no; })); show();
  const form = screen.getByRole('button', { name: 'Submit request' }).closest('form')!;
  fireEvent.submit(form); fireEvent.submit(form); expect(fixture.submit).toHaveBeenCalledOnce(); expect(screen.getByRole('button', { name: 'Sending…' })).toBeDisabled();
- reject(new Error('Synthetic rejection')); expect(await screen.findByRole('alert')).toBeVisible(); expect(screen.getByLabelText(/Name/)).toHaveValue('Synthetic owner'); await waitFor(() => expect(screen.getByRole('button', { name: 'Submit request' })).toBeEnabled());
+ reject(new Error('Synthetic rejection')); expect(await screen.findByRole('alert')).toBeVisible(); expect(screen.getByLabelText(/Name/)).toHaveValue('Synthetic owner'); await waitFor(() => expect(screen.getByRole('button', { name: 'Submit request' })).toBeDisabled());
 });
 it('renders Thai shared labels and optional Thai caller copy', () => {
  fixture.language = 'th'; render(<LandingLeadForm variant="universal" entryPoint="synthetic-owner" submitLabel={{ ru: 'Отправить', en: 'Send', th: 'ส่งถึงทีม' }} />);
@@ -74,4 +76,13 @@ it('routes the public sale form to the existing property consultation workflow',
 it('shows only the confirmed consultation reference and keeps team delivery pending', async () => {
  fixture.submit.mockResolvedValue({id:'synthetic-confirmed-receipt'});show();fireEvent.click(screen.getByRole('button',{name:'Submit request'}));
  expect(await screen.findByText('synthetic-confirmed-receipt')).toBeVisible();expect(screen.getByText(/A team reply is pending/)).toBeVisible();
+});
+
+it('allows correction after a proven validation rejection', async () => {
+ fixture.submit.mockRejectedValueOnce({ code: 'P0001', message: 'phone_required' }).mockResolvedValueOnce({ id: 'synthetic-corrected-request' }); show();
+ fireEvent.click(screen.getByRole('button', { name: 'Submit request' }));
+ expect(await screen.findByRole('alert')).toHaveTextContent('Check your name and phone');
+ const button = screen.getByRole('button', { name: 'Submit request' }); await waitFor(() => expect(button).toBeEnabled());
+ fireEvent.change(screen.getByLabelText(/Phone/), { target: { value: '+66812345678' } }); fireEvent.click(button);
+ expect(await screen.findByText('synthetic-corrected-request')).toBeVisible(); expect(fixture.submit).toHaveBeenCalledTimes(2);
 });

@@ -23,6 +23,15 @@ def lum(c):
  return sum(v*k for v,k in zip(a,[.2126,.7152,.0722]))
 def contrast(a,b):return (max(lum(a),lum(b))+.05)/(min(lum(a),lum(b))+.05)
 
+async def wait_theme_ready(page, theme):
+ # Follow the actual ThemeProvider paint/font contract, not an arbitrary delay.
+ await page.wait_for_function("t => document.documentElement.classList.contains(t) && document.documentElement.getAttribute('data-theme-ready') === t",arg=theme,timeout=10000)
+ await page.evaluate("""async () => {
+   await document.fonts.ready;
+   await Promise.all(document.getAnimations().filter(a => a instanceof CSSTransition).map(a => a.finished.catch(() => {})));
+   await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+ }""")
+
 async def main():
  results=[];normal={}
  async with async_playwright() as p:
@@ -48,7 +57,7 @@ async def main():
     await page.locator('h1').first.wait_for()
     await page.locator('[data-ds-primary]').wait_for()
     await page.evaluate('document.fonts.ready')
-    await page.wait_for_timeout(220)
+    await wait_theme_ready(page,theme)
     assert await page.evaluate('document.documentElement.classList.contains("dark")')==(theme=='dark'),'theme not applied by actual ThemeProvider'
     assert not errors,errors
     assert not blocked,blocked
@@ -122,13 +131,18 @@ async def main():
      assert abs(metrics['heading']['fontSize']-h1token)<.1,{'canonicalH1':h1token,'actual':metrics['heading']}
     # Real mounted input and existing ThemeProvider, not a CSS-class-only toggle.
     draft=page.get_by_test_id('ds-draft');await draft.fill('Synthetic unsaved value')
-    for _ in range(2):await page.get_by_test_id('ds-theme-toggle').click();await page.wait_for_timeout(180)
+    for step in range(2):
+     await page.get_by_test_id('ds-theme-toggle').click()
+     expected=('dark' if theme=='light' else 'light') if step==0 else theme
+     await wait_theme_ready(page,expected)
     assert await draft.input_value()=='Synthetic unsaved value','theme switch lost mounted form state'
     assert await page.evaluate('document.documentElement.classList.contains("dark")')==(theme=='dark')
-    for status in metrics['statuses']:
-     bg=composite(rgba(status['background']),rgba(metrics['probe']['background']))
-     status['contrast']=round(contrast(rgba(status['color']),bg),2)
-     assert status['contrast']>=4.5,{'statusContrast':status}
+    restored=await page.evaluate("""() => ({probe:{background:getComputedStyle(document.querySelector('[data-testid=ds-probes]')).backgroundColor},statuses:Array.from(document.querySelectorAll('[data-ds-status]')).map(e=>({status:e.dataset.dsStatus,color:getComputedStyle(e).color,background:getComputedStyle(e).backgroundColor}))})""")
+    for phase,snapshot in [('initial',metrics),('restored',restored)]:
+     for status in snapshot['statuses']:
+      bg=composite(rgba(status['background']),rgba(snapshot['probe']['background']))
+      status['contrast']=round(contrast(rgba(status['color']),bg),2)
+      assert status['contrast']>=4.5,{'phase':phase,'statusContrast':status,'probeBackground':snapshot['probe']['background']}
     key=(role,lang,width,theme,state)
     if variant=='normal':normal[key]=metrics
     elif variant=='compact':

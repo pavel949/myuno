@@ -33,7 +33,7 @@ it.each(['ru', 'en', 'th'])('renders translated owner intent controls in %s', la
  expect(screen.getAllByRole('radio').every(r => !!r.closest('label')?.textContent)).toBe(true);
  for (const control of screen.getAllByRole('radio')) { expect(control).toHaveClass('min-h-0'); expect(control.closest('label')).toHaveClass('min-h-11'); }
 });
-it('locks the submitted intent while pending and after receipt; failure re-enables the original draft', async () => {
+it('locks pending and saved intent while a definitive rejection permits correction', async () => {
  let reject!: (error: Error) => void;
  fixture.submit.mockImplementationOnce(() => new Promise((_yes, no) => { reject = no; }));
  render(<MemoryRouter initialEntries={['/owner/management-landing?intent=rent']}><OwnerManagementLanding /></MemoryRouter>);
@@ -41,7 +41,7 @@ it('locks the submitted intent while pending and after receipt; failure re-enabl
  fireEvent.change(screen.getByLabelText(/Phone/), { target: { value: '+66000000000' } });
  fireEvent.click(screen.getByRole('button', { name: 'I want to rent it out' }));
  expect(screen.getByRole('radio', { name: 'Discuss management' })).toBeDisabled();
- reject(new Error('Synthetic failure'));
+ reject(Object.assign(new Error('phone_required'), { code: 'P0001' }));
  expect(await screen.findByRole('alert')).toBeVisible();
  expect(screen.getByRole('radio', { name: 'Discuss management' })).toBeEnabled();
  fireEvent.click(screen.getByRole('button', { name: 'I want to rent it out' }));
@@ -50,7 +50,7 @@ it('locks the submitted intent while pending and after receipt; failure re-enabl
  expect(screen.getByRole('radio', { name: 'Discuss management' })).toBeDisabled();
 });
 
-it('keeps attempted intent and contacts across a pending query change, failure and explicit retry', async () => {
+it('keeps attempted intent and contacts after an uncertain failure without replaying the same goal', async () => {
  let reject!: (error: Error) => void;
  fixture.submit.mockImplementationOnce(() => new Promise((_yes, no) => { reject = no; })).mockResolvedValueOnce({id:'synthetic-retry-receipt'});
  render(<MemoryRouter initialEntries={['/owner/management-landing?intent=rent&source=fixture']}><OwnerManagementLanding/><History/></MemoryRouter>);
@@ -66,8 +66,10 @@ it('keeps attempted intent and contacts across a pending query change, failure a
  await screen.findByRole('alert');
  expect(screen.getByRole('radio',{name:'I want to rent it out'})).toBeChecked();expect(screen.getByLabelText(/Name/)).toBeEnabled();
  expect(screen.getByLabelText('Email')).toHaveValue('synthetic@example.invalid');expect(screen.getByLabelText('Message')).toHaveValue('Existing tenancy; individual assessment');
- fireEvent.click(screen.getByRole('button',{name:'I want to rent it out'}));await screen.findByText('Request saved');
- expect(fixture.submit).toHaveBeenCalledTimes(2);expect(fixture.submit.mock.calls[1][0]).toEqual(fixture.submit.mock.calls[0][0]);
+ const retry = screen.getByRole('button',{name:'I want to rent it out'});
+ expect(retry).toBeDisabled(); fireEvent.submit(retry.closest('form')!);
+ expect(fixture.submit).toHaveBeenCalledOnce(); expect(screen.queryByText('Request saved')).toBeNull();
+ expect(screen.getByRole('link',{name:'Contact the team (opens a new tab)'})).toHaveAttribute('href','/contact');
  expect(screen.getByRole('radio',{name:'I want to rent it out'})).toBeChecked();
 });
 it('allows a deliberate new goal after failure without erasing contacts or pretending it is a replay', async () => {
