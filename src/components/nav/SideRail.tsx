@@ -61,28 +61,38 @@ export function SideRail({ role, badges }: SideRailProps) {
   const groupHintId = React.useId();
   const navigate = useNavigate();
   const { language } = useLanguage();
-  const { state, isMobile, setOpenMobile } = useSidebar();
+  const { state, isMobile, setOpenMobile, setOpen } = useSidebar();
+  const [showAdminTools, setShowAdminTools] = React.useState(false);
+  const toolsId = React.useId();
+  const contentRef = React.useRef<HTMLDivElement>(null);
+  const toolsAnchor = React.useRef<HTMLDivElement>(null);
   const { role: businessRole } = useBusinessRole();
   const { allProperties } = useMyProperties();
   const labelOf = (value: { labelEn: string; labelRu: string; labelTh?: string }) => pickLang(language, { en: value.labelEn, ru: value.labelRu, th: value.labelTh });
   const isCollapsed = !isMobile && state === 'collapsed';
 
-  if (!hasSidebar(role)) return null;
-
   const isOwner = role === 'owner';
+  const isAdmin = role === 'admin';
+  const isWorkspace = isOwner || isAdmin;
   const groups: SidebarNavGroup[] = isOwner
     ? getOwnerSidebarForViewport(getOwnerSidebarForRole(businessRole, { propertyCount: allProperties?.length ?? 0 }), isMobile)
     : SIDEBAR_NAV[role];
 
-  const ownerActivePath = isOwner ? getActiveOwnerSidebarPath(groups, location.pathname) : undefined;
+  const ownerActivePath = isOwner ? getActiveOwnerSidebarPath(groups, location.pathname) : isAdmin
+    ? groups.flatMap(group => group.items)
+      .filter(item => item.path === location.pathname || (item.path !== '/admin' && location.pathname.startsWith(`${item.path}/`)))
+      .sort((a, b) => b.path.length - a.path.length)[0]?.path
+    : undefined;
   const activeDestination = groups.flatMap(group => group.items).find(item => item.path === ownerActivePath);
   const allToolsActive = location.pathname === '/mc/modules';
   const toolsLabel = pickLang(language, { en: 'All tools', ru: 'Все инструменты', th: 'เครื่องมือทั้งหมด' });
-  const workspaceLabel = pickLang(language, { en: 'Management workspace', ru: 'Кабинет управления', th: 'พื้นที่จัดการ' });
+  const workspaceLabel = isAdmin
+    ? pickLang(language, { en: 'Platform administration', ru: 'Администрирование', th: 'การดูแลแพลตฟอร์ม' })
+    : pickLang(language, { en: 'Management workspace', ru: 'Кабинет управления', th: 'พื้นที่จัดการ' });
   const currentDestination = activeDestination ? labelOf(activeDestination) : (allToolsActive ? toolsLabel : undefined);
 
   const isActive = (path: string) => {
-    if (isOwner) return path === ownerActivePath;
+    if (isWorkspace) return path === ownerActivePath;
     if (path === location.pathname) return true;
     // Treat root dashboards as exact-match to avoid every subpath highlighting them.
     if (path === '/admin' || path === '/vendor' || path === '/mc' || path === '/team') {
@@ -94,16 +104,35 @@ export function SideRail({ role, badges }: SideRailProps) {
   const groupHasActive = (group: SidebarNavGroup) =>
     group.items.some((item) => isActive(item.path));
 
+  // Preserve the full SSOT inventory and command search, while keeping the
+  // daily rail as short as MC's. Deep links reveal their specialist group.
+  const adminSettings = isAdmin ? groups.find(group => group.railSection === 'settings')?.items[0] : undefined;
+  const specialistGroups = isAdmin ? groups.filter(group => group.railSection === 'tools') : [];
+  const activeSpecialistPath = specialistGroups.flatMap(group => group.items).find(item => isActive(item.path))?.path;
+  React.useEffect(() => {
+    setShowAdminTools(Boolean(activeSpecialistPath));
+  }, [role, activeSpecialistPath, location.pathname]);
+  const visibleGroups = isAdmin
+    ? groups.filter(group => group.railSection === 'primary' || (showAdminTools && specialistGroups.includes(group)))
+    : groups;
+  React.useEffect(() => {
+    if (!isAdmin) return;
+    if (showAdminTools) toolsAnchor.current?.scrollIntoView?.({ block: 'nearest' });
+    else contentRef.current?.scrollTo?.({ top: 0 });
+  }, [isAdmin, showAdminTools, activeSpecialistPath]);
+
+  if (!hasSidebar(role)) return null;
+
   const handleNavigate = (path: string) => {
     navigate(path);
     if (isMobile) setOpenMobile(false);
   };
 
   return (
-    <Sidebar collapsible="icon" className={cn("border-r border-border", role === 'owner' && 'mc-workspace-sidebar')}>
+    <Sidebar collapsible="icon" className={cn("border-r border-border", isWorkspace && 'mc-workspace-sidebar')}>
       {!isCollapsed && (
-        <SidebarHeader className={cn('border-b', isOwner ? 'mc-workspace-sidebar gap-1 border-sidebar-border px-4 py-4' : 'border-border/70 px-2 py-2')}>
-          {isOwner ? (
+        <SidebarHeader className={cn('border-b', isWorkspace ? 'mc-workspace-sidebar gap-1 border-sidebar-border px-4 py-4' : 'border-border/70 px-2 py-2')}>
+          {isWorkspace ? (
             <>
               {isMobile ? (
                 <>
@@ -127,22 +156,24 @@ export function SideRail({ role, badges }: SideRailProps) {
           )}
         </SidebarHeader>
       )}
-      <SidebarContent className={cn(isOwner && 'mc-workspace-sidebar mc-rail-content gap-0 py-2')}>
-        {groups.map((group) => {
+      <SidebarContent ref={contentRef} id={toolsId} className={cn(isWorkspace && 'mc-workspace-sidebar mc-rail-content gap-0 py-2')}>
+        {visibleGroups.map((group) => {
           const hasCurrent = groupHasActive(group);
           const open = (!group.mobileQuickLinks && hasCurrent) || group.defaultOpen || false;
           const groupLabel = labelOf(group);
-          const currentGroup = isOwner && hasCurrent;
+          const currentGroup = isWorkspace && hasCurrent;
+          const standalonePrimary = isAdmin && group.railSection === 'primary' && group.items.length === 1;
           return (
-            <Collapsible key={`${group.labelEn}:${hasCurrent}:${isCollapsed}`} defaultOpen={isCollapsed || open}>
+            <Collapsible key={`${group.labelEn}:${hasCurrent}:${isCollapsed}`} defaultOpen={standalonePrimary || isCollapsed || open}
+              ref={isAdmin && (activeSpecialistPath ? hasCurrent : group === specialistGroups[0]) ? toolsAnchor : undefined}>
               <SidebarGroup>
-                {!isCollapsed && (
+                {!isCollapsed && !standalonePrimary && (
                   <CollapsibleTrigger asChild>
                     <SidebarGroupLabel asChild
                       className={cn(
                         'flex cursor-pointer items-center justify-between transition-colors hover:text-foreground',
-                        isOwner && 'gap-2',
-                        isOwner && hasCurrent && 'mc-rail-current-group',
+                        isWorkspace && 'gap-2',
+                        isWorkspace && hasCurrent && 'mc-rail-current-group',
                       )}
                     >
                       <button type="button" aria-describedby={currentGroup ? groupHintId : undefined}>
@@ -178,7 +209,7 @@ export function SideRail({ role, badges }: SideRailProps) {
                               className={cn(
                                 'cursor-pointer h-auto min-h-10 py-2',
                                 active && 'bg-sidebar-accent text-sidebar-accent-foreground font-medium',
-                                isOwner && 'mc-rail-destination min-h-11',
+                                isWorkspace && 'mc-rail-destination min-h-11',
                               )}
                             >
                               <Icon className="size-5 shrink-0" aria-hidden />
@@ -200,21 +231,37 @@ export function SideRail({ role, badges }: SideRailProps) {
           );
         })}
       </SidebarContent>
-      {isOwner && (
+      {isWorkspace && (
         <SidebarFooter className="mc-workspace-sidebar border-t border-sidebar-border p-2">
           <SidebarMenu>
             <SidebarMenuItem>
               <SidebarMenuButton
-                onClick={() => handleNavigate('/mc/modules')}
+                onClick={() => {
+                  if (isOwner) handleNavigate('/mc/modules');
+                  else {
+                    setShowAdminTools(value => !value);
+                    if (isCollapsed) setOpen(true);
+                  }
+                }}
                 tooltip={toolsLabel}
-                isActive={allToolsActive}
-                aria-current={allToolsActive ? 'page' : undefined}
+                isActive={isOwner ? allToolsActive : showAdminTools}
+                aria-current={isOwner && allToolsActive ? 'page' : undefined}
+                aria-expanded={isAdmin ? showAdminTools : undefined}
+                aria-controls={isAdmin ? toolsId : undefined}
                 className="mc-rail-destination h-auto min-h-11 py-2"
               >
                 <LayoutGrid className="size-5 shrink-0" aria-hidden />
                 <span className="min-w-0 whitespace-normal break-words">{toolsLabel}</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
+            {adminSettings && <SidebarMenuItem>
+              <SidebarMenuButton onClick={() => handleNavigate(adminSettings.path)} tooltip={labelOf(adminSettings)}
+                isActive={isActive(adminSettings.path)} aria-current={isActive(adminSettings.path) ? 'page' : undefined}
+                className="mc-rail-destination h-auto min-h-11 py-2">
+                <adminSettings.icon className="size-5 shrink-0" aria-hidden />
+                <span className="min-w-0 whitespace-normal break-words">{labelOf(adminSettings)}</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>}
           </SidebarMenu>
         </SidebarFooter>
       )}

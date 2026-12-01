@@ -29,26 +29,26 @@ export function AdminOperationalAlerts({ search = '' }: { search?: string }) {
   const samePending = data?.pendingOrders != null && data.pendingOrders === data.pendingOrders24h;
   const active = matching.filter(item => (data?.[item.key] == null || data[item.key] !== 0) && !(item.key === 'pendingOrders' && samePending));
   const shown = active.slice(0, 3);
-  return <Surface variant="card" padding="md" className="min-w-0">
-    <h2 className="text-xl font-semibold">{label('Needs a decision', 'Требует решения', 'รายการที่ต้องตัดสินใจ')}</h2>
+  return <section aria-labelledby="admin-decisions" className="min-w-0">
+    <h2 id="admin-decisions" className="text-xl font-semibold">{label('Needs a decision', 'Требует решения', 'รายการที่ต้องตัดสินใจ')}</h2>
     <p className="mt-1 text-sm text-muted-foreground">{label('Review exceptions, then continue with the work queues.', 'Сначала исключения, затем текущая работа.', 'ตรวจสอบข้อยกเว้น แล้วดำเนินงานในคิวต่อ')}</p>
-    <div className="mt-4 divide-y border-y" aria-busy={isLoading}>
-      {shown.map(item => <div key={item.key} className="flex min-w-0 flex-wrap items-center gap-3 py-4" data-decision={item.key}>
-        <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-muted"><item.icon className="size-5" /></span>
-        <div className="min-w-0 flex-1 basis-44">
+    <div className="mt-4 grid min-w-0 gap-3 lg:grid-cols-3" aria-busy={isLoading}>
+      {shown.map(item => <Surface key={item.key} variant="card" padding="md" className="flex min-w-0 flex-col gap-4 rounded-md" data-decision={item.key}>
+        <span className="flex size-11 shrink-0 items-center justify-center rounded-sm bg-muted"><item.icon className="size-5" aria-hidden /></span>
+        <div className="min-w-0 flex-1">
           <h3 className="font-medium [overflow-wrap:anywhere]">{item.label}</h3>
           <p className="mt-1 text-sm text-muted-foreground">{item.hint}</p>
         </div>
-        <div className="flex max-w-full flex-wrap items-center gap-3">
+        <div className="flex max-w-full flex-wrap items-center justify-between gap-3 border-t border-border pt-3">
           <Badge variant="secondary" className="max-w-full whitespace-normal py-2 text-sm"><span className="mr-2 font-normal">{label('In queue', 'В очереди', 'ในคิว')}:</span><DashboardCount data={data} countKey={item.key as DashboardCountKey} loading={isLoading} /></Badge>
           <Button variant="outline" asChild className="min-h-11 max-w-full whitespace-normal"><Link to={item.href}>{label('Review', 'Проверить', 'ตรวจสอบ')}</Link></Button>
         </div>
-      </div>)}
+      </Surface>)}
       {shown.length === 0 && <p className="py-8 text-sm text-muted-foreground" role="status">{search ? label('No matching decision queues', 'Подходящих очередей решений нет', 'ไม่พบคิวที่ต้องตัดสินใจที่ตรงกัน') : label('No items in these decision queues.', 'В этих очередях нет задач для решения.', 'ไม่มีรายการในคิวที่ต้องตัดสินใจเหล่านี้')}</p>}
     </div>
     <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
       <Link className="inline-flex min-h-11 items-center gap-2 text-primary underline-offset-4 hover:underline" to="/admin/operations">{label('Open operations', 'Открыть операции', 'เปิดงานดำเนินการ')}<ArrowRight className="size-4" /></Link>
       {active.length > 3 && <span className="self-center text-muted-foreground">{label('More queues below', 'Остальные очереди ниже', 'คิวเพิ่มเติมด้านล่าง')}</span>}
     </div>
-  </Surface>;
+  </section>;
 }

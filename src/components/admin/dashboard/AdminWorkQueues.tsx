@@ -28,16 +28,16 @@ export function AdminWorkQueues({ data, loading, search = '' }: { data?: Dashboa
       <h2 id="admin-work-queues" className="text-xl font-semibold">{l('Work queues', 'Рабочие очереди', 'คิวงาน')}</h2>
       <p className="text-sm text-muted-foreground">{l('Queues overlap and are not summed as unique tasks.', 'Очереди пересекаются и не суммируются как уникальные задачи.', 'คิวอาจมีรายการซ้ำกัน จึงไม่นำมารวมเป็นงานที่ไม่ซ้ำ')}</p>
     </div>
-    <div className="grid min-w-0 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-      {matching.map(card => <Surface key={card.key} variant="card" padding="md" className="flex min-w-0 flex-col" data-queue={card.key}>
+    <div className="grid min-w-0 gap-3 sm:grid-cols-2 xl:grid-cols-1">
+      {matching.map(card => <Surface key={card.key} variant="card" padding="sm" className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-x-3 rounded-md p-4" data-queue={card.key}>
         <div className="flex min-w-0 items-start gap-3"><card.icon className="mt-0.5 size-5 shrink-0 text-muted-foreground" /><h3 className="min-w-0 font-medium">{card.title}</h3></div>
-        <div className="mt-4 text-2xl font-semibold [overflow-wrap:anywhere]"><DashboardCount data={data} countKey={card.key} loading={loading} /></div>
+        <div className="text-right text-lg font-semibold [overflow-wrap:anywhere]"><DashboardCount data={data} countKey={card.key} loading={loading} /></div>
         <p className="mt-1 text-sm text-muted-foreground">{card.hint}</p>
-        {card.key === 'pendingContent' && <div className="mt-3 space-y-1 text-sm" aria-label={l('Review sources', 'Источники проверки', 'แหล่งรายการตรวจสอบ')}>
+        {card.key === 'pendingContent' && <div className="col-span-2 mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm" aria-label={l('Review sources', 'Источники проверки', 'แหล่งรายการตรวจสอบ')}>
           <Link className="block min-h-8 text-primary underline-offset-4 hover:underline" to={`${moderationHref}&type=listing`}>{l('Listings', 'Объявления', 'ประกาศ')}: <DashboardCount data={data} countKey="pendingListings" loading={loading} /></Link>
           <Link className="block min-h-8 text-primary underline-offset-4 hover:underline" to={`${moderationHref}&type=property`}>{l('Properties', 'Объекты', 'ที่พัก')}: <DashboardCount data={data} countKey="pendingProperties" loading={loading} /></Link>
         </div>}
-        <Link to={card.href} className="mt-auto inline-flex min-h-11 items-center gap-2 pt-3 text-sm text-primary underline-offset-4 hover:underline">{l('Open queue', 'Открыть очередь', 'เปิดคิว')}<ArrowRight className="size-4" /></Link>
+        <Link to={card.href} className="col-span-2 inline-flex min-h-11 items-center justify-between gap-2 text-sm text-primary underline-offset-4 hover:underline">{l('Open queue', 'Открыть очередь', 'เปิดคิว')}<ArrowRight className="size-4" aria-hidden /></Link>
       </Surface>)}
     </div>
     {matching.length === 0 && extraMatching.length === 0 && <p role="status" className="text-sm text-muted-foreground">{l('No matching work queues', 'Подходящих рабочих очередей нет', 'ไม่พบคิวงานที่ตรงกัน')}</p>}

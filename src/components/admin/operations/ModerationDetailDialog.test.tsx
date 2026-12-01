@@ -11,6 +11,17 @@ afterEach(()=>{cleanup();vi.clearAllMocks();state.actor='admin-a';});
 const record=(type:string,id:string)=>({type,id,name_en:`${type} persisted`,name_ru:null,description_en:'Actual stored description',description_ru:null,images:[],price:0,currency:null,approval_status:'pending',is_active:false,updated_at:'revision'});
 function setup(){const client=new QueryClient({defaultOptions:{queries:{retry:false}}});return({children}:React.PropsWithChildren)=><QueryClientProvider client={client}>{children}</QueryClientProvider>;}
 describe('exact read-only moderation dialog',()=>{
+ it('renders persisted images and readable statuses without accepting executable image URLs',async()=>{
+  state.read.mockResolvedValue({...record('listing','one'),images:['https://example.invalid/photo.jpg','javascript:alert(1)']});
+  render(<ModerationDetailDialog selection={{id:'one',type:'listing',actorId:'admin-a'}} onClose={()=>{}}/>,{wrapper:setup()});
+  const image=await screen.findByRole('img',{name:'listing persisted · 1'});
+  expect(image).toHaveAttribute('src','https://example.invalid/photo.jpg');
+  expect(image).toHaveAttribute('referrerpolicy','no-referrer');
+  expect(screen.getAllByRole('img')).toHaveLength(1);
+  expect(screen.getByText('Pending review')).toBeInTheDocument();
+  expect(screen.getByText('Inactive')).toBeInTheDocument();
+  fireEvent.error(image);expect(screen.getByText('Image could not be loaded')).toBeInTheDocument();
+ });
  it('separates identical IDs by type and never carries old content through a pending read',async()=>{
   state.read.mockImplementation(async(type,id)=>record(type,id));const wrapper=setup();
   const view=render(<ModerationDetailDialog selection={{id:'same',type:'listing',actorId:'admin-a'}} onClose={()=>{}}/>,{wrapper});

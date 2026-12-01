@@ -55,6 +55,10 @@ export const TopBar = memo(function TopBar({
   const isRu = language === 'ru';
   // AdminLayout's command palette owns the admin keyboard shortcut.
   const { openSearch, searchDialog } = useTopBarSearch(role !== 'admin');
+  const openWorkspaceSearch = (origin: HTMLElement) => {
+    if (role === 'admin') window.dispatchEvent(new CustomEvent('myuno:open-admin-commands', { detail: origin }));
+    else openSearch(origin);
+  };
   const scrolled = useScrolled(60);
 
   const sidebarVisible = hasSidebar(role);
@@ -102,7 +106,7 @@ export const TopBar = memo(function TopBar({
 
           {/* Desktop search input (lg+) */}
           <button
-            onClick={(event) => openSearch(event.currentTarget)}
+            onClick={(event) => openWorkspaceSearch(event.currentTarget)}
             className={cn(
               'hidden lg:flex items-center gap-3 mx-4 flex-1 max-w-sm',
               'px-4 py-2 rounded-none',
@@ -113,7 +117,9 @@ export const TopBar = memo(function TopBar({
           >
             <Search className="size-5 text-muted-foreground group-hover/search:text-foreground transition-colors shrink-0" />
             <span className="text-[13px] text-muted-foreground flex-1 text-left truncate">
-              {pickLang(language, { ru: 'Поиск сервисов...', en: 'Search services...', th: 'ค้นหาบริการ...' })}
+              {role === 'admin'
+                ? pickLang(language, { ru: 'Найти инструмент...', en: 'Find an admin tool...', th: 'ค้นหาเครื่องมือผู้ดูแล...' })
+                : pickLang(language, { ru: 'Поиск сервисов...', en: 'Search services...', th: 'ค้นหาบริการ...' })}
             </span>
             <kbd className="hidden xl:inline-flex items-center px-1.5 py-0.5 rounded-none text-[10px] font-mono text-muted-foreground bg-[hsl(var(--bg-base)/0.6)] border border-border">
               ⌘K
@@ -131,9 +137,11 @@ export const TopBar = memo(function TopBar({
           {/* Right utilities */}
           <div className="flex items-center gap-0.5 lg:gap-1.5 ml-auto shrink-0">
             <button
-              onClick={(event) => openSearch(event.currentTarget)}
+              onClick={(event) => openWorkspaceSearch(event.currentTarget)}
               className="lg:hidden flex items-center justify-center w-11 h-11 rounded-none hover:bg-muted/40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-              aria-label={pickLang(language, { ru: 'Поиск', en: 'Search', th: 'ค้นหา' })}
+              aria-label={role === 'admin'
+                ? pickLang(language, { ru: 'Поиск инструментов', en: 'Search admin tools', th: 'ค้นหาเครื่องมือผู้ดูแล' })
+                : pickLang(language, { ru: 'Поиск', en: 'Search', th: 'ค้นหา' })}
             >
               <Search className="size-5 text-muted-foreground" />
             </button>

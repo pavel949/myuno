@@ -487,10 +487,10 @@ function MiniappMode({
             </p>
             <h2 className="mt-2 font-display text-2xl sm:text-3xl">{catalogIntro.title}</h2>
             {catalogIntro.description && (
-              <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted-foreground">{catalogIntro.description}</p>
+              <p className="mt-2 max-w-[var(--layout-width-article)] text-sm leading-relaxed text-muted-foreground">{catalogIntro.description}</p>
             )}
             {catalogIntro.note && (
-              <p className="mt-3 flex max-w-3xl items-start gap-2 text-sm text-muted-foreground">
+              <p className="mt-3 flex max-w-[var(--layout-width-article)] items-start gap-2 text-sm text-muted-foreground">
                 <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                 {catalogIntro.note}
               </p>
@@ -558,7 +558,7 @@ function MiniappMode({
               )}
             </div>
             {hasSort && (
-              <label className="ml-auto flex items-center gap-2 text-sm text-muted-foreground">
+              <label className="ml-auto flex min-w-0 max-w-full items-center gap-2 text-sm text-muted-foreground">
                 <span className="hidden sm:inline" aria-hidden="true">
                   {pickLang(language, { ru: 'Сортировка', en: 'Sort by', th: 'เรียงลำดับ' })}
                 </span>
@@ -566,7 +566,7 @@ function MiniappMode({
                   aria-label={pickLang(language, { ru: 'Сортировка', en: 'Sort by', th: 'เรียงลำดับ' })}
                   value={sortValue}
                   onChange={(event) => onSortChange?.(event.target.value)}
-                  className="min-h-11 max-w-[14rem] border border-border bg-background px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="min-h-11 min-w-0 border border-border bg-background px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   {sortOptions?.map((option) => (
                     <option key={option.id} value={option.id} disabled={option.disabled}>

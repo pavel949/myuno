@@ -279,9 +279,9 @@
   padding-block: var(--section-gap-tight);
 }
 .rental-search-section .home-search.home-search {
-  padding: 0;
-  border: 0;
-  background: transparent;
+  padding: 1.25rem;
+  border: 1px solid hsl(var(--border));
+  background: hsl(var(--card));
   box-shadow: none;
   margin-block-end: var(--section-content-gap);
 }
@@ -433,9 +433,6 @@
   aspect-ratio: 2/1;
 }
 @media (max-width: 480px) {
-  .rental-search-section .home-search.home-search {
-    grid-template-columns: minmax(0, 1fr);
-  }
   .rental-search-section .home-search-duration button {
     padding-inline: var(--section-control-gap);
   }
@@ -470,9 +467,6 @@
 .rental-search-section .home-search.home-search {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: .75rem;
-  padding: 1.25rem;
-  border: 1px solid hsl(var(--border));
-  background: hsl(var(--card));
 }
 .rental-search-section .home-search.home-search > :is(.home-search-location, .home-search-dates, .home-search-guests, .home-search-type, .home-search-bedrooms) {
   min-width: 0;

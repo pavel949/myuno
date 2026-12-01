@@ -148,7 +148,7 @@ export const CatalogCard = memo(function CatalogCard({
 
         {/* Social proof bottom overlay */}
         {socialProof && (
-          <span className="absolute bottom-2 left-2 inline-flex max-w-[calc(100%-1rem)] items-center bg-background/95 px-2 py-1 text-[11px] font-medium leading-none text-foreground">
+          <span className="absolute inset-x-2 bottom-2 inline-flex w-fit items-center bg-background/95 px-2 py-1 text-[length:var(--type-caption-size)] font-medium leading-none text-foreground">
             <span className="truncate">{socialProof}</span>
           </span>
         )}

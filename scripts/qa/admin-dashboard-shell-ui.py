@@ -61,7 +61,7 @@ async def keyboard_flow(page, width):
     await expect(search).to_have_value('')
     await expect(search).to_be_focused()
     await expect(page.locator('[data-queue]')).to_have_count(4)
-    # Open the actual global search through its visible header control using
+    # Open actual admin commands through the visible header control using
     # keyboard navigation. No element.focus(), forced click or injected geometry.
     opener = page.locator('[data-canvas] > [data-sidebar="inset"] > header button').filter(has=page.locator('svg.lucide-search'))
     if await opener.count() == 0:
@@ -72,13 +72,15 @@ async def keyboard_flow(page, width):
     await tab_to(page, opener)
     await page.keyboard.press('Enter')
     lang = await page.locator('html').get_attribute('lang')
-    dialog_label = {'en': 'Search myUNO', 'ru': 'Поиск на myUNO', 'th': 'ค้นหาใน myUNO'}[lang]
-    dialog = page.get_by_role('dialog', name=dialog_label, exact=True)
+    dialog = page.get_by_role('dialog', name='Command Menu', exact=True)
     await expect(dialog).to_be_visible()
+    await expect(page.get_by_role('dialog')).to_have_count(1)
+    provider_action = {'en': 'Add New Provider', 'ru': 'Добавить провайдера', 'th': 'เพิ่มผู้ให้บริการใหม่'}[lang]
+    await expect(dialog.get_by_text(provider_action, exact=True)).to_be_visible()
     await wait_for_dialog_ready(page, dialog, keyboard=True,
         failure_path=OUTPUT / f'keyboard-search-{width}-readiness')
     await expect(dialog.locator('input').first).to_be_focused()
-    await page.screenshot(path=str(OUTPUT / f'{lang}-{width}-global-search-open.png'), full_page=True)
+    await page.screenshot(path=str(OUTPUT / f'{lang}-{width}-admin-commands-open.png'), full_page=True)
     await page.keyboard.press('Escape')
     await expect(dialog).to_have_count(0)
     await expect(opener).to_be_focused()
@@ -159,14 +161,23 @@ async def navigation_inventory(page, width):
     else:
         sidebar = page.locator('[data-sidebar="sidebar"]').first
         await expect(sidebar).to_be_visible()
+    lang = await page.locator('html').get_attribute('lang')
+    tools_label = {'en': 'All tools', 'ru': 'Все инструменты', 'th': 'เครื่องมือทั้งหมด'}[lang]
+    tools = sidebar.get_by_role('button', name=tools_label, exact=True)
+    await expect(tools).to_have_attribute('aria-expanded', 'false')
+    await tab_to(page, tools)
+    await page.keyboard.press('Enter')
+    await expect(tools).to_have_attribute('aria-expanded', 'true')
     for _ in range(12):
         closed = sidebar.locator('[data-sidebar="group-label"][aria-expanded="false"]')
         if not await closed.count():
             break
         await closed.first.click()
     await expect(sidebar.locator('[data-sidebar="group-label"][aria-expanded="false"]')).to_have_count(0)
-    await expect(sidebar.locator('[data-sidebar="menu-button"]')).to_have_count(63)
-    active = sidebar.locator('[data-sidebar="menu-button"][data-active="true"]')
+    await expect(sidebar.locator('[data-sidebar="menu-button"]')).to_have_count(64)
+    destinations = sidebar.locator('[data-sidebar="menu-button"]:not([aria-controls])')
+    await expect(destinations).to_have_count(63)
+    active = sidebar.locator('[data-sidebar="menu-button"]:not([aria-controls])[data-active="true"]')
     await expect(active).to_have_count(1)
     lang = await page.locator('html').get_attribute('lang')
     await page.screenshot(path=str(OUTPUT / f'{lang}-{width}-navigation-open.png'), full_page=True)
@@ -174,7 +185,7 @@ async def navigation_inventory(page, width):
         await page.keyboard.press('Escape')
         await expect(sidebar).to_have_count(0)
         await expect(trigger).to_be_focused()
-    return {'uniqueActualRoutes': len(inventory), 'renderedMenuButtons': 63, 'singleActiveToday': True}
+    return {'uniqueActualRoutes': len(inventory), 'renderedMenuButtons': 64, 'renderedDestinationButtons': 63, 'allToolsToggle': True, 'singleActiveToday': True}
 
 
 async def main():

@@ -1646,7 +1646,7 @@
     },
     {
       "file": "src/components/admin/dashboard/AdminCaseList.tsx",
-      "sha256": "d21cff4ead155fc80d93e95c0497c6934c828cb6cbf958aa17d83eee769f139c",
+      "sha256": "7404b279e0a6259988ec59a0d46bad05d1d06075d7ebe34e4e1a7fd87de39098",
       "directRouteDeclarations": [],
       "runtime": "NOTTESTED",
       "visual": "NOTTESTED",
@@ -1666,7 +1666,7 @@
     },
     {
       "file": "src/components/admin/dashboard/AdminOperationalAlerts.tsx",
-      "sha256": "2d369a0974c295012ede4db27a4a804e814fd6926e22229c18cdf83b66a64bc4",
+      "sha256": "0ece903594d6e883cec7457587076118f8f097e2eac770ab7b8c23907394fcaf",
       "directRouteDeclarations": [],
       "runtime": "NOTTESTED",
       "visual": "NOTTESTED",
@@ -3575,7 +3575,7 @@
     },
     {
       "file": "src/components/admin/operations/ModerationDetailDialog.tsx",
-      "sha256": "9371235f0438936f375da9a24ce82c6727af3e0e5bcda71f8cf0bf18327fd367",
+      "sha256": "42d4218119ebe2d1a2710473110ae4a22688e41f15e9f40c305e550dcfbe3943",
       "directRouteDeclarations": [],
       "runtime": "NOTTESTED",
       "visual": "NOTTESTED",
@@ -3585,7 +3585,7 @@
           "source": "@/components/ui/button",
           "instances": 1,
           "lines": [
-            22
+            40
           ]
         },
         {
@@ -3593,7 +3593,7 @@
           "source": "@/components/ui/dialog",
           "instances": 1,
           "lines": [
-            18
+            36
           ]
         }
       ]
@@ -3896,7 +3896,7 @@
     },
     {
       "file": "src/components/admin/operations/OperationsModerationTab.tsx",
-      "sha256": "e1ec68e0f7c15e5dc10b353658e73dab15ebe2300e521a43826aada8c9efc0ad",
+      "sha256": "79e0b6d3b7b1eb84999181aea42ae360ce9284c58ed8af959c9d39156592f6d2",
       "directRouteDeclarations": [],
       "runtime": "NOTTESTED",
       "visual": "NOTTESTED",
@@ -3906,15 +3906,15 @@
           "source": "@/components/ui/button",
           "instances": 9,
           "lines": [
-            159,
-            162,
             166,
             169,
-            171,
-            188,
-            189,
-            190,
-            191
+            173,
+            176,
+            178,
+            197,
+            198,
+            199,
+            200
           ]
         },
         {
@@ -3922,7 +3922,7 @@
           "source": "@/components/ui/card",
           "instances": 1,
           "lines": [
-            119
+            126
           ]
         },
         {
@@ -3930,7 +3930,7 @@
           "source": "@/components/ui/input",
           "instances": 1,
           "lines": [
-            151
+            158
           ]
         },
         {
@@ -3938,7 +3938,7 @@
           "source": "@/components/ui/tabs",
           "instances": 1,
           "lines": [
-            130
+            137
           ]
         }
       ]
@@ -6392,7 +6392,7 @@
     },
     {
       "file": "src/components/home/HomeGallery.tsx",
-      "sha256": "01cc3537a60f21322858595ddf50982bdd408cbeab58ac49458d65d4776cde20",
+      "sha256": "a07e118b01554c3311a55d97c68eb6daf735120a93f31414f4e19a4201bdc2b0",
       "directRouteDeclarations": [],
       "runtime": "NOTTESTED",
       "visual": "NOTTESTED",
@@ -6402,7 +6402,7 @@
           "source": "@/components/ds/SectionHeader",
           "instances": 1,
           "lines": [
-            11
+            12
           ]
         }
       ]
@@ -6990,7 +6990,7 @@
     },
     {
       "file": "src/components/layout/FeatureLayout.tsx",
-      "sha256": "b7f8a363a053356ed6471376da213bece9859397e514ed14bb5bbcf17ed45daf",
+      "sha256": "a104bbcca16f047812539e61876ab063c013ce39a83f7555d2058228e47dd2e3",
       "directRouteDeclarations": [],
       "runtime": "NOTTESTED",
       "visual": "NOTTESTED",
@@ -7000,16 +7000,16 @@
           "source": "@/components/ui/button",
           "instances": 10,
           "lines": [
-            251,
-            256,
-            267,
-            284,
-            299,
+            277,
+            282,
+            293,
+            310,
             325,
-            483,
-            529,
-            594,
-            609
+            351,
+            532,
+            604,
+            669,
+            684
           ]
         },
         {
@@ -7017,8 +7017,8 @@
           "source": "@/components/page/EmptyState",
           "instances": 2,
           "lines": [
-            525,
-            535
+            600,
+            610
           ]
         },
         {
@@ -7026,7 +7026,7 @@
           "source": "@/components/uno/LoadingSpinner",
           "instances": 1,
           "lines": [
-            533
+            608
           ]
         }
       ]
@@ -8581,7 +8581,7 @@
     },
     {
       "file": "src/components/nav/TopBar.tsx",
-      "sha256": "f12f5cad582714a1420134b03106a04ee76424a58679fd9ccfe816b4b773fcce",
+      "sha256": "bb17f4cf79a841a95cd07ca4a14e558a134124a312063aafe155673c0435ff51",
       "directRouteDeclarations": [],
       "runtime": "NOTTESTED",
       "visual": "NOTTESTED",
@@ -8591,8 +8591,8 @@
           "source": "@/components/ui/button",
           "instances": 2,
           "lines": [
-            147,
-            164
+            155,
+            172
           ]
         }
       ]
@@ -22276,7 +22276,7 @@
     },
     {
       "file": "src/pages/admin/AdminDashboard.tsx",
-      "sha256": "a6dadc2017caf5e3398b100018cab3af2d804bff0f3524c8aba3bab3607d0b42",
+      "sha256": "4211be0bb17fa4c71319eb8dd34bd05b3b19534ed60b45c83c19b0a8998b95d8",
       "directRouteDeclarations": [
         {
           "id": "1b768d654c0525fe",
@@ -22294,7 +22294,7 @@
           "instances": 2,
           "lines": [
             50,
-            86
+            88
           ]
         },
         {
@@ -22319,9 +22319,9 @@
           "instances": 4,
           "lines": [
             44,
-            83,
-            84,
-            90
+            85,
+            86,
+            92
           ]
         }
       ]
@@ -26895,7 +26895,7 @@
     },
     {
       "file": "src/pages/babysitter/BabysitterIndex.tsx",
-      "sha256": "48be4aaecb0d0996c4f708753a9915aa146ab7d63fa63b88b61355ea5b941b88",
+      "sha256": "9ca20cbc9901d5bb0cf0481133a0d54099643b89c5148cbe4942b9d22bab5803",
       "directRouteDeclarations": [
         {
           "id": "60ead914424ad49d",
@@ -26912,7 +26912,7 @@
           "source": "@/components/uno/EmptyState",
           "instances": 1,
           "lines": [
-            137
+            138
           ]
         }
       ]
@@ -27000,7 +27000,7 @@
     },
     {
       "file": "src/pages/beauty/BeautySpaIndex.tsx",
-      "sha256": "bb74dbf18098403047316377a56d24043a4bb7b20fa19532408a0e48792d4beb",
+      "sha256": "e6924f5a66f68d9de39eedc80e589ea2f71fb4c745df5e65fd790705e9f490db",
       "directRouteDeclarations": [
         {
           "id": "c1ba3885bc3f5632",
@@ -27017,7 +27017,7 @@
           "source": "@/components/uno/EmptyState",
           "instances": 1,
           "lines": [
-            146
+            135
           ]
         }
       ]
@@ -27810,7 +27810,7 @@
     },
     {
       "file": "src/pages/cleaning/CleaningIndex.tsx",
-      "sha256": "b8e646eeba6f63b72d48b455e5fdc53c2189c63c1edede4ae5cb38c04a0a849c",
+      "sha256": "2d0963db71888e83476372e89fd9ce5e66f15e85a5e9baea3d6df9577dcc0a3e",
       "directRouteDeclarations": [
         {
           "id": "a72ff22201c0fad7",
@@ -27827,7 +27827,7 @@
           "source": "@/components/uno/EmptyState",
           "instances": 1,
           "lines": [
-            54
+            55
           ]
         }
       ]
@@ -27954,7 +27954,7 @@
     },
     {
       "file": "src/pages/delivery/DeliveryIndex.tsx",
-      "sha256": "1499dd096751e7befed0f66316d1f80ae4d72f801487cd15797e04cb049409d5",
+      "sha256": "592088e7697ee0128a158af9b1c446b23ed7c742ea3c4efcbce98ad81ac258ee",
       "directRouteDeclarations": [
         {
           "id": "1dd76356fbb5b7f6",
@@ -27971,7 +27971,7 @@
           "source": "@/components/ui/button",
           "instances": 1,
           "lines": [
-            151
+            152
           ]
         }
       ]
@@ -28502,7 +28502,7 @@
     },
     {
       "file": "src/pages/education/EducationIndex.tsx",
-      "sha256": "fdb0ccbdbef75ed959ea527b5a4ac7ba78c0281d6e5b3405e9f920fd5bc39363",
+      "sha256": "59030d4cfc77bdf0b9bb5bf8c6959c70d6b8b9130833449543a6ce716b12cc2d",
       "directRouteDeclarations": [
         {
           "id": "53fb6e52e1606ddc",
@@ -28519,7 +28519,7 @@
           "source": "@/components/uno/EmptyState",
           "instances": 1,
           "lines": [
-            52
+            70
           ]
         }
       ]
@@ -28678,7 +28678,7 @@
     },
     {
       "file": "src/pages/events/EventsIndex.tsx",
-      "sha256": "c4225f224cf6281104025914d75fcc3c2aedb746e23e87a0992b1d7939f25630",
+      "sha256": "9913cfe8e21c6e40209665d870955c7efade727b77e97c8175532c82a098b8c3",
       "directRouteDeclarations": [
         {
           "id": "d784f6690aaef494",
@@ -28695,7 +28695,7 @@
           "source": "@/components/uno/EmptyState",
           "instances": 1,
           "lines": [
-            178
+            180
           ]
         }
       ]
@@ -28944,7 +28944,7 @@
     },
     {
       "file": "src/pages/experiences/ExperiencesIndex.tsx",
-      "sha256": "cf35cd7c2f6d2a8d25ac757adf9d2125d075f492e14fa04d8df30612794b6970",
+      "sha256": "d443d901bc4adf8b8e75412660eebf1ab700cc48a061b466925596af34b2b8ac",
       "directRouteDeclarations": [
         {
           "id": "048b0249ca000bc9",
@@ -29014,7 +29014,7 @@
     },
     {
       "file": "src/pages/fitness/FitnessIndex.tsx",
-      "sha256": "ad2508e9804643b8c0d69790db37a2b784fbce42b6ef1f526a7009bde8ceae40",
+      "sha256": "0c662e6c00eeb0fadf6b478b16dc8a18507208f933f152bedb6cf532cfdb7de0",
       "directRouteDeclarations": [
         {
           "id": "4cad4aab0cdb55b0",
@@ -29031,7 +29031,7 @@
           "source": "@/components/uno/EmptyState",
           "instances": 1,
           "lines": [
-            153
+            142
           ]
         }
       ]
@@ -29136,7 +29136,7 @@
     },
     {
       "file": "src/pages/flowers/FlowersIndex.tsx",
-      "sha256": "a66373585b451b1438640da06f5af13e1895f10f6a1e780a44675d21e79894fc",
+      "sha256": "880ce70f54b627cb36f091d1b5d42bb92489c6826bc9fe614e3ee7ba0f34aa47",
       "directRouteDeclarations": [
         {
           "id": "353687e837c540b4",
@@ -29153,10 +29153,10 @@
           "source": "@/components/ui/button",
           "instances": 4,
           "lines": [
-            207,
-            219,
-            239,
-            240
+            203,
+            215,
+            235,
+            236
           ]
         },
         {
@@ -29164,7 +29164,7 @@
           "source": "@/components/uno/EmptyState",
           "instances": 1,
           "lines": [
-            230
+            226
           ]
         }
       ]
@@ -33619,7 +33619,7 @@
     },
     {
       "file": "src/pages/medical/MedicalIndex.tsx",
-      "sha256": "c0c93f949b5ed80c765191077753731582e5477975e5e1a9ce8af3e3f44fda06",
+      "sha256": "0ab27581db46ee9352d1a09369db10b3261fbbec28c91c2b31be6bbca6aaef3d",
       "directRouteDeclarations": [
         {
           "id": "1dbdddc13c5678bd",
@@ -33636,7 +33636,7 @@
           "source": "@/components/ui/button",
           "instances": 1,
           "lines": [
-            114
+            115
           ]
         },
         {
@@ -33644,7 +33644,7 @@
           "source": "@/components/uno/EmptyState",
           "instances": 1,
           "lines": [
-            178
+            167
           ]
         }
       ]
@@ -39415,7 +39415,7 @@
     },
     {
       "file": "src/pages/pets/PetsIndex.tsx",
-      "sha256": "e2c9fb7bcd9011d152a6768e992dd506b25dc5220da4c96d56314e8abc4179bd",
+      "sha256": "ae084a80d8a5142f6f756fcd1da3856232a211d41e37a786b2b0946a9cc3eb23",
       "directRouteDeclarations": [
         {
           "id": "d73595dd5ef2dfc4",
@@ -39432,7 +39432,7 @@
           "source": "@/components/uno/EmptyState",
           "instances": 1,
           "lines": [
-            76
+            77
           ]
         }
       ]
@@ -41016,7 +41016,7 @@
     },
     {
       "file": "src/pages/restaurants/RestaurantsIndex.tsx",
-      "sha256": "cc9c946db70585b5f576a2d845adfaaec29df0cff016ab909e62a581e497476d",
+      "sha256": "c574a325d62d9ab61ade881bcd7c426e705a2c7437ef79ff3411a998a6682862",
       "directRouteDeclarations": [
         {
           "id": "fa8637da1ea38fce",
@@ -41033,8 +41033,8 @@
           "source": "@/components/ui/button",
           "instances": 2,
           "lines": [
-            198,
-            217
+            199,
+            218
           ]
         },
         {
@@ -41042,7 +41042,7 @@
           "source": "@/components/uno/EmptyState",
           "instances": 1,
           "lines": [
-            211
+            212
           ]
         }
       ]
@@ -44963,7 +44963,7 @@
     },
     {
       "file": "src/pages/yachts/YachtsIndex.tsx",
-      "sha256": "eadf4717929cf77294bde4723bdc31e3e5ba697658053120fa6259fb95ceae55",
+      "sha256": "9664bd31d21f3231533511bc5c8ed9f0ecfbd33aa023e074660fc87dfdda48fb",
       "directRouteDeclarations": [
         {
           "id": "720dc6a211770664",
@@ -44980,10 +44980,10 @@
           "source": "@/components/ui/button",
           "instances": 4,
           "lines": [
-            76,
-            87,
+            82,
             88,
-            90
+            89,
+            91
           ]
         },
         {
@@ -44991,8 +44991,8 @@
           "source": "@/components/uno/EmptyState",
           "instances": 2,
           "lines": [
-            88,
-            90
+            89,
+            91
           ]
         },
         {
@@ -45000,7 +45000,7 @@
           "source": "@/components/ui/input",
           "instances": 1,
           "lines": [
-            74
+            81
           ]
         }
       ]

@@ -25,3 +25,9 @@ it('still shows the quick action on the owner dashboard', () => {
   render(<MemoryRouter initialEntries={['/mc']}><NavShell role="owner"><Location /></NavShell></MemoryRouter>);
   expect(screen.getByRole('button', { name: 'Quick actions' })).toBeInTheDocument();
 });
+
+it('keeps the redundant floating quick action off admin Today', () => {
+  render(<MemoryRouter initialEntries={['/admin']}><NavShell role="admin"><Location /></NavShell></MemoryRouter>);
+  expect(screen.queryByRole('button', { name: 'Quick actions' })).not.toBeInTheDocument();
+  expect(screen.getByRole('navigation')).toHaveTextContent('Mobile navigation');
+});

@@ -64,13 +64,50 @@ it('shows the current mobile quick link without opening the duplicate list', asy
   expect(within(drawer).getAllByRole('button', { name: 'Calendar' })).toHaveLength(1);
 });
 
-it('does not attach owner-specific workspace chrome to admin', () => {
+it('shares MC workspace chrome with admin while retaining admin destinations', () => {
   render(
     <MemoryRouter initialEntries={['/admin']}>
       <SidebarProvider open><SideRail {...adminRole} /></SidebarProvider>
     </MemoryRouter>,
   );
-  expect(screen.getByText('Navigation')).toBeVisible();
+  expect(screen.getByText('Platform administration')).toBeVisible();
   expect(screen.queryByText('Management workspace')).not.toBeInTheDocument();
   expect(screen.queryByText('Quick links')).not.toBeInTheDocument();
+  expect(screen.getByText('You are here:')).toHaveTextContent('Today');
+  expect(screen.getByRole('button', { name: 'Today' })).toHaveAttribute('aria-current', 'page');
+  expect(screen.getByRole('button', { name: 'Today' })).toHaveClass('mc-rail-destination');
+  expect(screen.queryByRole('button', { name: 'Verticals' })).not.toBeInTheDocument();
+  const tools = screen.getByRole('button', { name: 'All tools' });
+  expect(tools).toHaveAttribute('aria-expanded', 'false');
+  fireEvent.click(tools);
+  expect(tools).toHaveAttribute('aria-expanded', 'true');
+  expect(screen.getByRole('button', { name: 'Verticals' })).toBeVisible();
+  fireEvent.click(tools);
+  expect(screen.queryByRole('button', { name: 'Verticals' })).not.toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Settings' })).toBeVisible();
+  expect(screen.getAllByRole('button', { name: 'Finance' })).toHaveLength(1);
+});
+
+it('reveals a deep admin tool and marks only the most specific destination', () => {
+  render(<MemoryRouter initialEntries={['/admin/restaurants/data-quality']}>
+    <SidebarProvider open><SideRail {...adminRole} /></SidebarProvider>
+  </MemoryRouter>);
+  expect(screen.getByRole('button', { name: 'All tools' })).toHaveAttribute('aria-expanded', 'true');
+  expect(screen.getByRole('button', { name: 'Verticals' })).toHaveAttribute('aria-expanded', 'true');
+  expect(screen.getByRole('button', { name: 'Restaurant data quality' })).toHaveAttribute('aria-current', 'page');
+  expect(screen.getByRole('button', { name: 'Restaurants' })).not.toHaveAttribute('aria-current');
+  expect(screen.getByText('You are here:')).toHaveTextContent('Restaurant data quality');
+});
+
+it('uses an accessible MC-style mobile drawer with admin-specific title and destinations', async () => {
+  media.mobile = true;
+  render(<MemoryRouter initialEntries={['/admin/review']}>
+    <SidebarProvider><SidebarTrigger /><SideRail {...adminRole} /></SidebarProvider>
+  </MemoryRouter>);
+  fireEvent.click(screen.getByRole('button', { name: 'Toggle Sidebar' }));
+  const drawer = await screen.findByRole('dialog');
+  expect(within(drawer).getByRole('heading', { name: 'Platform administration' })).toBeVisible();
+  expect(within(drawer).getByRole('button', { name: 'Review' })).toHaveAttribute('aria-current', 'page');
+  fireEvent.click(within(drawer).getByRole('button', { name: 'Today' }));
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 });
