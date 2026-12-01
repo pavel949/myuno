@@ -42,14 +42,15 @@ function HomeIslandLife() {
 export function HomeV2Paths() {
   const { language } = useLanguage();
   const t = (v: LangValues) => pickLang(language, v);
-  return <section className="home-container py-8" aria-labelledby="home-v2-paths-title">
-    <h2 id="home-v2-paths-title" className="mb-4 !text-2xl md:!text-3xl">{t({ ru: 'С чего начать', en: 'Where to start', th: 'เริ่มต้นจากตรงไหน' })}</h2>
-    <div className="grid gap-3 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+  return <section className="home-paths home-container" aria-labelledby="home-v2-paths-title">
+    <h2 id="home-v2-paths-title">{t({ ru: 'С чего начать', en: 'Where to start', th: 'เริ่มต้นจากตรงไหน' })}</h2>
+    <div className="home-paths-layout">
       <HomeIslandLife />
-      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">{HOME_V2_PATHS.map(p => { const Icon = p.icon; return <li key={p.key}>
-        <Link className="ds-focus flex h-full min-h-24 flex-col justify-between gap-3 rounded-[var(--bible-radius-card)] border border-border bg-card p-4 text-foreground transition-colors hover:border-primary" to={p.to}>
-          <Icon className="size-5 shrink-0 text-primary" aria-hidden="true" />
-          <span className="min-w-0"><span className="block font-medium leading-snug">{t(p.title)}</span><span className="mt-1 block text-sm text-muted-foreground">{t(p.text)}</span></span>
+      <ul className="home-tile-grid home-tile-grid--paths">{HOME_V2_PATHS.map(p => { const Icon = p.icon; return <li className="home-tile" key={p.key}>
+        <Link className="ds-focus home-tile-link" to={p.to}>
+          <span className="home-tile-icon"><Icon size={22} strokeWidth={1.7} aria-hidden="true" /></span>
+          <h3>{t(p.title)}</h3>
+          <p>{t(p.text)}</p>
         </Link></li>; })}</ul>
     </div>
   </section>;

@@ -7,7 +7,6 @@ import { pickLang, type LangValues } from '@/lib/i18n/pickLang';
 import { useExperiences } from '@/hooks/useExperiences';
 import { complexMediaUrl } from '@/lib/real-estate/complexMedia';
 import { APP_ROUTES as R } from '@/lib/config/routes';
-import { homeAreaCover } from './homeAreaCovers';
 import { HomeGallery } from './HomeGallery';
 import { useCatalogFromDB } from '@/lib/catalog/useCatalogFromDB';
 import { homeServiceCategories } from './homeServiceCategories';
@@ -89,13 +88,13 @@ const AREA_GUIDES = [
 export function HomeLocationGallery() {
   const { language } = useLanguage();
   const t = (value: LangValues) => pickLang(language, value);
-  return <HomeGallery id="home-locations-title" className="home-locations" title={t({ ru: 'Районы для жизни', en: 'Find your neighbourhood', th: 'ค้นหาย่านที่ใช่' })}
+  return <HomeGallery id="home-locations-title" className="home-locations" layout="tiles" title={t({ ru: 'Районы для жизни', en: 'Find your neighbourhood', th: 'ค้นหาย่านที่ใช่' })}
     href={R.AREA_INDEX} linkLabel={t({ ru: 'Все районы', en: 'All areas', th: 'ทุกย่าน' })}>
-    {AREA_GUIDES.map(area => { const cover = homeAreaCover(area.slug); return <article className="home-guide-card" key={area.slug}><Link className="home-area-guide-link" to={R.AREA_DETAIL(area.slug)}>
-      <div className="home-area-cover"><img src={cover.src} alt={t(area.name)} width="640" height="360" loading="lazy" decoding="async" />{cover.kind === 'illustration' && <span className="home-area-cover-label">{t({ ru: 'Иллюстрация', en: 'Illustration', th: 'ภาพประกอบ' })}</span>}</div>
-      <div className="home-guide-copy"><MapPin className="home-guide-pin" size={22} aria-hidden="true" /><h3>{t(area.name)}</h3>
-      <span>{t({ ru: 'О районе', en: 'Area guide', th: 'คู่มือย่าน' })}<ArrowRight size={16} aria-hidden="true" /></span></div>
-    </Link></article>; })}
+    {AREA_GUIDES.map(area => <article className="home-tile" key={area.slug}><Link className="ds-focus home-tile-link home-area-guide-link" to={R.AREA_DETAIL(area.slug)}>
+      <span className="home-tile-icon"><MapPin size={22} strokeWidth={1.7} aria-hidden="true" /></span>
+      <h3>{t(area.name)}</h3>
+      <span className="home-tile-more">{t({ ru: 'О районе', en: 'Area guide', th: 'คู่มือย่าน' })}<ArrowRight size={16} aria-hidden="true" /></span>
+    </Link></article>)}
   </HomeGallery>;
 }
 
@@ -145,13 +144,13 @@ export function HomeExperienceGallery() {
   </HomeGallery>;
 }
 
-function ServiceCategoryArt({ image, alt, categoryId, categoryPath }: { image: string; alt: string; categoryId: string; categoryPath: string }) {
-  const Icon = categoryId === 'flowers' ? Flower2 : categoryId === 'arrival' ? PlaneLanding : categoryId === 'vehicle' ? CarFront : categoryId === 'home' ? House : categoryPath === R.YACHTS ? Sailboat : Compass;
-  const photo = categoryId === 'flowers' || categoryPath === R.YACHTS;
-  const [failed, setFailed] = useState(false);
-  return <div className="home-service-category-art">
-    {photo && image && !failed ? <img src={image} alt={alt} width="320" height="200" loading="lazy" decoding="async" onError={() => setFailed(true)} /> : <span className="home-service-lucide-symbol"><Icon size={34} strokeWidth={1.7} aria-hidden="true" /></span>}
-  </div>;
+/** Category tiles share one icon treatment: navigation only, never photographic evidence of supply. */
+function serviceIcon(categoryId: string, categoryPath: string) {
+  if (categoryId === 'flowers') return Flower2;
+  if (categoryId === 'arrival') return PlaneLanding;
+  if (categoryId === 'vehicle') return CarFront;
+  if (categoryId === 'home') return House;
+  return categoryPath === R.YACHTS ? Sailboat : Compass;
 }
 
 export function HomeServiceGallery() {
@@ -164,19 +163,19 @@ export function HomeServiceGallery() {
   const title = t({ ru: 'Сервисы на каждый день', en: 'Life made easier', th: 'ชีวิตที่ง่ายขึ้น' });
   // Static taxonomy fallback is never promoted to published supply.
 
-  return <><HomeGallery id="home-services-title" className="home-services marketplace-home-categories" title={title}
+  return <><HomeGallery id="home-services-title" className="home-services" layout="tiles" title={title}
     href={R.GOAL_SERVICES} linkLabel={t({ ru: 'Все категории', en: 'All categories', th: 'ทุกหมวดหมู่' })}
     state={!catalog.isLoading && !catalog.error && !categories.length ? <p className="home-catalog-state">{t({ ru: 'Подборка появится после публикации категорий. Полный каталог доступен по ссылке.', en: 'The preview will appear when categories are published. Explore the full catalogue using the link.', th: 'ตัวอย่างจะแสดงเมื่อเผยแพร่หมวดหมู่ ดูรายการทั้งหมดได้จากลิงก์' })}</p> : catalog.isLoading || catalog.error ? <CatalogState loading={catalog.isLoading} error={Boolean(catalog.error)} retry={catalog.refetch}
       empty={{ ru: 'Нет категорий для просмотра', en: 'No categories to explore', th: 'ยังไม่มีหมวดหมู่' }} /> : undefined}>
-      {categories.map(category => <article className={`home-service-category-card${category.path === R.FLOWERS || category.path === R.YACHTS ? ' home-service-category-card--photo' : ''}`} key={category.id}>
-        <Link to={category.path}>
-          <ServiceCategoryArt categoryId={category.id} categoryPath={category.path} image={category.image} alt={pickLang(language, { ru: category.labelRu, en: category.labelEn, th: category.labelTh })} />
-          <div className="home-service-category-copy">{(category.path === R.FLOWERS || category.path === R.YACHTS) && <p className="home-category-photo-note">{t({ ru: 'Иллюстрация', en: 'Illustration', th: 'ภาพประกอบ' })}</p>}<h3>{pickLang(language, { ru: category.labelRu, en: category.labelEn, th: category.labelTh })}</h3><p>{t(category.benefit)}</p>
-            <span>{t({ ru: 'Подробнее', en: 'View', th: 'ดูเพิ่มเติม' })}<ArrowRight size={16} aria-hidden="true" /></span>
-          </div>
+      {categories.map(category => { const Icon = serviceIcon(category.id, category.path); return <article className="home-tile" key={category.id}>
+        <Link className="ds-focus home-tile-link" to={category.path}>
+          <span className="home-tile-icon"><Icon size={22} strokeWidth={1.7} aria-hidden="true" /></span>
+          <h3>{pickLang(language, { ru: category.labelRu, en: category.labelEn, th: category.labelTh })}</h3>
+          <p>{t(category.benefit)}</p>
+          <span className="home-tile-more">{t({ ru: 'Подробнее', en: 'View', th: 'ดูเพิ่มเติม' })}<ArrowRight size={16} aria-hidden="true" /></span>
         </Link>
-        {category.secondary && <Link className="home-service-secondary" to={category.secondary.path}>{pickLang(language, category.secondary.label)}<ArrowRight size={16} aria-hidden="true" /></Link>}
-      </article>)}
+        {category.secondary && <Link className="ds-focus home-tile-secondary" to={category.secondary.path}>{pickLang(language, category.secondary.label)}<ArrowRight size={16} aria-hidden="true" /></Link>}
+      </article>; })}
   </HomeGallery>
     {(!categories.some(category => category.path === R.FLOWERS) || !categories.some(category => category.path === R.YACHTS)) && <nav className="home-container home-category-navigation" aria-label={t({ ru: 'Каталоги цветов и яхт', en: 'Flower and yacht catalogues', th: 'หมวดหมู่ดอกไม้และเรือยอชต์' })}>
       {!categories.some(category => category.path === R.FLOWERS) && <Link className="home-text-link" to={R.FLOWERS}>{t({ ru: 'Каталог цветов', en: 'Flower catalogue', th: 'หมวดหมู่ดอกไม้' })}<ArrowRight size={16} aria-hidden="true" /></Link>}

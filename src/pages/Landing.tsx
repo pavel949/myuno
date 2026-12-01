@@ -1,7 +1,6 @@
 /** Cinematic public front door. Existing authenticated workspace stays in HomeRouter. */
-import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, LifeBuoy } from 'lucide-react';
+import { LifeBuoy } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { pickLang, type LangValues } from '@/lib/i18n/pickLang';
 import { APP_ROUTES as R } from '@/lib/config/routes';
@@ -12,7 +11,8 @@ import { FooterSocialLinks } from '@/components/layout/FooterSocialLinks';
 import { PublicFooterDirectory } from '@/components/layout/PublicFooterDirectory';
 import { BrandWordmark } from '@/components/uno/BrandWordmark';
 import { LegalCopyright } from '@/components/legal/LegalEntityInfo';
-import { ConciergeHelpSheet } from '@/components/concierge/ConciergeHelpSheet';
+import { HomeAssistBand } from '@/components/home/HomeAssist';
+import { HomeV2Paths } from '@/components/home/HomeV2Sections';
 import { HomeHousingPreview, HomeNewbuildsPreview, HomeSalePreview } from '@/components/home/HomeDiscoveryPreview';
 import { HomeExperienceGallery, HomeLocationGallery, HomeServiceGallery } from '@/components/home/HomeCatalogGalleries';
 import { HomeAudienceGrid, HomeTrustBar } from '@/components/home/HomeAudienceGrid';
@@ -27,6 +27,7 @@ import '@/styles/premium-public.css';
 import '@/styles/homepage-refinement.css';
 import '@/styles/home-reference.css';
 import '@/styles/home-mobile-polish.css';
+import '@/styles/home-funnel.css';
 
 const publicNavigationRole = 'guest' as const;
 
@@ -34,7 +35,6 @@ const publicNavigationRole = 'guest' as const;
 export default function Landing() {
   const { language } = useLanguage();
   const t = (v: LangValues) => pickLang(language, v);
-  const [requestOpen, setRequestOpen] = useState(false);
   // feature_flag:home_v2 also gates the signed-in dashboard in Index; guests read only this exact key.
   const homeV2 = useFeatureFlag('home_v2', false);
 
@@ -59,9 +59,12 @@ export default function Landing() {
           <HomeDiscoverySearch showGuestsInline progressive allowActivities />
         </div>
       </div>
-      {/* The search already provides all four marketplace entry points. */}
+      <HomeV2Paths />
       <HomeEventsPreview />
       <HomeHousingPreview />
+      <HomeAssistBand id="home-assist-title" steps
+        title={{ ru: 'Подберём жильё и услуги под ваш запрос', en: 'We will find homes and services for your request', th: 'เราช่วยหาที่พักและบริการตามคำขอของคุณ' }}
+        text={{ ru: 'Не обязательно искать самостоятельно: опишите задачу, и команда myUNO на Пхукете предложит варианты.', en: 'You do not have to search on your own: describe the task and the myUNO team in Phuket will suggest options.', th: 'ไม่จำเป็นต้องค้นหาเอง บอกสิ่งที่ต้องการ แล้วทีม myUNO ในภูเก็ตจะแนะนำตัวเลือก' }} />
       <HomeExperienceGallery />
       <HomeSalePreview />
       <HomeNewbuildsPreview />
@@ -74,7 +77,8 @@ export default function Landing() {
         <HomeAudienceGrid />
         <HomeTrustBar />
       </section>
-      <section className="home-closing home-container"><h2>{t(copy.closing)}</h2><button type="button" className="home-text-link" onClick={() => setRequestOpen(true)}>{t(copy.contact)}<ArrowRight size={18} aria-hidden="true" /></button></section>
+      <HomeAssistBand id="home-closing-title" title={copy.closing}
+        text={{ ru: 'Напишите, что вам нужно на Пхукете, — ответим и поможем с жильём, сервисами и отдыхом.', en: 'Tell us what you need in Phuket — we will reply and help with homes, services and leisure.', th: 'บอกเราว่าคุณต้องการอะไรในภูเก็ต เราจะตอบกลับและช่วยเรื่องที่พัก บริการ และการพักผ่อน' }} />
       </main>
       <footer className="myuno-public-footer">
         <div className="home-footer home-container">
@@ -88,7 +92,6 @@ export default function Landing() {
         </div>
       </footer>
       <BottomBar role={publicNavigationRole} aria-label={t({ ru: 'Основная навигация', en: 'Main navigation', th: 'เมนูหลัก' })} />
-      <ConciergeHelpSheet open={requestOpen} onOpenChange={setRequestOpen} topic="general" />
     </div>
   );
 }

@@ -13,6 +13,7 @@ import { DEFAULT_HOME_SALE_MAX_PRICE, propertySaleBudgetLabel, propertySearchHre
 import { HomeGallery } from './HomeGallery';
 import { HomeDiscoveryPaths } from './HomeDiscoveryPaths';
 import { HomeListingCard } from './HomeListingCard';
+import { HomeAskCard } from './HomeAssist';
 import { selectHomeShowcase } from './homeShowcase';
 
 export function HomeHousingPreview() {
@@ -28,6 +29,7 @@ export function HomeHousingPreview() {
     : !homes.length ? <><p>{t({ ru: 'Нет фотографий для этой подборки. Выберите срок аренды, чтобы перейти к поиску.', en: 'No photo preview to show. Choose a rental duration to start your search.', th: 'ยังไม่มีภาพตัวอย่าง เลือกระยะเวลาเช่าเพื่อเริ่มค้นหา' })}</p><HomeDiscoveryPaths kind="homes" /></> : undefined;
   return <HomeGallery id="home-stays-title" className="home-properties" title={t({ ru: 'Виллы и апартаменты для отдыха', en: 'Exceptional stays', th: 'ที่พักน่าประทับใจ' })} href={`${R.PROPERTY_SEARCH}?mode=rent`} linkLabel={t({ ru: 'Вся аренда', en: 'All homes', th: 'ที่พักทั้งหมด' })} state={state && <div className="home-catalog-state">{state}</div>}>
     {homes.map(property => <HomeListingCard key={property.id} property={property} onUnavailable={id => setFailed(previous => new Set(previous).add(id))} />)}
+    <HomeAskCard topic="property" source="home:rent-rail" title={{ ru: 'Не нашли подходящее жильё?', en: 'Have not found the right home?', th: 'ยังไม่พบที่พักที่ใช่?' }} />
   </HomeGallery>;
 }
 
@@ -81,7 +83,7 @@ export function HomeNewbuildsPreview() {
   const t = (v: LangValues) => pickLang(language, v);
   const projects = useOffplanProjects();
   const rows = (projects.data ?? []).slice(0, 6);
-  const title = t({ ru: 'Новые проекты', en: 'New developments', th: 'โครงการที่พักใหม่' });
+  const title = t({ ru: 'Новостройки', en: 'New developments', th: 'โครงการที่พักใหม่' });
   const state = projects.isLoading ? <p role="status" className="home-catalog-state">{t({ ru: 'Загружаем проекты…', en: 'Loading projects…', th: 'กำลังโหลดโครงการ…' })}</p> : projects.isError ? <div role="alert" className="home-catalog-state"><p>{t({ ru: 'Не удалось загрузить проекты.', en: 'Could not load projects.', th: 'โหลดโครงการไม่สำเร็จ' })}</p><button className="home-text-link" onClick={() => projects.refetch()}>{t({ ru: 'Повторить', en: 'Try again', th: 'ลองอีกครั้ง' })}</button></div> : !rows.length ? <p className="home-catalog-state">{t({ ru: 'Опубликованные проекты появятся здесь. Каталог остаётся доступен.', en: 'Published projects will appear here. You can still explore the catalogue.', th: 'โครงการที่เผยแพร่จะแสดงที่นี่ คุณยังดูรายการได้' })}</p> : undefined;
   return <HomeGallery id="home-newbuilds-title" className="premium-newbuilds" title={title}
     href={R.OFFPLAN} linkLabel={t({ ru: 'Все новостройки', en: 'All new developments', th: 'โครงการใหม่ทั้งหมด' })} state={state}>
@@ -89,5 +91,6 @@ export function HomeNewbuildsPreview() {
       <div className="premium-project-photo">{project.coverImage ? <img src={project.coverImage} alt={language === 'ru' ? project.nameRu || project.nameEn : project.nameEn} loading="lazy" /> : <Building2 aria-label={t({ ru: 'Фото проекта пока нет', en: 'Project photo not provided', th: 'ยังไม่มีภาพโครงการ' })} />}</div>
       <div className="premium-project-copy">{project.district && <p>{project.district}</p>}<h3>{language === 'ru' ? project.nameRu || project.nameEn : project.nameEn}</h3><ProjectStartingPrice price={project.priceFrom} className="home-project-price" /><span className="home-project-link">{t({ ru: 'Смотреть проект', en: 'View project', th: 'ดูโครงการ' })}<ArrowRight size={16} aria-hidden="true" /></span></div>
     </Link></article>)}
+    {rows.length > 0 && <HomeAskCard topic="invest" source="home:newbuilds-rail" title={{ ru: 'Нужна помощь с выбором проекта?', en: 'Need help choosing a project?', th: 'ต้องการความช่วยเหลือในการเลือกโครงการ?' }} />}
   </HomeGallery>;
 }
