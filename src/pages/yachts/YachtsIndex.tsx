@@ -1,3 +1,5 @@
+import { useSharedList } from '@/hooks/useSharedList';
+import { listLabel, optionsInUse, resolveListKey, resolveListKeysInText } from '@/lib/taxonomies/sharedList';
 import '@/styles/public-commerce.css';
 import { useMemo, useRef } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
@@ -21,13 +23,7 @@ import { pickLang } from '@/lib/i18n/pickLang';
 import { MARKETPLACE_CARD_GRID } from '@/design-system/ecosystemLayout';
 import { comparableYachtPrices, readYachtFilters, selectYachts } from '@/lib/discovery/yachtCatalogue';
 
-const TYPES = [
-  { id: 'all', labelEn: 'All', labelRu: 'Все', labelTh: 'ทั้งหมด' },
-  { id: 'motor_yacht', labelEn: 'Motor yachts', labelRu: 'Моторные', labelTh: 'เรือยอชต์ยนต์' },
-  { id: 'catamaran', labelEn: 'Catamarans', labelRu: 'Катамараны', labelTh: 'เรือคาตามารัน' },
-  { id: 'speedboat', labelEn: 'Speedboats', labelRu: 'Спидботы', labelTh: 'เรือสปีดโบ๊ท' },
-  { id: 'superyacht', labelEn: 'Superyachts', labelRu: 'Суперяхты', labelTh: 'ซูเปอร์ยอชต์' },
-];
+const ALL_TYPES = { id: 'all', labelEn: 'All', labelRu: 'Все', labelTh: 'ทั้งหมด' };
 const SORTS = [
   { id: 'featured', en: 'Recommended', ru: 'Рекомендуемые', th: 'แนะนำ' },
   { id: 'price_asc', en: 'Full day: price ↑', ru: 'Полный день: цена ↑', th: 'เต็มวัน: ราคา ↑' },
@@ -44,7 +40,11 @@ export default function YachtsIndex() {
   const [params, setParams] = useSearchParams();
   const pending = useRef({ key: location.key, params });
   if (pending.current.key !== location.key) pending.current = { key: location.key, params };
-  const filters = useMemo(() => readYachtFilters(params), [params]);
+  // Boat types and departure points come from the shared lists; they are judged only once loaded.
+  const { options: typeList, isLoading: typesLoading } = useSharedList('yacht_type');
+  const { options: marinaList, isLoading: marinasLoading } = useSharedList('marina');
+  const lists = useMemo(() => ({ types: typesLoading ? undefined : typeList, marinas: marinasLoading ? undefined : marinaList }), [typeList, typesLoading, marinaList, marinasLoading]);
+  const filters = useMemo(() => readYachtFilters(params, lists), [params, lists]);
   const update = (key: string, value: string) => {
     const next = new URLSearchParams(pending.current.params);
     if (!value || value === 'all' || value === 'featured') next.delete(key); else next.set(key, value);
@@ -53,14 +53,20 @@ export default function YachtsIndex() {
   };
   const clear = () => {
     const next = new URLSearchParams(pending.current.params);
-    ['type', 'sort', 'q', 'guests'].forEach(key => next.delete(key));
+    ['type', 'sort', 'q', 'guests', 'marina'].forEach(key => next.delete(key));
     pending.current.params = next;
     setParams(next);
   };
-  const active = filters.type !== 'all' || filters.sort !== 'featured' || Boolean(filters.query || filters.guests);
-  const { yachts, isLoading, error, refetch } = useYachts(filters.invalid || filters.type === 'all' ? undefined : filters.type);
+  const active = filters.type !== 'all' || filters.sort !== 'featured' || Boolean(filters.query || filters.guests || filters.marina);
+  const { yachts, isLoading: yachtsLoading, error, refetch } = useYachts();
+  const isLoading = yachtsLoading || (filters.type !== 'all' && typesLoading) || (Boolean(filters.marina) && marinasLoading);
   const { applyFilter } = usePersonaFilter();
-  const filtered = useMemo(() => selectYachts(applyFilter(yachts, y => [...(y.features_en || []), ...(y.features_ru || []), y.yacht_type]), filters), [yachts, applyFilter, filters]);
+  const filtered = useMemo(() => selectYachts(applyFilter(yachts, y => [...(y.features_en || []), ...(y.features_ru || []), y.yacht_type]), filters, lists), [yachts, applyFilter, filters, lists]);
+  // Chips show only types that have boats; two spellings of one type share one chip.
+  const typeChips = useMemo(() => [ALL_TYPES, ...optionsInUse(typeList, yachts.map(y => resolveListKey(y.yacht_type, typeList))).map(o => ({ id: o.key, labelEn: o.labelEn, labelRu: o.labelRu, labelTh: o.labelTh || o.labelEn }))], [typeList, yachts]);
+  const selectedType = filters.type === 'all' ? 'all' : resolveListKey(filters.type, typeList) ?? filters.type;
+  // The departure filter appears only when at least one boat has a departure point from the shared list.
+  const marinaChoices = useMemo(() => optionsInUse(marinaList, yachts.flatMap(y => resolveListKeysInText(y.location_name, marinaList))), [marinaList, yachts]);
   const comparable = comparableYachtPrices(filtered);
   const priceSort = filters.sort === 'price_asc' || filters.sort === 'price_desc';
   const grid = MARKETPLACE_CARD_GRID;
@@ -69,7 +75,7 @@ export default function YachtsIndex() {
     contentClassName="public-commerce" fallbackPath="/experiences" showHero={false} showFilter={false}
     subtitle={error ? t('Каталог временно недоступен', 'Catalogue temporarily unavailable', 'รายการไม่พร้อมใช้งานชั่วคราว') : isLoading ? t('Загружаем предложения…', 'Loading offers…', 'กำลังโหลดข้อเสนอ…') : filters.invalid ? t('Проверьте фильтры', 'Check filters', 'ตรวจสอบตัวกรอง') : t(`Найдено: ${filtered.length}`, `${filtered.length} results`, `${filtered.length} รายการ`)}
     showSearch searchValue={filters.query} onSearchChange={value => update('q', value)} searchPlaceholder={t('Название яхты или место отправления…', 'Yacht name or departure location…', 'ชื่อเรือหรือจุดออกเดินทาง…')}
-    categories={TYPES} selectedCategory={filters.type} onCategoryChange={value => update('type', value)}
+    categories={typeChips} selectedCategory={selectedType} onCategoryChange={value => update('type', value)}
     mapMarkers={error || filters.invalid ? undefined : vertRowsToMarkers(filtered)} onMapMarkerSelect={id => navigate(`/yachts/${id}`)} mapIconChar="⚓"
     catalogIntro={{
       title: t('Ваш день на море', 'Your day at sea', 'วันพักผ่อนบนทะเลของคุณ'),
@@ -79,6 +85,12 @@ export default function YachtsIndex() {
     sortValue={filters.sort} onSortChange={value => update('sort', value)}
     stickySubHeader={<div className="flex flex-wrap items-end gap-3 py-3">
       <label className="w-full max-w-[14rem] text-xs">{t('Гостей, не менее', 'Guests, at least', 'จำนวนผู้โดยสารขั้นต่ำ')}<Input className="mt-1 min-h-11" type="number" min="1" max="1000" inputMode="numeric" value={filters.guests} onChange={event => update('guests', event.target.value)} placeholder={t('Любое число', 'Any number', 'ไม่ระบุ')} /></label>
+      {marinaChoices.length > 0 && <label className="w-full max-w-[16rem] text-xs">{t('Место отправления', 'Departure point', 'จุดออกเดินทาง')}
+        <select className="mt-1 block min-h-11 w-full border border-input bg-background px-3 text-sm" value={resolveListKey(filters.marina, marinaList) ?? ''} onChange={event => update('marina', event.target.value)}>
+          <option value="">{t('Любое', 'Any', 'ทั้งหมด')}</option>
+          {marinaChoices.map(option => <option key={option.key} value={option.key}>{listLabel(option.key, marinaList, language)}</option>)}
+        </select>
+      </label>}
       {active && <Button variant="outline" className="min-h-11" onClick={clear}>{t('Сбросить', 'Reset', 'ล้าง')}</Button>}
     </div>}>
     <SEOHead title={t('Чартер яхт на Пхукете', 'Yacht charters in Phuket', 'เช่าเรือยอชต์ในภูเก็ต')} description={t('Выберите яхту, катамаран или спидбот. Изучите вместимость, тарифы и условия, затем согласуйте поездку с myUNO.', 'Find a yacht, catamaran or speedboat. Review capacity, rates and terms, then plan your trip with myUNO.', 'เลือกเรือยอชต์ คาตามารัน หรือสปีดโบ๊ท ตรวจสอบจำนวนผู้โดยสาร ราคาและเงื่อนไข แล้ววางแผนกับ myUNO')} />

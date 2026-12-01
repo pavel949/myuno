@@ -2,6 +2,7 @@
  * ActiveSituationBanner — Calm, minimal context indicator
  * Shows active life situation across all pages
  */
+import { buildSituationListUrl } from '@/lib/navigation/situationUrls';
 import React, { memo, forwardRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLifeSituationContext } from '@/contexts/LifeSituationContext';
@@ -29,7 +30,7 @@ export const ActiveSituationBanner = memo(forwardRef<HTMLDivElement>(function Ac
 
       {/* Title */}
       <button
-        onClick={() => navigate(`/life/${activeCode}`)}
+        onClick={() => navigate(buildSituationListUrl(activeCode))}
         className="flex-1 text-left truncate text-[13px] font-medium text-foreground hover:underline"
       >
         {activeTitle}

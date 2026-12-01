@@ -376,7 +376,6 @@ export const PartnerAgreementPage = lazy(() => import('@/pages/info/PartnerAgree
 export const DisputeResolutionPage = lazy(() => import('@/pages/info/DisputeResolutionPage'));
 
 // ── Life Flow ──
-export const LifeFlowPage = lazy(() => import('@/pages/LifeFlowPage'));
 export const TripPlannerPage = lazy(() => import('@/pages/TripPlannerPage'));
 
 // ── Support ──

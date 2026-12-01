@@ -1,3 +1,5 @@
+import { useDistricts } from '@/hooks/useDistricts';
+import { districtLabel } from '@/lib/taxonomies/districts';
 import '@/styles/marketplace-unity.css';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -78,21 +80,19 @@ function CatalogPhoto({ image, alt, onUnavailable }: { image?: string | null; al
 
 // Guide routes are verified navigation, not supply or photographic evidence.
 // Project photos cannot establish what an entire neighborhood looks like.
-const AREA_GUIDES = [
-  { slug: 'laguna', name: { ru: 'Лагуна', en: 'Laguna', th: 'ลากูน่า' } },
-  { slug: 'kamala', name: { ru: 'Камала', en: 'Kamala', th: 'กมลา' } },
-  { slug: 'surin', name: { ru: 'Сурин', en: 'Surin', th: 'สุรินทร์' } },
-  { slug: 'bang-tao', name: { ru: 'Банг Тао', en: 'Bang Tao', th: 'บางเทา' } },
-];
+// Which districts are featured is an editorial choice; their names come from the shared district list.
+const FEATURED_AREA_SLUGS = ['laguna', 'kamala', 'surin', 'bang-tao'];
 
 export function HomeLocationGallery() {
   const { language } = useLanguage();
   const t = (value: LangValues) => pickLang(language, value);
+  const { districts } = useDistricts();
+  const areas = FEATURED_AREA_SLUGS.flatMap(slug => districts.filter(district => district.key === slug));
   return <HomeGallery id="home-locations-title" className="home-locations" layout="tiles" title={t({ ru: 'Районы для жизни', en: 'Find your neighbourhood', th: 'ค้นหาย่านที่ใช่' })}
     href={R.AREA_INDEX} linkLabel={t({ ru: 'Все районы', en: 'All areas', th: 'ทุกย่าน' })}>
-    {AREA_GUIDES.map(area => <article className="home-tile" key={area.slug}><Link className="ds-focus home-tile-link home-area-guide-link" to={R.AREA_DETAIL(area.slug)}>
+    {areas.map(area => <article className="home-tile" key={area.key}><Link className="ds-focus home-tile-link home-area-guide-link" to={R.AREA_DETAIL(area.key)}>
       <span className="home-tile-icon"><MapPin size={22} strokeWidth={1.7} aria-hidden="true" /></span>
-      <h3>{t(area.name)}</h3>
+      <h3>{districtLabel(area.key, districts, language)}</h3>
       <span className="home-tile-more">{t({ ru: 'О районе', en: 'Area guide', th: 'คู่มือย่าน' })}<ArrowRight size={16} aria-hidden="true" /></span>
     </Link></article>)}
   </HomeGallery>;

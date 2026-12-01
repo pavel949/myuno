@@ -2,6 +2,9 @@
  * EventsIndex — Canonical consumer app: MiniAppLayout + CatalogCard
  * Search, filters, sort, results count, cross-sell all wired.
  */
+import { useSharedList } from '@/hooks/useSharedList';
+import { matchesListValue, optionsInUse, resolveListKey } from '@/lib/taxonomies/sharedList';
+import { withSectionOptions } from '@/lib/taxonomies/filterSections';
 import { useMemo, useCallback } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useUrlFilterState } from '@/hooks/useUrlFilterState';
@@ -21,15 +24,7 @@ import { vertRowsToMarkers } from '@/lib/adapters/vertRowToMarker';
 import type { FilterValues } from '@/components/filters/UniversalFilter';
 import { usePersonaFilter } from '@/hooks/usePersonaFilter';
 
-const CATEGORIES = [
-  { id: 'all', labelEn: 'All', labelRu: 'Все' },
-  { id: 'beach_club', labelEn: 'Beach Clubs', labelRu: 'Пляжные клубы' },
-  { id: 'dj_party', labelEn: 'DJ Parties', labelRu: 'DJ вечеринки' },
-  { id: 'cultural', labelEn: 'Shows', labelRu: 'Шоу' },
-  { id: 'sports_fitness', labelEn: 'Sports', labelRu: 'Спорт' },
-  { id: 'music_live', labelEn: 'Live Music', labelRu: 'Живая музыка' },
-  { id: 'nightlife', labelEn: 'Nightlife', labelRu: 'Ночная жизнь' },
-];
+const ALL_CATEGORIES = { id: 'all', labelEn: 'All', labelRu: 'Все' };
 
 const SORT_OPTIONS = [
   { id: 'date_asc', labelEn: 'Soonest', labelRu: 'Ближайшие' },
@@ -54,7 +49,14 @@ export default function EventsIndex() {
   const isRu = language === 'ru';
   const { applyFilter: applyPersonaFilter } = usePersonaFilter();
 
-  const { events, isLoading } = useEvents({ category: selectedCategory !== 'all' ? selectedCategory : undefined });
+  // Events are loaded once; the category is matched here against the shared event list.
+  const { events, isLoading } = useEvents();
+  const { options: categoryList } = useSharedList('event_category');
+  // Category chips: shared entries that have events. Stored spellings of one category share one chip.
+  const categories = useMemo(() => [
+    ALL_CATEGORIES,
+    ...optionsInUse(categoryList, events.map(e => resolveListKey(e.category, categoryList))).map(c => ({ id: c.key, labelEn: c.labelEn, labelRu: c.labelRu })),
+  ], [events, categoryList]);
 
   const formatDate = useCallback((dateStr: string | null) => {
     if (!dateStr) return '';
@@ -73,12 +75,21 @@ export default function EventsIndex() {
   const filteredAndSorted = useMemo(() => {
     let result = [...events];
 
+    if (selectedCategory !== 'all') {
+      result = result.filter(e => matchesListValue(e.category, selectedCategory, categoryList));
+    }
+
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase();
       result = result.filter(e =>
         (e.title_en?.toLowerCase().includes(q)) ||
         (e.title_ru?.toLowerCase().includes(q))
       );
+    }
+
+    const categoryFilter = filterValues.category as string[] | undefined;
+    if (categoryFilter?.length) {
+      result = result.filter(e => categoryFilter.some(selected => matchesListValue(e.category, selected, categoryList)));
     }
 
     const dateFilter = filterValues.date as string | undefined;
@@ -128,7 +139,7 @@ export default function EventsIndex() {
     });
 
     return result;
-  }, [events, searchQuery, filterValues, sortBy, applyPersonaFilter]);
+  }, [events, searchQuery, filterValues, sortBy, applyPersonaFilter, selectedCategory, categoryList]);
 
   const handleFilterChange = useCallback((values: FilterValues) => {
     setFilterValues(values);
@@ -150,10 +161,10 @@ export default function EventsIndex() {
           ? 'Вечеринки, шоу, спорт и живая музыка. Дата, место и стоимость указаны в карточке события.'
           : 'Parties, shows, sport and live music. Date, venue and price are shown on each event.',
       }}
-      categories={CATEGORIES}
+      categories={categories}
       selectedCategory={selectedCategory}
       onCategoryChange={setSelectedCategory}
-      filterConfig={withGeoSection(eventsFilterConfig)}
+      filterConfig={withGeoSection(withSectionOptions(eventsFilterConfig, 'category', categories.slice(1)))}
       filterValues={filterValues}
       onFilterChange={handleFilterChange}
       filterActiveCount={filterActiveCount}

@@ -1,26 +1,11 @@
 import { useState, useEffect, useMemo } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { FilterOption, FilterConfig } from '@/components/filters/UniversalFilter';
+import { bedroomFilterOptions } from '@/lib/taxonomies/bedroomFilter';
 import {
   VIEW_TYPES,
   FURNISHING_LEVELS,
 } from '@/lib/taxonomies';
-
-const POOL_TYPE_OPTIONS: FilterOption[] = [
-  { id: 'private', labelEn: 'Private pool', labelRu: 'Частный бассейн' },
-  { id: 'infinity', labelEn: 'Infinity pool', labelRu: 'Инфинити-бассейн' },
-  { id: 'plunge', labelEn: 'Plunge pool', labelRu: 'Плунж-бассейн' },
-  { id: 'shared', labelEn: 'Shared pool', labelRu: 'Общий бассейн' },
-  { id: 'none', labelEn: 'No pool', labelRu: 'Нет бассейна' },
-];
-
-const PARKING_TYPE_OPTIONS: FilterOption[] = [
-  { id: 'garage', labelEn: 'Private garage', labelRu: 'Частный гараж' },
-  { id: 'carport', labelEn: 'Carport', labelRu: 'Навес' },
-  { id: 'open', labelEn: 'Open parking', labelRu: 'Открытая парковка' },
-  { id: 'street', labelEn: 'Street parking', labelRu: 'Уличная парковка' },
-  { id: 'none', labelEn: 'No parking', labelRu: 'Нет парковки' },
-];
 
 const OWNERSHIP_OPTIONS: FilterOption[] = [
   { id: 'freehold', labelEn: 'Freehold', labelRu: 'Фрихолд' },
@@ -48,6 +33,10 @@ export function usePropertyFilterOptions() {
   const [districts, setDistricts] = useState<FilterOption[]>([]);
   const [amenities, setAmenities] = useState<FilterOption[]>([]);
   const [highlights, setHighlights] = useState<FilterOption[]>([]);
+  // Bedrooms, pool and parking come from the shared lists, like districts.
+  const [bedroomOptions, setBedroomOptions] = useState<FilterOption[]>([]);
+  const [poolTypeOptions, setPoolTypeOptions] = useState<FilterOption[]>([]);
+  const [parkingTypeOptions, setParkingTypeOptions] = useState<FilterOption[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
@@ -57,7 +46,7 @@ export function usePropertyFilterOptions() {
       const { data, error } = await supabase
         .from('lookup_values')
         .select('id, lookup_type, value_key, value_en, value_ru, icon, is_active, sort_order')
-        .in('lookup_type', ['property_type', 'district', 'amenity', 'property_highlight'])
+        .in('lookup_type', ['property_type', 'district', 'amenity', 'property_highlight', 'bedroom_option', 'pool_type', 'parking_type'])
         .eq('is_active', true)
         .order('sort_order', { ascending: true });
 
@@ -77,6 +66,9 @@ export function usePropertyFilterOptions() {
       const dists: FilterOption[] = [];
       const amens: FilterOption[] = [];
       const highs: FilterOption[] = [];
+      const beds: FilterOption[] = [];
+      const pools: FilterOption[] = [];
+      const parks: FilterOption[] = [];
 
       (data || []).forEach((item) => {
         const option = toFilterOption(item as LookupValue);
@@ -93,6 +85,15 @@ export function usePropertyFilterOptions() {
           case 'property_highlight':
             highs.push(option);
             break;
+          case 'bedroom_option':
+            beds.push(option);
+            break;
+          case 'pool_type':
+            pools.push(option);
+            break;
+          case 'parking_type':
+            parks.push(option);
+            break;
         }
       });
 
@@ -100,25 +101,14 @@ export function usePropertyFilterOptions() {
       setDistricts(dists);
       setAmenities(amens);
       setHighlights(highs);
+      setBedroomOptions(bedroomFilterOptions(beds.map(o => ({ key: o.id, labelEn: o.labelEn, labelRu: o.labelRu }))));
+      setPoolTypeOptions(pools);
+      setParkingTypeOptions(parks);
       setIsLoading(false);
     };
 
     fetchOptions();
   }, []);
-
-  // Bedroom options - static as they're numeric
-  const bedroomOptions: FilterOption[] = useMemo(() => [
-    { id: 'studio', labelEn: 'Studio', labelRu: 'Студия' },
-    { id: '1', labelEn: '1+', labelRu: '1+' },
-    { id: '2', labelEn: '2+', labelRu: '2+' },
-    { id: '3', labelEn: '3+', labelRu: '3+' },
-    { id: '4', labelEn: '4+', labelRu: '4+' },
-    { id: '5', labelEn: '5+', labelRu: '5+' },
-    { id: '6', labelEn: '6+', labelRu: '6+' },
-    { id: '8', labelEn: '8+', labelRu: '8+' },
-    { id: '10', labelEn: '10+', labelRu: '10+' },
-    { id: '12', labelEn: '12+', labelRu: '12+' },
-  ], []);
 
   // Listing type options - static
   const listingTypeOptions: FilterOption[] = useMemo(() => [
@@ -241,14 +231,14 @@ export function usePropertyFilterOptions() {
         titleEn: 'Pool',
         titleRu: 'Бассейн',
         type: 'multi',
-        options: POOL_TYPE_OPTIONS,
+        options: poolTypeOptions,
       },
       {
         id: 'parkingType',
         titleEn: 'Parking',
         titleRu: 'Парковка',
         type: 'multi',
-        options: PARKING_TYPE_OPTIONS,
+        options: parkingTypeOptions,
       },
       {
         id: 'ownershipForm',
@@ -278,6 +268,8 @@ export function usePropertyFilterOptions() {
     amenities,
     highlights,
     bedroomOptions,
+    poolTypeOptions,
+    parkingTypeOptions,
     listingTypeOptions,
     viewTypeOptions,
     furnishingOptions,

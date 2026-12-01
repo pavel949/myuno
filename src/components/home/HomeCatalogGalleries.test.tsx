@@ -16,6 +16,10 @@ const state = vi.hoisted(() => ({
   categories: [] as object[],
   fromDB: true,
 }));
+vi.mock('@/hooks/useDistricts', () => ({ useDistricts: () => ({ districts: [
+  { key: 'kamala', labelEn: 'Kamala', labelRu: 'Камала', labelTh: 'กมลา' }, { key: 'surin', labelEn: 'Surin', labelRu: 'Сурин', labelTh: 'สุรินทร์' },
+  { key: 'bang-tao', labelEn: 'Bang Tao', labelRu: 'Банг Тао', labelTh: 'บางเทา' }, { key: 'laguna', labelEn: 'Laguna', labelRu: 'Лагуна', labelTh: 'ลากูน่า' }, { key: 'patong', labelEn: 'Patong', labelRu: 'Патонг' },
+], isLoading: false, isError: false }) }));
 vi.mock('@/contexts/LanguageContext', () => ({
   useLanguage: () => ({ language: state.language }),
 }));

@@ -6,6 +6,7 @@ import { PUBLIC_RENT_ELIGIBILITY } from '@/lib/real-estate/propertyDetailIntent'
 
 import { useState, useEffect, useMemo } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+import { useDistricts } from '@/hooks/useDistricts';
 import { subDays, isAfter } from 'date-fns';
 import type { Property } from '@/hooks/useProperties';
 import {
@@ -55,7 +56,12 @@ interface LookupValueRow {
 export function usePropertyQuickFilters() {
   const [quickFilters, setQuickFilters] = useState<QuickFilter[]>([]);
   const [projects, setProjects] = useState<PropertyProject[]>([]);
-  const [districts, setDistricts] = useState<DistrictOption[]>([]);
+  // Districts come from the shared list, the same one every catalogue filter reads.
+  const { districts: sharedDistricts, isLoading: districtsLoading } = useDistricts();
+  const districts = useMemo<DistrictOption[]>(
+    () => sharedDistricts.map(d => ({ id: d.key, valueKey: d.key, labelEn: d.labelEn, labelRu: d.labelRu })),
+    [sharedDistricts],
+  );
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
@@ -80,16 +86,6 @@ export function usePropertyQuickFilters() {
         .order('name_en', { ascending: true });
 
       // projectsError is non-blocking
-
-      // Fetch districts from lookup_values
-      const { data: districtsData, error: districtsError } = await supabase
-        .from('lookup_values')
-        .select('id, value_key, value_en, value_ru, icon')
-        .eq('lookup_type', 'district')
-        .eq('is_active', true)
-        .order('sort_order', { ascending: true });
-
-      // districtsError is non-blocking
 
       // Count properties per project
       const { data: projectCounts } = await supabase
@@ -139,18 +135,6 @@ export function usePropertyQuickFilters() {
 
       setProjects(projectsList);
 
-      // Transform districts
-      const districtsList: DistrictOption[] = (districtsData || []).map(
-        (d: { id: string; value_key: string; value_en: string; value_ru: string | null; icon: string | null }) => ({
-          id: d.id,
-          valueKey: d.value_key,
-          labelEn: d.value_en,
-          labelRu: d.value_ru || d.value_en,
-          icon: d.icon || undefined,
-        })
-      );
-
-      setDistricts(districtsList);
       setIsLoading(false);
     };
 
@@ -161,7 +145,7 @@ export function usePropertyQuickFilters() {
     quickFilters,
     projects,
     districts,
-    isLoading,
+    isLoading: isLoading || districtsLoading,
   };
 }
 

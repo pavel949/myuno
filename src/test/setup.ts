@@ -51,3 +51,10 @@ global.IntersectionObserver = class IntersectionObserver {
 //   if (typeof args[0] === 'string' && args[0].includes('Warning:')) return;
 //   originalError(...args);
 // };
+
+// Shared lists (`lookup_values`) default to an empty, settled list: tests never read the live backend.
+// A test that needs entries mocks `@/hooks/useSharedList` or `@/hooks/useDistricts` itself.
+vi.mock('@/hooks/useSharedList', () => {
+  const options: never[] = [];
+  return { useSharedList: () => ({ options, isLoading: false, isError: false }) };
+});

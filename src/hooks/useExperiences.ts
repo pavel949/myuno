@@ -54,6 +54,8 @@ export interface Experience {
   itinerary: ItineraryItem[];
   location_name: string | null;
   meeting_point: string | null;
+  /** Stored district text; matched against the shared district list. */
+  district?: string | null;
   meeting_point_lat: number | null;
   meeting_point_lng: number | null;
   available_days: string[];
@@ -166,6 +168,7 @@ const transformExperience = (raw: Record<string, unknown>): Experience => {
     itinerary: parseJsonArray(get('itinerary') as Json) as ItineraryItem[],
     location_name: get('location_name') as string | null,
     meeting_point: (raw.address || get('meeting_point')) as string | null,
+    district: (raw.district ?? null) as string | null,
     meeting_point_lat: (raw.lat || get('meeting_point_lat')) as number | null,
     meeting_point_lng: (raw.lng || get('meeting_point_lng')) as number | null,
     available_days: (get('available_days') as string[]) || [],

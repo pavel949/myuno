@@ -1,14 +1,24 @@
 import type { Yacht } from '@/hooks/useYachts';
 import { CURRENCIES } from '@/lib/config/currencies';
 
-export const YACHT_TYPES = ['all', 'motor_yacht', 'catamaran', 'speedboat', 'superyacht'] as const;
+import { matchesListValue, resolveListKey, resolveListKeysInText, type SharedListOption } from '@/lib/taxonomies/sharedList';
+
+export interface YachtLists {
+  /** Shared `yacht_type` list. Omitted while it loads: the type is then not judged. */
+  types?: readonly SharedListOption[];
+  /** Shared `marina` list of departure points. */
+  marinas?: readonly SharedListOption[];
+}
 export const YACHT_SORTS = ['featured', 'price_asc', 'price_desc', 'rating', 'capacity'] as const;
-export function readYachtFilters(params: URLSearchParams) {
+export function readYachtFilters(params: URLSearchParams, lists: YachtLists = {}) {
   const type = params.get('type') || 'all';
+  const marina = params.get('marina') || '';
   const sort = params.get('sort') || 'featured';
   const guests = params.get('guests') || '';
-  return { type, sort, query: params.get('q') || '', guests,
-    invalid: !YACHT_TYPES.includes(type as typeof YACHT_TYPES[number]) ||
+  return { type, sort, query: params.get('q') || '', guests, marina,
+    // A type or departure point outside the shared list is unknown: it fails closed instead of widening results.
+    invalid: Boolean(type !== 'all' && lists.types && resolveListKey(type, lists.types) === null) ||
+      Boolean(marina && lists.marinas && resolveListKey(marina, lists.marinas) === null) ||
       !YACHT_SORTS.includes(sort as typeof YACHT_SORTS[number]) ||
       Boolean(guests && (!/^\d+$/.test(guests) || Number(guests) < 1 || Number(guests) > 1000)),
   };
@@ -19,8 +29,12 @@ export function comparableYachtPrices(yachts: Yacht[]) {
   const currencies = yachts.filter(y => fullDayPrice(y) !== null).map(y => y.currency?.trim().toUpperCase());
   return new Set(currencies).size <= 1 && currencies.every(c => c && Object.prototype.hasOwnProperty.call(CURRENCIES, c));
 }
-export function selectYachts(yachts: Yacht[], filters: ReturnType<typeof readYachtFilters>) {
+export function selectYachts(yachts: Yacht[], filters: ReturnType<typeof readYachtFilters>, lists: YachtLists = {}) {
   if (filters.invalid) return [];
+  if (filters.type !== 'all') yachts = yachts.filter(y => matchesListValue(y.yacht_type, filters.type, lists.types ?? []));
+  // Departure addresses are free text ("Boat Lagoon Marina, Phuket"), so the marina is matched by name inside it.
+  const marinaKey = filters.marina ? resolveListKey(filters.marina, lists.marinas ?? []) : null;
+  if (filters.marina) yachts = yachts.filter(y => marinaKey !== null && resolveListKeysInText(y.location_name, lists.marinas ?? []).includes(marinaKey));
   const query = filters.query.trim().toLocaleLowerCase();
   const rows = yachts.filter(y => (!query || [y.name_ru, y.name_en, y.location_name, y.location_ru].filter(Boolean).join(' ').toLocaleLowerCase().includes(query)) && (!filters.guests || y.capacity >= Number(filters.guests)));
   if (filters.sort === 'price_asc' || filters.sort === 'price_desc') {

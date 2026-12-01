@@ -24,73 +24,8 @@ function toFilterOptions(options: TaxonomyOption[]): FilterOption[] {
 }
 
 // ============= PROPERTY FILTERS =============
-
-export function usePropertyFilterOptions() {
-  const { options: propertyTypes, isLoading: loadingTypes } = useTaxonomy('property_type');
-  const { options: districts, isLoading: loadingDistricts } = useTaxonomy('district');
-  const { options: amenities, isLoading: loadingAmenities } = useTaxonomy('amenity');
-  const { options: bedrooms, isLoading: loadingBedrooms } = useTaxonomy('bedroom_option');
-  const { options: listingTypes, isLoading: loadingListingTypes } = useTaxonomy('listing_type');
-
-  const isLoading = loadingTypes || loadingDistricts || loadingAmenities || loadingBedrooms || loadingListingTypes;
-
-  const filterConfig: FilterConfig = useMemo(() => ({
-    sections: [
-      {
-        id: 'priceLevel',
-        titleEn: 'Price Level',
-        titleRu: 'Уровень цен',
-        type: 'price-level',
-        options: [],
-      },
-      {
-        id: 'listingType',
-        titleEn: 'Listing Type',
-        titleRu: 'Тип объявления',
-        type: 'single',
-        options: toFilterOptions(listingTypes),
-      },
-      {
-        id: 'propertyType',
-        titleEn: 'Property Type',
-        titleRu: 'Тип недвижимости',
-        type: 'multi',
-        options: toFilterOptions(propertyTypes),
-      },
-      {
-        id: 'bedrooms',
-        titleEn: 'Bedrooms',
-        titleRu: 'Спальни',
-        type: 'multi',
-        options: toFilterOptions(bedrooms),
-      },
-      {
-        id: 'district',
-        titleEn: 'District',
-        titleRu: 'Район',
-        type: 'multi',
-        options: toFilterOptions(districts),
-      },
-      {
-        id: 'amenities',
-        titleEn: 'Amenities',
-        titleRu: 'Удобства',
-        type: 'multi',
-        options: toFilterOptions(amenities),
-      },
-    ],
-  }), [propertyTypes, districts, amenities, bedrooms, listingTypes]);
-
-  return {
-    filterConfig,
-    propertyTypes: toFilterOptions(propertyTypes),
-    districts: toFilterOptions(districts),
-    amenities: toFilterOptions(amenities),
-    bedroomOptions: toFilterOptions(bedrooms),
-    listingTypeOptions: toFilterOptions(listingTypes),
-    isLoading,
-  };
-}
+// One helper for property filters; it reads districts, bedrooms, pool and parking from the shared lists.
+export { usePropertyFilterOptions } from '@/hooks/usePropertyFilterOptions';
 
 // ============= TRANSPORT FILTERS =============
 

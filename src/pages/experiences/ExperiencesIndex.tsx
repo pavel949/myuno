@@ -1,3 +1,6 @@
+import { useDistricts } from '@/hooks/useDistricts';
+import { districtLabel, matchesDistrict, resolveDistrictKey } from '@/lib/taxonomies/districts';
+import { optionsInUse } from '@/lib/taxonomies/sharedList';
 import { MarketplaceEntry } from '@/components/landing/MarketplaceEntry';
 import { useCataloguePanelDraft } from '@/hooks/useCataloguePanelDraft';
 import { useUrlSearchDraft } from '@/hooks/useUrlSearchDraft';
@@ -30,7 +33,7 @@ import { CURRENCIES } from '@/lib/config/currencies';
 import { VerticalContextBanner } from '@/components/vertical/VerticalContextBanner';
 import { VerticalInsightPanel } from '@/components/vertical/VerticalInsightPanel';
 
-const PANEL_KEYS = ['group', 'place', 'type', 'category', 'sort', 'minPrice', 'maxPrice', 'duration'] as const;
+const PANEL_KEYS = ['group', 'place', 'type', 'category', 'area', 'sort', 'minPrice', 'maxPrice', 'duration'] as const;
 type ViewType = 'all' | 'tour' | 'activity';
 type SortKey = 'recommended' | 'price_asc' | 'price_desc' | 'rating';
 const TYPES = ['all', 'tour', 'activity'] as const;
@@ -62,9 +65,13 @@ export default function ExperiencesIndex() {
   const discovery = useMemo(() => readExperienceFilters(params), [params]);
   const selectedGroup = params.get('group') || 'all';
   const venueOnly = params.get('place') === 'fixed';
+  // Area comes from the shared district list; a value outside it is unknown and fails closed.
+  const selectedArea = params.get('area') || '';
+  const { districts, isLoading: districtsLoading } = useDistricts();
+  const unknownArea = Boolean(selectedArea) && !districtsLoading && resolveDistrictKey(selectedArea, districts) === null;
   const groupRecord = EXPERIENCE_DISCOVERY_GROUPS.find(group => group.id === selectedGroup);
   const cleanQuery = sanitizeSearchTerm(query);
-  const invalidFilters = discovery.invalid || (selectedGroup !== 'all' && !groupRecord) || (!!params.get('place') && !venueOnly) || rawType !== viewType || rawSort !== sortKey || Boolean(query.trim() && !cleanQuery);
+  const invalidFilters = discovery.invalid || unknownArea || (selectedGroup !== 'all' && !groupRecord) || (!!params.get('place') && !venueOnly) || rawType !== viewType || rawSort !== sortKey || Boolean(query.trim() && !cleanQuery);
   // Separate unfiltered public inventory keeps sibling topics available after selecting a topic.
   const inventory = useExperiences({ publishedOnly: true });
   const { experiences: loadedExperiences, isLoading, error, refetch } = useExperiences({
@@ -73,14 +80,16 @@ export default function ExperiencesIndex() {
     category: selectedCategory === 'all' ? undefined : selectedCategory,
     search: cleanQuery || undefined,
   });
-  const experiences = useMemo(() => loadedExperiences.filter(item => (selectedGroup === 'all' || experienceGroup(item.category) === selectedGroup) && (!venueOnly || isFixedVenue(item))), [loadedExperiences, selectedGroup, venueOnly]);
+  const experiences = useMemo(() => loadedExperiences.filter(item => (selectedGroup === 'all' || experienceGroup(item.category) === selectedGroup) && (!venueOnly || isFixedVenue(item)) && (!selectedArea || matchesDistrict(item.district, selectedArea, districts))), [loadedExperiences, selectedGroup, venueOnly, selectedArea, districts]);
+  // Only districts that have published offers are offered as choices.
+  const areaChoices = optionsInUse(districts, inventory.experiences.map(item => resolveDistrictKey(item.district, districts)));
   const categoriesQuery = useExperienceCategories();
   const categories = categoriesQuery.data ?? [];
   const facetOffers = inventory.experiences.filter(item => (viewType === 'all' || item.experience_type === viewType) && (!venueOnly || isFixedVenue(item)));
   const availableCategories = populatedExperienceCategories(categories, facetOffers).filter(category => selectedGroup === 'all' || experienceGroup(category.slug) === selectedGroup);
   const categoryRecord = categories.find(category => category.slug === selectedCategory);
   const categoryName = categoryRecord ? experienceCategoryLabel(categoryRecord, language) : '';
-  const filtered = discovery.min !== undefined || discovery.max !== undefined || Boolean(discovery.duration) || selectedGroup !== 'all' || venueOnly || viewType !== 'all' || selectedCategory !== 'all' || Boolean(query.trim()) || sortKey !== 'recommended' || invalidFilters;
+  const filtered = discovery.min !== undefined || discovery.max !== undefined || Boolean(discovery.duration) || selectedGroup !== 'all' || venueOnly || Boolean(selectedArea) || viewType !== 'all' || selectedCategory !== 'all' || Boolean(query.trim()) || sortKey !== 'recommended' || invalidFilters;
   const overview = !filtered;
   const pricedCurrencies = experiences.filter(exp => matchesExperienceFilters(exp, discovery) && priceValue(exp.price) !== null).map(exp => exp.currency?.trim().toUpperCase());
   const comparablePrices = new Set(pricedCurrencies).size <= 1 && pricedCurrencies.every(code => Boolean(code) && Object.prototype.hasOwnProperty.call(CURRENCIES, code));
@@ -122,6 +131,7 @@ export default function ExperiencesIndex() {
   const panelGroup = panel.values.get('group') || 'all';
   const panelType = panel.values.get('type') || 'all';
   const panelCategory = panel.values.get('category') || 'all';
+  const panelArea = panel.values.get('area') || '';
   const panelDiscovery = readExperienceFilters(panel.values);
   const edit = (key: typeof PANEL_KEYS[number], value: string) => panel.setValues(next => applyParam(next, key, value));
   const resetPanel = () => panel.setValues(next => { PANEL_KEYS.forEach(key => next.delete(key)); return next; });
@@ -137,7 +147,7 @@ export default function ExperiencesIndex() {
   const [searchDraft, updateSearch] = useUrlSearchDraft(query, value => update('q', value));
   const clear = () => {
     const next = new URLSearchParams(pendingQuery.current.params);
-    for (const key of ['type', 'category', 'sort', 'q', 'group', 'place', 'minPrice', 'maxPrice', 'duration']) next.delete(key);
+    for (const key of ['type', 'category', 'area', 'sort', 'q', 'group', 'place', 'minPrice', 'maxPrice', 'duration']) next.delete(key);
     commit(next);
   };
   const focusResults = useRef(false);
@@ -154,6 +164,7 @@ export default function ExperiencesIndex() {
     ...(venueOnly ? [{ key: 'place' as const, label: t('Места, куда можно приехать', 'Places you can visit', 'สถานที่ที่สามารถไปเยี่ยมชมได้') }] : []),
     ...(query ? [{ key: 'q' as const, label: query }] : []),
     ...(selectedCategory !== 'all' ? [{ key: 'category' as const, label: categoryName || selectedCategory }] : []),
+    ...(selectedArea ? [{ key: 'area' as const, label: districtLabel(selectedArea, districts, language) }] : []),
     ...(viewType !== 'all' ? [{ key: 'type' as const, label: viewType === 'tour' ? t('Экскурсии', 'Tours', 'ทัวร์') : t('Активный отдых', 'Activities', 'กิจกรรม') }] : []),
     ...(params.has('minPrice') ? [{ key: 'minPrice' as const, label: `${t('От', 'From', 'ตั้งแต่')} ${params.get('minPrice')} THB` }] : []),
     ...(params.has('maxPrice') ? [{ key: 'maxPrice' as const, label: `${t('До', 'Up to', 'ไม่เกิน')} ${params.get('maxPrice')} THB` }] : []),
@@ -171,7 +182,7 @@ export default function ExperiencesIndex() {
     searchValue={searchDraft} onSearchChange={updateSearch} searchPlaceholder={t('Найти впечатление…', 'Search experiences…', 'ค้นหาประสบการณ์…')}
     mapMarkers={invalidFilters || error ? [] : vertRowsToMarkers(sorted, { titleFields: ['title_en', 'name_en'], titleRuFields: ['title_ru', 'name_ru'] })}
     onMapMarkerSelect={id => openExperience(`/experiences/${id}`)} mapIconChar="🧭"
-    filterButton={<MarketplaceFilterSheet title={t('Фильтры впечатлений', 'Experience filters', 'ตัวกรองประสบการณ์')} activeCount={[selectedGroup !== 'all', venueOnly, viewType !== 'all', selectedCategory !== 'all', sortKey !== 'recommended', params.has('minPrice'), params.has('maxPrice'), Boolean(discovery.duration)].filter(Boolean).length} onOpenChange={panel.openChange} onApply={() => panel.apply(pendingQuery.current.params)} onReset={resetPanel} applyDisabled={panelDiscovery.invalid}><div className="space-y-4">
+    filterButton={<MarketplaceFilterSheet title={t('Фильтры впечатлений', 'Experience filters', 'ตัวกรองประสบการณ์')} activeCount={[selectedGroup !== 'all', venueOnly, Boolean(selectedArea), viewType !== 'all', selectedCategory !== 'all', sortKey !== 'recommended', params.has('minPrice'), params.has('maxPrice'), Boolean(discovery.duration)].filter(Boolean).length} onOpenChange={panel.openChange} onApply={() => panel.apply(pendingQuery.current.params)} onReset={resetPanel} applyDisabled={panelDiscovery.invalid}><div className="space-y-4">
       <label className="flex flex-col gap-2 text-sm"><span className="font-medium">{t('Раздел', 'Section', 'หมวดหลัก')}</span>
         <select className="min-h-11 w-full border border-border bg-background px-3" value={panelGroup} onChange={event => edit('group', event.target.value)}>
           <option value="all">{t('Все впечатления', 'All experiences', 'ประสบการณ์ทั้งหมด')}</option>
@@ -186,6 +197,13 @@ export default function ExperiencesIndex() {
           {panelCategories.map(category => <option key={category.id} value={category.slug}>{experienceCategoryLabel(category, language)}</option>)}
         </select>
       </label>
+      {(areaChoices.length > 0 || panelArea) && <label className="block space-y-2 text-sm"><span className="font-medium">{t('Район', 'Area', 'ย่าน')}</span>
+        <select className="min-h-11 w-full border border-border bg-background px-3" value={resolveDistrictKey(panelArea, districts) ?? panelArea} onChange={event => edit('area', event.target.value)}>
+          <option value="">{t('Весь Пхукет', 'All Phuket', 'ทั่วภูเก็ต')}</option>
+          {panelArea && resolveDistrictKey(panelArea, districts) === null && <option value={panelArea}>{t('Неизвестный район', 'Unknown area', 'ไม่พบย่าน')}</option>}
+          {areaChoices.map(area => <option key={area.key} value={area.key}>{districtLabel(area.key, districts, language)}</option>)}
+        </select>
+      </label>}
       <label className="flex min-h-11 items-center gap-3 text-sm"><input type="checkbox" aria-label={t('Места, куда можно приехать', 'Places you can visit', 'สถานที่ที่สามารถไปเยี่ยมชมได้')} checked={panelVenueOnly} onChange={event => edit('place', event.target.checked ? 'fixed' : '')} />{t('Места, куда можно приехать', 'Places you can visit', 'สถานที่ที่สามารถไปเยี่ยมชมได้')}</label>
       {panelType !== 'all' && <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
         <span>{t('Тип из прежней ссылки', 'Type from older link', 'ประเภทจากลิงก์เดิม')}: {panelType === 'tour' ? t('Экскурсии', 'Tours', 'ทัวร์') : panelType === 'activity' ? t('Активный отдых', 'Activities', 'กิจกรรม') : t('Неизвестный', 'Unknown', 'ไม่ทราบ')}</span>

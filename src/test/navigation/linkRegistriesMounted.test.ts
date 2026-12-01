@@ -4,6 +4,7 @@ import { mountedRoutes } from '../../../scripts/qa/content-route-inventory.mjs';
 import { NAVIGATION_INDEX } from '@/lib/search/navigationIndex';
 import { NAV_BY_ROLE } from '@/lib/navConfig';
 import { GOAL_ENTRIES } from '@/lib/nav/goalEntries';
+import { SIGNAL_ROUTE } from '@/lib/roleBlend';
 import { SITUATION_LANDING_OVERRIDES } from '@/lib/navigation/situationLandingMap';
 
 /** Link registries must point at mounted pages; the catch-all never counts. */
@@ -30,6 +31,18 @@ describe('link registries resolve to mounted routes', () => {
   });
   it('situation landing overrides', () => {
     expect(unmounted(Object.values(SITUATION_LANDING_OVERRIDES))).toEqual([]);
+  });
+});
+
+describe('retired Life OS addresses', () => {
+  it('stay mounted as redirects, so old links never reach a missing page', () => {
+    expect(unmounted(['/life/arrival', '/life-flow/arrival'])).toEqual([]);
+    const retired = mountedRoutes().filter(route => route.path === '/life/:code' || route.path === '/life-flow/:code');
+    expect(retired.map(route => route.element.includes('LegacyLifeRedirect'))).toEqual([true, true]);
+  });
+  it('persona hints no longer point at the retired address', () => {
+    expect(Object.values(SIGNAL_ROUTE).filter(path => path.startsWith('/life/'))).toEqual([]);
+    expect(unmounted(Object.values(SIGNAL_ROUTE))).toEqual([]);
   });
 });
 

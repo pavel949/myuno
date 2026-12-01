@@ -11,6 +11,7 @@ import { pickLang } from '@/lib/i18n/pickLang';
 import { Checkbox } from '@/components/ui/checkbox';
 import { cn } from '@/lib/utils';
 import type { Vehicle } from '@/hooks/useVehicles';
+import { useSharedList } from '@/hooks/useSharedList';
 
 export interface TransportFilters {
   minPrice: string;
@@ -40,18 +41,6 @@ interface TransportFilterSidebarProps {
   vehicles: Vehicle[];
 }
 
-const TRANSMISSIONS = [
-  { id: 'automatic', en: 'Automatic', ru: 'Автомат' },
-  { id: 'manual', en: 'Manual', ru: 'Механика' },
-];
-
-const FUEL_TYPES = [
-  { id: 'petrol', en: 'Petrol', ru: 'Бензин' },
-  { id: 'diesel', en: 'Diesel', ru: 'Дизель' },
-  { id: 'electric', en: 'Electric', ru: 'Электро' },
-  { id: 'hybrid', en: 'Hybrid', ru: 'Гибрид' },
-];
-
 const SEAT_OPTIONS = [
   { id: 2, en: '2+ seats', ru: '2+ мест' },
   { id: 4, en: '4+ seats', ru: '4+ мест' },
@@ -66,6 +55,9 @@ export function TransportFilterSidebar({
 }: TransportFilterSidebarProps) {
   const { language } = useLanguage();
   const isRu = language === 'ru';
+  // Transmission and fuel choices come from the shared lists.
+  const { options: transmissions } = useSharedList('transmission_type');
+  const { options: fuelTypes } = useSharedList('fuel_type');
 
   // Extract unique brands from vehicles
   const brands = useMemo(() => {
@@ -106,13 +98,13 @@ export function TransportFilterSidebar({
           {/* Transmission */}
           <FilterSection title={isRu ? 'Трансмиссия' : 'Transmission'}>
             <div>
-              {TRANSMISSIONS.map(t => (
-                <label key={t.id} className="flex min-h-11 items-center gap-2.5 cursor-pointer">
+              {transmissions.map(t => (
+                <label key={t.key} className="flex min-h-11 items-center gap-2.5 cursor-pointer">
                   <Checkbox
-                    checked={filters.transmissions.includes(t.id)}
-                    onCheckedChange={() => update({ transmissions: toggleInArray(filters.transmissions, t.id) })}
+                    checked={filters.transmissions.includes(t.key)}
+                    onCheckedChange={() => update({ transmissions: toggleInArray(filters.transmissions, t.key) })}
                   />
-                  <span className="text-sm">{isRu ? t.ru : t.en}</span>
+                  <span className="text-sm">{isRu ? t.labelRu : t.labelEn}</span>
                 </label>
               ))}
             </div>
@@ -121,13 +113,13 @@ export function TransportFilterSidebar({
           {/* Fuel Type */}
           <FilterSection title={isRu ? 'Тип топлива' : 'Fuel type'}>
             <div>
-              {FUEL_TYPES.map(f => (
-                <label key={f.id} className="flex min-h-11 items-center gap-2.5 cursor-pointer">
+              {fuelTypes.map(f => (
+                <label key={f.key} className="flex min-h-11 items-center gap-2.5 cursor-pointer">
                   <Checkbox
-                    checked={filters.fuelTypes.includes(f.id)}
-                    onCheckedChange={() => update({ fuelTypes: toggleInArray(filters.fuelTypes, f.id) })}
+                    checked={filters.fuelTypes.includes(f.key)}
+                    onCheckedChange={() => update({ fuelTypes: toggleInArray(filters.fuelTypes, f.key) })}
                   />
-                  <span className="text-sm">{isRu ? f.ru : f.en}</span>
+                  <span className="text-sm">{isRu ? f.labelRu : f.labelEn}</span>
                 </label>
               ))}
             </div>

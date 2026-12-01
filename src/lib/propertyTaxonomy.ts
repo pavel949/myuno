@@ -1,3 +1,4 @@
+import { sharedDistrictName } from '@/lib/taxonomies/districts';
 import { PROPERTY_FEATURE_MAP } from '@/lib/config/propertyFeatures';
 /**
  * @module PropertyTaxonomy
@@ -383,6 +384,9 @@ export function getPropertyTypeLabel(id: string, lang: 'en' | 'ru' = 'en'): stri
 }
 
 export function getDistrictLabel(id: string, lang: 'en' | 'ru' = 'en'): string {
+  // The shared district list wins once loaded; the static table below is the offline fallback.
+  const shared = sharedDistrictName(id, lang);
+  if (shared) return shared;
   const normalized = normalizeDistrictId(id);
   const district = PHUKET_DISTRICTS.find(d => d.id === normalized);
   return district ? (lang === 'ru' ? district.labelRu : district.labelEn) : id;

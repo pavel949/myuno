@@ -13,6 +13,7 @@ export interface TaxonomyValue {
   value_key: string;
   value_en: string;
   value_ru: string | null;
+  value_th?: string | null;
   icon: string | null;
   color: string | null;
   parent_id: string | null;
@@ -26,6 +27,7 @@ export interface TaxonomyOption {
   value: string;
   labelEn: string;
   labelRu: string;
+  labelTh?: string;
   icon?: string;
   color?: string;
   parentId?: string;
@@ -266,6 +268,7 @@ function transformToOption(item: TaxonomyValue): TaxonomyOption {
     value: item.value_key,
     labelEn: item.value_en,
     labelRu: item.value_ru || item.value_en,
+    labelTh: item.value_th || undefined,
     icon: item.icon || undefined,
     color: item.color || undefined,
     parentId: item.parent_id || undefined,

@@ -1,2 +1,3 @@
 # src/lib/taxonomies rules
 - District filters read the shared district list through `useDistricts` and compare stored text with `districts.ts`; a value outside the list is unknown and never widens results, so catalogues cannot drift into private area lists.
+- Catalogue filters for bedrooms, pool, parking, cuisine, yacht type, departure point, event category, transmission and fuel read `lookup_values` through `useSharedList` and match stored text with `sharedList.ts` (aliases in `metadata.aliases`); choices show only entries that have records, and `src/test/catalog/privateFilterLists.test.ts` blocks new private copies, so filters cannot offer values the data does not hold.

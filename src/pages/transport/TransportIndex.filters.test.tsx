@@ -10,6 +10,13 @@ const vehicles = vi.hoisted(() => [
   { id: 'foreign', label: 'Foreign currency', price_per_day: 120, currency: 'USD', vehicle_type: 'sedan' },
 ]);
 vi.mock('@/hooks/useVehicles', () => ({ useVehicles: () => ({ vehicles, isLoading: false }) }));
+vi.mock('@/hooks/useSharedList', () => {
+  const lists: Record<string, { key: string; labelEn: string; labelRu: string }[]> = {
+    transmission_type: [{ key: 'automatic', labelEn: 'Automatic', labelRu: 'Автомат' }, { key: 'manual', labelEn: 'Manual', labelRu: 'Механика' }],
+    fuel_type: [{ key: 'petrol', labelEn: 'Petrol', labelRu: 'Бензин' }, { key: 'diesel', labelEn: 'Diesel', labelRu: 'Дизель' }],
+  };
+  return { useSharedList: (type: string) => ({ options: lists[type] ?? [], isLoading: false, isError: false }) };
+});
 vi.mock('@/contexts/LanguageContext', () => ({ useLanguage: () => ({ language: 'en' }) }));
 vi.mock('@/components/miniapp/MiniAppLayout', () => ({ MiniAppLayout: ({ children }: { children: React.ReactNode }) => <main>{children}</main> }));
 vi.mock('@/components/crosssell', () => ({ CrossSellSection: () => null }));

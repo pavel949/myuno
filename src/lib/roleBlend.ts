@@ -87,7 +87,7 @@ const CLUSTER_SCORES: Record<UserPersona, Record<ClusterId, number>> = {
 };
 
 export const SIGNAL_ROUTE: Record<UserPersona, string> = {
-  tourist:                 '/life/arrival',
+  tourist:                 '/discover/arrival',
   resident:                '/relocate',
   property_owner:          '/mc',
   investor:                '/invest',

@@ -9,11 +9,15 @@ vi.mock('@/hooks/useEvents', () => ({
   useEvents: () => ({
     isLoading: false,
     events: [
-      { id: 'cheap', title_en: 'Beach party', title_ru: 'Пляжная вечеринка', price: 500, event_date: '2030-01-02' },
-      { id: 'pricey', title_en: 'Gala show', title_ru: 'Гала-шоу', price: 3000, event_date: '2030-01-01' },
+      { id: 'cheap', title_en: 'Beach party', title_ru: 'Пляжная вечеринка', price: 500, event_date: '2030-01-02', category: 'beach_club' },
+      { id: 'pricey', title_en: 'Gala show', title_ru: 'Гала-шоу', price: 3000, event_date: '2030-01-01', category: 'nightlife' },
     ],
   }),
 }));
+vi.mock('@/hooks/useSharedList', () => {
+  const options = [{ key: 'beach_club', labelEn: 'Beach clubs', labelRu: 'Пляжные клубы' }, { key: 'nightlife', labelEn: 'Nightlife', labelRu: 'Ночная жизнь' }];
+  return { useSharedList: () => ({ options, isLoading: false, isError: false }) };
+});
 vi.mock('@/hooks/usePersonaFilter', () => ({ usePersonaFilter: () => ({ applyFilter: (rows: unknown[]) => rows }) }));
 vi.mock('@/components/crosssell', () => ({ CrossSellSection: () => null }));
 vi.mock('@/components/filters', () => ({ withGeoSection: (config: unknown) => config }));
@@ -53,6 +57,14 @@ describe('events catalogue keeps its state in the address', () => {
     expect(screen.getByTestId('category')).toHaveTextContent('nightlife');
     expect(screen.getByLabelText('Sort by')).toHaveValue('price_high');
     expect(titles()).toEqual(['Gala show']);
+  });
+
+  it('shows only events of the selected shared category, and none for a category outside the list', () => {
+    mount('/events?cat=beach_club');
+    expect(titles()).toEqual(['Beach party']);
+    cleanup();
+    mount('/events?cat=unknown');
+    expect(screen.queryAllByRole('listitem')).toHaveLength(0);
   });
 
   it('writes sort, search and category to the address', () => {

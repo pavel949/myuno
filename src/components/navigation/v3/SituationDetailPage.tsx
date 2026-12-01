@@ -34,6 +34,7 @@ import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { ConciergeHelpSheet } from '@/components/concierge/ConciergeHelpSheet';
 import { APP_ROUTES } from '@/lib/config/routes';
+import { SituationGuide } from './SituationGuide';
 import { LifeOsPageHeader, LIFE_OS_CONTAINER, LIFE_OS_SECTION_TITLE } from './LifeOsPageHeader';
 
 function formatPrice(item: LifeOSCatalogItem, isRu: boolean): string | null {
@@ -227,6 +228,8 @@ export default function SituationDetailPage() {
                 <DynamicIcon name={situation.icon || 'Compass'} aria-hidden="true" className="size-7" style={{ color: sIconColor }} strokeWidth={1.5} />
               </div>}
             />
+
+            <SituationGuide situationId={situation.id} />
 
             {scenarioQuery.isLoading && (
               <div className="mb-10 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true">

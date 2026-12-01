@@ -6,6 +6,7 @@ import SituationDetailPage from './SituationDetailPage';
 import { resolveCatalogServiceDestination } from '@/lib/catalog/serviceLookup';
 import type { ReactNode } from 'react';
 const fixture = vi.hoisted(() => ({ items: [] as unknown[] }));
+vi.mock('./SituationGuide', () => ({ SituationGuide: () => null }));
 vi.mock('@/components/layout/AppLayout', () => ({ AppLayout: ({ children }: { children: ReactNode }) => <main>{children}</main> }));
 vi.mock('@/contexts/LanguageContext', () => ({ useLanguage: () => ({ language: 'en' }) }));
 vi.mock('@/hooks/useLifeOS', () => ({

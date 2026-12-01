@@ -6,6 +6,7 @@
  * 2. Clear next steps: timeline, contacts, preparation tips
  * 3. Tie back to Life Situation: "Anything else you might need?"
  */
+import { buildSituationListUrl } from '@/lib/navigation/situationUrls';
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -175,7 +176,7 @@ export function AftercareBanner({
         <Button
           variant="outline"
           className="w-full text-sm"
-          onClick={() => navigate(`/life/${activeCode}`)}
+          onClick={() => navigate(buildSituationListUrl(activeCode))}
         >
           <ArrowRight className="w-4 h-4 mr-2" />
           {isRu

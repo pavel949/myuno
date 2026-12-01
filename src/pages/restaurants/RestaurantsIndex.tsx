@@ -2,6 +2,9 @@
  * RestaurantsIndex — Canonical consumer app: MiniAppLayout + CatalogCard
  * Search, filters, sort, map, results count all wired.
  */
+import { useSharedList } from '@/hooks/useSharedList';
+import { optionsInUse, resolveListKey, resolveListKeysInText } from '@/lib/taxonomies/sharedList';
+import { withSectionOptions } from '@/lib/taxonomies/filterSections';
 import { useState, useMemo, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { UtensilsCrossed, MapPin, ArrowUpDown } from 'lucide-react';
@@ -26,16 +29,7 @@ import { usePersonaFilter } from '@/hooks/usePersonaFilter';
 import { PersonaFilterChip } from '@/components/landings/PersonaFilterChip';
 import { cn } from '@/lib/utils';
 
-const CUISINES = [
-  { id: 'all', labelEn: 'All', labelRu: 'Все' },
-  { id: 'thai', labelEn: 'Thai', labelRu: 'Тайская' },
-  { id: 'seafood', labelEn: 'Seafood', labelRu: 'Морепродукты' },
-  { id: 'japanese', labelEn: 'Japanese', labelRu: 'Японская' },
-  { id: 'italian', labelEn: 'Italian', labelRu: 'Итальянская' },
-  { id: 'indian', labelEn: 'Indian', labelRu: 'Индийская' },
-  { id: 'steak', labelEn: 'Steak', labelRu: 'Стейк' },
-  { id: 'international', labelEn: 'International', labelRu: 'Международная' },
-];
+const ALL_CUISINES = { id: 'all', labelEn: 'All', labelRu: 'Все' };
 
 
 const SORT_OPTIONS = [
@@ -58,9 +52,16 @@ export default function RestaurantsIndex() {
 
   const { applyFilter: applyPersonaFilter, personaTags, clearPersona } = usePersonaFilter();
 
-  const { restaurants, isLoading, error, refetch } = useRestaurants({
-    cuisine: selectedCuisine === 'all' ? undefined : selectedCuisine,
-  });
+  // The catalogue is loaded once; cuisine is matched here because records store it as free text.
+  const { restaurants, isLoading, error, refetch } = useRestaurants();
+
+  // Cuisine chips come from the shared cuisine list, limited to cuisines that have restaurants.
+  // "Thai Fine Dining" counts as Thai; "Seafood / International" as both.
+  const { options: cuisineList } = useSharedList('cuisine');
+  const cuisines = useMemo(() => {
+    const present = restaurants.flatMap(r => resolveListKeysInText(r.cuisine, cuisineList));
+    return [ALL_CUISINES, ...optionsInUse(cuisineList, present).map(c => ({ id: c.key, labelEn: c.labelEn, labelRu: c.labelRu }))];
+  }, [restaurants, cuisineList]);
 
   // Area chips come from the shared district list, limited to districts that have restaurants.
   // Stored spellings ("Cherng Talay" / "Cherngtalay") resolve to one shared key.
@@ -79,6 +80,10 @@ export default function RestaurantsIndex() {
   const filteredAndSorted = useMemo(() => {
     let result = [...restaurants];
 
+    if (selectedCuisine !== 'all') {
+      result = result.filter(r => resolveListKeysInText(r.cuisine, cuisineList).includes(selectedCuisine));
+    }
+
     if (selectedArea) {
       result = result.filter(r => matchesDistrict(r.district, selectedArea, districts));
     }
@@ -94,8 +99,9 @@ export default function RestaurantsIndex() {
     const cuisineFilter = filterValues.cuisine as string[] | undefined;
     if (cuisineFilter?.length) {
       result = result.filter(r => {
-        const tags = (r as unknown as Record<string, unknown>).cuisine_tags as string[] | null;
-        return tags?.some(t => cuisineFilter.includes(t));
+        const tags = ((r as unknown as Record<string, unknown>).cuisine_tags as string[] | null) ?? [];
+        const keys = new Set([...resolveListKeysInText(r.cuisine, cuisineList), ...tags.map(tag => resolveListKey(tag, cuisineList))]);
+        return cuisineFilter.some(selected => keys.has(selected));
       });
     }
 
@@ -138,7 +144,7 @@ export default function RestaurantsIndex() {
     }, { strict: true });
 
     return result;
-  }, [restaurants, searchQuery, filterValues, sortBy, applyPersonaFilter]);
+  }, [restaurants, searchQuery, filterValues, sortBy, applyPersonaFilter, selectedCuisine, cuisineList, selectedArea, districts]);
 
   const handleFilterChange = useCallback((values: FilterValues) => {
     setFilterValues(values);
@@ -154,10 +160,10 @@ export default function RestaurantsIndex() {
       onSearchChange={setSearchQuery}
       searchPlaceholder={isRu ? 'Поиск ресторанов...' : 'Search restaurants...'}
       showHero={false}
-      categories={CUISINES}
+      categories={cuisines}
       selectedCategory={selectedCuisine}
       onCategoryChange={setSelectedCuisine}
-      filterConfig={withGeoSection(restaurantFilterConfig)}
+      filterConfig={withGeoSection(withSectionOptions(restaurantFilterConfig, 'cuisine', cuisines.slice(1)))}
       filterValues={filterValues}
       onFilterChange={handleFilterChange}
       filterActiveCount={filterActiveCount}

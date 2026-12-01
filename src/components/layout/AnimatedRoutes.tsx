@@ -1,3 +1,4 @@
+import { LegacyLifeRedirect } from '@/components/routing/LegacyLifeRedirect';
 import { CanonicalPublicRedirect } from '@/components/routing/CanonicalPublicRedirect';
 /**
  * AnimatedRoutes — P3 Consolidated
@@ -48,11 +49,6 @@ const NewbuildsContextOutlet = () => (
   </NbCompareProvider>
 );
 
-// Alias: /life-flow/:code → /life/:code (preserves deep-link compatibility)
-const LifeFlowAlias = () => {
-  const { code } = useParams();
-  return <CanonicalPublicRedirect to={`/life/${code ?? ''}`} />;
-};
 
 // PropertyHubIndex moved to ./routes/propertyHubRoutes.tsx
 
@@ -314,9 +310,9 @@ export const AnimatedRoutes: React.FC = () => {
         <Route path="/b/:slug" element={<LazyPage><Pages.StorefrontPage /></LazyPage>} />
         
         {/* ── LifeOS ── */}
-        {/* /life-flow/:code deprecated → /life/:code canonical */}
-        <Route path="/life-flow/:code" element={<LifeFlowAlias />} />
-        <Route path="/life/:code" element={<LazyPage><Pages.LifeFlowPage /></LazyPage>} />
+        {/* /life/:code and /life-flow/:code are retired: both forward to the situation page */}
+        <Route path="/life-flow/:code" element={<LegacyLifeRedirect />} />
+        <Route path="/life/:code" element={<LegacyLifeRedirect />} />
         <Route path="/trip-planner" element={<LazyPage><Pages.TripPlannerPage /></LazyPage>} />
         <Route path="/list-with-us" element={<LazyPage><Pages.ListWithUsPage /></LazyPage>} />
 

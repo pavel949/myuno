@@ -1,3 +1,5 @@
+import { useSharedList } from '@/hooks/useSharedList';
+import { bedroomFilterOptions } from '@/lib/taxonomies/bedroomFilter';
 import React, { useState, useEffect, useMemo } from 'react';
 import { differenceInDays } from 'date-fns';
 import { Search, MapPin, X, Minus, Plus, Check, Home, Zap,
@@ -41,18 +43,6 @@ const flexibleDates = [
   { id: 'month', labelEn: 'Month', labelRu: 'Месяц', getDates: () => ({ from: new Date(), to: addMonths(new Date(), 1) }) },
 ];
 
-const BEDROOM_OPTIONS = [
-  { id: 'studio', labelEn: 'Studio', labelRu: 'Студия' },
-  { id: '1', labelEn: '1+', labelRu: '1+' },
-  { id: '2', labelEn: '2+', labelRu: '2+' },
-  { id: '3', labelEn: '3+', labelRu: '3+' },
-  { id: '4', labelEn: '4+', labelRu: '4+' },
-  { id: '5', labelEn: '5+', labelRu: '5+' },
-  { id: '6', labelEn: '6+', labelRu: '6+' },
-  { id: '8', labelEn: '8+', labelRu: '8+' },
-  { id: '10', labelEn: '10+', labelRu: '10+' },
-  { id: '12', labelEn: '12+', labelRu: '12+' },
-];
 
 // Key differentiators for the Details tab — Phuket-specific
 const DETAIL_AMENITIES = [
@@ -78,6 +68,9 @@ export function AirbnbSearchBar({ onSearch, className, initialParams }: AirbnbSe
   const { districts: dbDistricts } = usePropertyQuickFilters();
   const { propertyTypes } = usePropertyFilterOptions();
   const isRu = language === 'ru';
+  // Bedroom choices come from the shared list; the filter means "at least N".
+  const { options: sharedBedrooms } = useSharedList('bedroom_option');
+  const bedroomOptions = useMemo(() => bedroomFilterOptions(sharedBedrooms), [sharedBedrooms]);
 
   // Sort districts: popular beaches first
   const locations = useMemo(() => {
@@ -246,7 +239,7 @@ export function AirbnbSearchBar({ onSearch, className, initialParams }: AirbnbSe
       <div>
         <h4 className="text-sm font-semibold mb-2">{isRu ? 'Спальни' : 'Bedrooms'}</h4>
         <div className="grid grid-cols-4 gap-2">
-          {BEDROOM_OPTIONS.map(option => (
+          {bedroomOptions.map(option => (
             <button
               key={option.id}
               onClick={() => toggleBedroom(option.id)}
