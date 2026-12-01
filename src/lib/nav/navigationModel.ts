@@ -249,6 +249,8 @@ export interface SidebarNavGroup {
   labelRu: string;
   labelTh?: string;
   defaultOpen?: boolean;
+  /** Admin rail placement is independent of a group's expanded state. */
+  railSection?: 'primary' | 'tools' | 'settings';
   /** Quick links are collapsed in the mobile drawer because they also have bottom tabs. */
   mobileQuickLinks?: boolean;
   items: SidebarNavItem[];
@@ -568,13 +570,14 @@ const adminGroupThai: Record<string, string> = {
   System: 'ระบบ',
 };
 const ADMIN_SIDEBAR: SidebarNavGroup[] = [
-  { labelEn: 'Daily work', labelRu: 'Ежедневная работа', labelTh: 'งานประจำวัน', defaultOpen: true, items: adminDaily },
-  { labelEn: 'Catalog review', labelRu: 'Проверка каталога', labelTh: 'การตรวจสอบแคตตาล็อก', defaultOpen: true, items: adminCatalogueReview },
-  { labelEn: 'Finance', labelRu: 'Финансы', labelTh: 'การเงิน', defaultOpen: true, items: adminFinance },
-  { labelEn: 'Settings', labelRu: 'Настройки', labelTh: 'การตั้งค่า', defaultOpen: false, items: adminSettings },
+  { labelEn: 'Daily work', labelRu: 'Ежедневная работа', labelTh: 'งานประจำวัน', railSection: 'primary', defaultOpen: true, items: adminDaily },
+  { labelEn: 'Catalog review', labelRu: 'Проверка каталога', labelTh: 'การตรวจสอบแคตตาล็อก', railSection: 'primary', defaultOpen: true, items: adminCatalogueReview },
+  { labelEn: 'Finance', labelRu: 'Финансы', labelTh: 'การเงิน', railSection: 'primary', defaultOpen: true, items: adminFinance },
+  { labelEn: 'Settings', labelRu: 'Настройки', labelTh: 'การตั้งค่า', railSection: 'settings', defaultOpen: false, items: adminSettings },
   ...ADMIN_SIDEBAR_SOURCE.map(group => ({
     ...group,
     labelTh: adminGroupThai[group.labelEn] ?? group.labelTh,
+    railSection: 'tools' as const,
     defaultOpen: false,
     items: group.items.filter(item => ![...adminDaily, ...adminCatalogueReview, ...adminFinance, ...adminSettings].some(primary => primary.path === item.path)),
   })).filter(group => group.items.length > 0),

@@ -1646,7 +1646,7 @@
     },
     {
       "file": "src/components/admin/dashboard/AdminCaseList.tsx",
-      "sha256": "d21cff4ead155fc80d93e95c0497c6934c828cb6cbf958aa17d83eee769f139c",
+      "sha256": "7404b279e0a6259988ec59a0d46bad05d1d06075d7ebe34e4e1a7fd87de39098",
       "directRouteDeclarations": [],
       "runtime": "NOTTESTED",
       "visual": "NOTTESTED",
@@ -1666,7 +1666,7 @@
     },
     {
       "file": "src/components/admin/dashboard/AdminOperationalAlerts.tsx",
-      "sha256": "2d369a0974c295012ede4db27a4a804e814fd6926e22229c18cdf83b66a64bc4",
+      "sha256": "0ece903594d6e883cec7457587076118f8f097e2eac770ab7b8c23907394fcaf",
       "directRouteDeclarations": [],
       "runtime": "NOTTESTED",
       "visual": "NOTTESTED",
@@ -3575,7 +3575,7 @@
     },
     {
       "file": "src/components/admin/operations/ModerationDetailDialog.tsx",
-      "sha256": "9371235f0438936f375da9a24ce82c6727af3e0e5bcda71f8cf0bf18327fd367",
+      "sha256": "42d4218119ebe2d1a2710473110ae4a22688e41f15e9f40c305e550dcfbe3943",
       "directRouteDeclarations": [],
       "runtime": "NOTTESTED",
       "visual": "NOTTESTED",
@@ -3585,7 +3585,7 @@
           "source": "@/components/ui/button",
           "instances": 1,
           "lines": [
-            22
+            40
           ]
         },
         {
@@ -3593,7 +3593,7 @@
           "source": "@/components/ui/dialog",
           "instances": 1,
           "lines": [
-            18
+            36
           ]
         }
       ]
@@ -3896,7 +3896,7 @@
     },
     {
       "file": "src/components/admin/operations/OperationsModerationTab.tsx",
-      "sha256": "e1ec68e0f7c15e5dc10b353658e73dab15ebe2300e521a43826aada8c9efc0ad",
+      "sha256": "79e0b6d3b7b1eb84999181aea42ae360ce9284c58ed8af959c9d39156592f6d2",
       "directRouteDeclarations": [],
       "runtime": "NOTTESTED",
       "visual": "NOTTESTED",
@@ -3906,15 +3906,15 @@
           "source": "@/components/ui/button",
           "instances": 9,
           "lines": [
-            159,
-            162,
             166,
             169,
-            171,
-            188,
-            189,
-            190,
-            191
+            173,
+            176,
+            178,
+            197,
+            198,
+            199,
+            200
           ]
         },
         {
@@ -3922,7 +3922,7 @@
           "source": "@/components/ui/card",
           "instances": 1,
           "lines": [
-            119
+            126
           ]
         },
         {
@@ -3930,7 +3930,7 @@
           "source": "@/components/ui/input",
           "instances": 1,
           "lines": [
-            151
+            158
           ]
         },
         {
@@ -3938,7 +3938,7 @@
           "source": "@/components/ui/tabs",
           "instances": 1,
           "lines": [
-            130
+            137
           ]
         }
       ]
@@ -8576,7 +8576,7 @@
     },
     {
       "file": "src/components/nav/TopBar.tsx",
-      "sha256": "f12f5cad582714a1420134b03106a04ee76424a58679fd9ccfe816b4b773fcce",
+      "sha256": "bb17f4cf79a841a95cd07ca4a14e558a134124a312063aafe155673c0435ff51",
       "directRouteDeclarations": [],
       "runtime": "NOTTESTED",
       "visual": "NOTTESTED",
@@ -8586,8 +8586,8 @@
           "source": "@/components/ui/button",
           "instances": 2,
           "lines": [
-            147,
-            164
+            155,
+            172
           ]
         }
       ]
@@ -22316,7 +22316,7 @@
     },
     {
       "file": "src/pages/admin/AdminDashboard.tsx",
-      "sha256": "a6dadc2017caf5e3398b100018cab3af2d804bff0f3524c8aba3bab3607d0b42",
+      "sha256": "4211be0bb17fa4c71319eb8dd34bd05b3b19534ed60b45c83c19b0a8998b95d8",
       "directRouteDeclarations": [
         {
           "id": "1b768d654c0525fe",
@@ -22334,7 +22334,7 @@
           "instances": 2,
           "lines": [
             50,
-            86
+            88
           ]
         },
         {
@@ -22359,9 +22359,9 @@
           "instances": 4,
           "lines": [
             44,
-            83,
-            84,
-            90
+            85,
+            86,
+            92
           ]
         }
       ]

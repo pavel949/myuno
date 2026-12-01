@@ -30,7 +30,7 @@ export function AdminCaseList() {
       timeZone: 'Asia/Bangkok', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',
     }).format(parsed);
   };
-  return <section aria-labelledby="admin-case-list" className="min-w-0 space-y-3 border border-border bg-card p-4">
+  return <section aria-labelledby="admin-case-list" className="min-w-0 space-y-3 rounded-md border border-border bg-card p-4">
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div>
         <h2 id="admin-case-list" className="text-xl font-semibold">{l({ en: 'Needs attention', ru: 'Требуют внимания', th: 'รายการที่ต้องตรวจสอบ' })}</h2>

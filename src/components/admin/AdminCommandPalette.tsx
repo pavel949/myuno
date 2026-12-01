@@ -209,6 +209,12 @@ export function useAdminCommandPalette() {
   }, []);
 
   useEffect(() => {
+    const handleOpen = (event: Event) => {
+      if (open || document.querySelector('[role="dialog"]')) return;
+      origin.current = event instanceof CustomEvent && event.detail instanceof HTMLElement
+        ? event.detail : document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      setOpen(true);
+    };
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
@@ -220,7 +226,11 @@ export function useAdminCommandPalette() {
     };
 
     document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
+    window.addEventListener('myuno:open-admin-commands', handleOpen);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('myuno:open-admin-commands', handleOpen);
+    };
   }, [open, setOpen]);
 
   return { open, setOpen };

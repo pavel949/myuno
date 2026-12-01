@@ -22,6 +22,13 @@ const typeLabels: Record<ModerationType, [string, string, string]> = {
   service: ["Service", "Услуга", "บริการ"], product: ["Product", "Товар", "สินค้า"],
 };
 const categoryLabels: Record<string, [string, string, string]> = {
+  bank: ["Banks", "Банки", "ธนาคาร"], beauty: ["Beauty", "Красота и уход", "ความงาม"],
+  bouquet: ["Bouquets", "Букеты", "ช่อดอกไม้"], flower: ["Flowers", "Цветы", "ดอกไม้"],
+  event: ["Events", "События", "กิจกรรม"], fitness: ["Fitness", "Фитнес", "ฟิตเนส"],
+  insurance: ["Insurance", "Страхование", "ประกันภัย"], legal: ["Legal services", "Юридические услуги", "บริการกฎหมาย"],
+  medical: ["Healthcare", "Медицина", "บริการสุขภาพ"], pharmacy: ["Pharmacies", "Аптеки", "ร้านขายยา"],
+  property: ["Real estate", "Недвижимость", "อสังหาริมทรัพย์"], transfer: ["Transfers", "Трансферы", "บริการรับส่ง"],
+  water_activity: ["Water activities", "Водные активности", "กิจกรรมทางน้ำ"],
   yacht: ["Yachts", "Яхты", "เรือยอชต์"], restaurant: ["Restaurants", "Рестораны", "ร้านอาหาร"], clinic: ["Clinics", "Клиники", "คลินิก"],
   vehicle: ["Vehicles", "Транспорт", "ยานพาหนะ"], experience: ["Experiences", "Впечатления", "กิจกรรม"], education: ["Education", "Образование", "การศึกษา"],
   pet_service: ["Pet services", "Уход за питомцами", "บริการสัตว์เลี้ยง"], cleaning: ["Cleaning", "Уборка", "ทำความสะอาด"], babysitter: ["Babysitters", "Няни", "พี่เลี้ยงเด็ก"],
@@ -176,15 +183,17 @@ export function OperationsModerationTab() {
                   const destination = moderationReviewDestination(item, location.pathname + location.search);
                   const date = item.created_at ? new Date(item.created_at) : null;
                   const approval = item.approval_status === 'pending' ? label(["Pending", "Ожидает", "รออนุมัติ"]) : item.approval_status === 'approved' ? label(["Approved", "Одобрено", "อนุมัติแล้ว"]) : item.approval_status === 'rejected' ? label(["Rejected", "Отклонено", "ไม่อนุมัติ"]) : item.approval_status === 'draft' ? label(['Draft', 'Черновик', 'ฉบับร่าง']) : item.approval_status || label(["Unknown", "Неизвестно", "ไม่ทราบ"]);
-                  return <article key={`${item.type}-${item.id}`} data-testid="moderation-row" className="min-w-0 space-y-3 border bg-card p-[var(--card-padding)]">
+                  return <article key={`${item.type}-${item.id}`} data-testid="moderation-row" className="grid min-w-0 gap-3 rounded-md border bg-card p-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:items-center">
+                    <div className="min-w-0 space-y-2">
                     <div className="flex flex-wrap items-center gap-2"><Badge variant="outline">{label(typeLabels[item.type])}</Badge>{categoryOf(item) && <span className="text-xs text-muted-foreground break-words">{categoryLabel(categoryOf(item))}</span>}</div>
-                    <h3 className="font-display text-h4 [overflow-wrap:anywhere]">{name}</h3>
-                    <dl className="grid gap-x-6 gap-y-3 border-t border-border/60 pt-3 text-sm sm:grid-cols-3">
+                    <h3 className="font-display text-base font-semibold [overflow-wrap:anywhere]">{name}</h3>
+                    </div>
+                    <dl className="grid gap-x-4 gap-y-2 text-sm sm:grid-cols-3">
                       <div className="min-w-0"><dt className="mb-1 text-xs text-muted-foreground">{label(["Provider", "Провайдер", "ผู้ให้บริการ"])}</dt><dd className="break-words">{item.provider_name || label(["Not available", "Нет данных", "ไม่มีข้อมูล"])}</dd></div>
                       <div><dt className="mb-1 text-xs text-muted-foreground">{label(["Created", "Создано", "วันที่สร้าง"])}</dt><dd>{date && !Number.isNaN(date.getTime()) ? format(date, 'dd.MM.yyyy') : label(["Unknown", "Неизвестно", "ไม่ทราบ"])}</dd></div>
                       <div><dt className="mb-1 text-xs text-muted-foreground">{label(["Approval status", "Статус проверки", "สถานะการอนุมัติ"])}</dt><dd className="font-medium text-foreground">{approval}{tab === 'inactive' && ` · ${label(["Inactive", "Неактивно", "ไม่ใช้งาน"])}`}</dd></div>
                     </dl>
-                    <div className="flex flex-wrap items-center gap-2 border-t border-border/60 pt-3">
+                    <div className="flex flex-wrap items-center gap-2 border-t border-border/60 pt-2 lg:col-span-2">
                       <Button variant="outline" className="min-h-11" onClick={event => {reviewButton.current=event.currentTarget;if(destination.review)navigate(destination.review);else if(item.type!=='property' && user)setDetail({id:item.id,type:item.type,actorId:user.id});}}><Eye className="h-4 w-4 mr-2" />{label(["Review", "Проверить", "ตรวจสอบ"])}</Button>
                       {destination.collection && <Button variant="outline" className="min-h-11 whitespace-normal h-auto py-2" onClick={() => navigate(destination.collection!)}>{collectionLabel(item)}</Button>}
                       <Button variant="ghost" className="min-h-11 text-success" aria-label={`${(tab === 'inactive' ? label(["Activate", "Активировать", "เปิดใช้งาน"]) : label(["Approve & activate", "Одобрить и активировать", "อนุมัติและเปิดใช้งาน"]))}: ${name}`} onClick={() => reviewAction(item, true)} disabled={mutation.isPending || isFetching || tab === 'draft'}><ThumbsUp className="h-4 w-4 mr-2" />{(tab === 'inactive' ? label(["Activate", "Активировать", "เปิดใช้งาน"]) : label(["Approve & activate", "Одобрить и активировать", "อนุมัติและเปิดใช้งาน"]))}</Button>
