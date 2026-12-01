@@ -1,3 +1,4 @@
+import { PROPERTY_CARD_FRAME, PROPERTY_CARD_MEDIA, PROPERTY_CARD_BODY, PROPERTY_CARD_TITLE, PROPERTY_CARD_PRICE } from '@/components/property/propertyCardStyles';
 import { useLocation } from 'react-router-dom';
 import { publicJourneyState } from '@/lib/real-estate/publicJourney';
 import { ProjectStartingPrice } from '@/components/newbuilds/ProjectStartingPrice';
@@ -115,15 +116,13 @@ export function OffplanProjectCard({
       data-catalog-kind={surface.kind}
       data-listing-id={surface.id}
       className={cn(
-        "public-project-card group cursor-pointer rounded-none overflow-hidden",
-        "bg-card border border-border/50 shadow-sm",
-        "transition-shadow duration-200",
-        isCarousel ? "flex-shrink-0 w-[280px] sm:w-[300px]" : "w-full",
+        PROPERTY_CARD_FRAME, "public-project-card cursor-pointer",
+        isCarousel ? "h-auto flex-shrink-0 w-[280px] sm:w-[300px]" : "w-full",
         className
       )}
     >
       {/* Photo and title link to the same canonical project; actions remain siblings. */}
-      <div className="relative aspect-[4/3] overflow-hidden">
+      <div className={PROPERTY_CARD_MEDIA}>
         <Link state={journey} to={surface.href} tabIndex={-1} aria-hidden="true" className="absolute inset-0">
         {project.coverImage ? (
           <img
@@ -211,9 +210,9 @@ export function OffplanProjectCard({
       </div>
 
       {/* Content */}
-      <div className="p-4 space-y-3">
+      <div className={PROPERTY_CARD_BODY}>
         {/* Title */}
-        <h3 className="font-display font-normal text-xl leading-snug line-clamp-2 group-hover:text-primary transition-colors">
+        <h3 className={PROPERTY_CARD_TITLE}>
           <Link state={journey} to={surface.href}>{name}</Link>
         </h3>
 
@@ -238,7 +237,7 @@ export function OffplanProjectCard({
         </div>
 
         {/* Price */}
-        <ProjectStartingPrice price={project.priceFrom} className="text-base font-semibold" />
+        <ProjectStartingPrice price={project.priceFrom} className={PROPERTY_CARD_PRICE} />
 
         <p className="text-xs text-muted-foreground">
           {pickLang(language, { ru: 'Условия проекта — по запросу', en: 'Project terms on request', th: 'สอบถามเงื่อนไขโครงการ' })}

@@ -1,3 +1,4 @@
+import { PROPERTY_CARD_FRAME, PROPERTY_CARD_MEDIA, PROPERTY_CARD_BODY, PROPERTY_CARD_TITLE, PROPERTY_CARD_PRICE } from '@/components/property/propertyCardStyles';
 import { OptimizedImage } from '@/components/ui/optimized-image';
 import { useLocation } from 'react-router-dom';
 import { publicJourneyState } from '@/lib/real-estate/publicJourney';
@@ -44,12 +45,12 @@ export function CommercialPropertyCard({ property, className }: Props) {
       state={journey}
       to={APP_ROUTES.COMMERCIAL_DETAIL(property.id)}
       className={cn(
-        'group block rounded-none border border-border bg-card overflow-hidden hover:shadow-lg transition-shadow',
+        PROPERTY_CARD_FRAME,
         className,
       )}
     >
       {/* Cover */}
-      <div className="relative aspect-[16/10] bg-muted overflow-hidden">
+      <div className={PROPERTY_CARD_MEDIA}>
         {cover ? (
           <OptimizedImage
             src={cover}
@@ -88,9 +89,9 @@ export function CommercialPropertyCard({ property, className }: Props) {
       </div>
 
       {/* Body */}
-      <div className="p-3.5 space-y-2">
+      <div className={PROPERTY_CARD_BODY}>
         <div>
-          <h3 className="font-semibold text-sm line-clamp-1">{title}</h3>
+          <h3 className={PROPERTY_CARD_TITLE}>{title}</h3>
           {property.district && (
             <p className="text-xs text-muted-foreground line-clamp-1">{property.district}</p>
           )}
@@ -99,7 +100,7 @@ export function CommercialPropertyCard({ property, className }: Props) {
         {/* Price + yield strip */}
         {priceMain && (
           <div className="flex items-baseline justify-between gap-2 flex-wrap">
-            <p className="text-base font-bold text-foreground">{priceMain}</p>
+            <p className={PROPERTY_CARD_PRICE}>{priceMain}</p>
             {property.cap_rate_pct != null && (
               <p className="text-xs font-medium text-success dark:text-success">
                 {isRu ? 'Cap rate' : 'Cap rate'} {property.cap_rate_pct.toFixed(1)}%

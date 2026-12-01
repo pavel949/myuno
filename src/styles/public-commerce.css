@@ -69,7 +69,6 @@
 .public-commerce--projects > .grid { gap: var(--public-card-gap); }
 .public-commerce--projects .public-commerce-intro { padding-top: 0; }
 .public-project-card { box-shadow: none; }
-.public-project-card:hover { box-shadow: 0 8px 24px hsl(var(--foreground) / .05); }
 .public-project-card h3 { min-height: 2.75em; overflow-wrap: anywhere; }
 .public-project-card:focus-within { outline: 2px solid hsl(var(--ring)); outline-offset: 3px; }
 .public-complex { color: hsl(var(--foreground)); }

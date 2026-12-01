@@ -1,3 +1,4 @@
+import { PROPERTY_CARD_FRAME, PROPERTY_CARD_BODY, PROPERTY_CARD_TITLE } from '@/components/property/propertyCardStyles';
 /**
  * PropertyListingCard - Airbnb-style public marketplace card
  * Used in: PropertyIndex grid, search results
@@ -152,7 +153,7 @@ function PropertyListingCardBase({
       tabIndex={0}
       aria-label={title || districtDisplay}
       className={cn(
-        "ds-focus property-premium-listing group min-w-0 cursor-pointer rounded-[var(--bible-radius-media)] border border-[color:var(--bible-hairline)] bg-card p-2 transition-shadow hover:shadow-[var(--bible-shadow-hover)]",
+        PROPERTY_CARD_FRAME, "ds-focus property-premium-listing cursor-pointer",
         isSelected && "ring-2 ring-primary ring-offset-2 ring-offset-background",
         className,
       )}
@@ -162,7 +163,7 @@ function PropertyListingCardBase({
       onMouseLeave={() => onHover?.(null)}
     >
       {/* Image Carousel — Airbnb style */}
-      <div className="relative overflow-hidden rounded-[var(--bible-radius-media)]">
+      <div className="relative overflow-hidden">
         <PropertyImageCarousel
           key={property.id}
           images={images}
@@ -195,7 +196,7 @@ function PropertyListingCardBase({
         )}
       </div>
 
-      <div className="mt-3 space-y-1.5 px-1 pb-1">
+      <div className={PROPERTY_CARD_BODY}>
         <div className="flex flex-wrap items-center gap-1">
           {primaryViewLabel && <Badge variant="secondary">{primaryViewLabel}</Badge>}
           {(() => {
@@ -205,7 +206,7 @@ function PropertyListingCardBase({
         </div>
         {/* Listing name is the primary destination; district and rating are secondary. */}
         <div className="flex items-start justify-between gap-1">
-          <h3 className="min-w-0 font-sans text-base font-semibold leading-snug text-foreground">
+          <h3 className={cn("min-w-0", PROPERTY_CARD_TITLE)}>
             <Link state={publicJourneyState(location)} to={detailHref} onClick={(event) => event.stopPropagation()} className="ds-focus line-clamp-2 break-words">
               {title || districtDisplay}
             </Link>

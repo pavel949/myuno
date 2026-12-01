@@ -1,3 +1,4 @@
+import { PROPERTY_CARD_FRAME, PROPERTY_CARD_MEDIA, PROPERTY_CARD_BODY, PROPERTY_CARD_TITLE, PROPERTY_CARD_PRICE } from '@/components/property/propertyCardStyles';
 /**
  * ResalePropertyCard — canonical card for secondary-market listings.
  *
@@ -69,13 +70,12 @@ export function ResalePropertyCard({ property, onClick, className }: ResalePrope
         }
       } : undefined}
       className={cn(
-        "block bg-card rounded-none border border-border/50 overflow-hidden cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-        "hover:shadow-md transition-shadow",
+        PROPERTY_CARD_FRAME, "cursor-pointer",
         className
       )}
     >
       {/* Image */}
-      <div className="relative aspect-[16/10] bg-muted">
+      <div className={PROPERTY_CARD_MEDIA}>
         {failedImage === coverUrl ? <div role="img" aria-label={isRu ? 'Фото недоступно' : language === 'th' ? 'ไม่มีรูปภาพ' : 'Photo unavailable'} className="absolute inset-0 flex items-center justify-center text-muted-foreground"><ImageOff className="size-10" aria-hidden="true" /></div> : <img
           src={coverUrl}
           alt={title}
@@ -108,8 +108,8 @@ export function ResalePropertyCard({ property, onClick, className }: ResalePrope
       </div>
 
       {/* Content */}
-      <div className="p-3 space-y-2">
-        <h3 className="font-semibold text-foreground line-clamp-2">{title}</h3>
+      <div className={PROPERTY_CARD_BODY}>
+        <h3 className={PROPERTY_CARD_TITLE}>{title}</h3>
 
         <div className="flex items-center gap-1 text-xs text-muted-foreground">
           <MapPin className="w-3 h-3" />
@@ -132,7 +132,7 @@ export function ResalePropertyCard({ property, onClick, className }: ResalePrope
 
         {/* Price */}
         <div className="flex items-baseline gap-2">
-          <span className="text-lg font-bold text-foreground">
+          <span className={PROPERTY_CARD_PRICE}>
             {recordedPrice(property.asking_price)}
           </span>
           {property.is_assignment && property.original_purchase_price && premiumPercent !== null && (

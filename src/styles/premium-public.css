@@ -49,7 +49,6 @@
 .premium-search-criteria[open]>summary{border-bottom:1px solid hsl(var(--border))}
 .premium-search .property-discovery-card-grid{gap:var(--public-card-gap)}
 .premium-search .property-discovery-results--map{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
-.premium-search .property-discovery-list [data-catalog-kind] h3{font-family:var(--font-display);font-size:var(--type-h3-size);font-weight:400;line-height:var(--type-h3-leading)}
 .premium-search .property-discovery-list [data-catalog-kind]>div:last-child{padding-block:.25rem .75rem}
 .premium-gallery{position:relative;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);grid-template-rows:repeat(2,minmax(0,1fr));gap:.5rem;height:clamp(26rem,36vw,40rem);overflow:hidden;background:hsl(var(--muted))}
 .premium-gallery>button{border:0;overflow:hidden;padding:0;position:relative;min-height:2.75rem;background:hsl(var(--muted))}

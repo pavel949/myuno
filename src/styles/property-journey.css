@@ -17,12 +17,10 @@
 .property-area-eyebrow{display:flex;align-items:center;gap:8px;font-size:var(--type-body-sm-size);color:hsl(var(--muted-foreground));margin-bottom:16px}
 .property-area-guide p{max-width:58ch;line-height:1.8;font-size:var(--type-body-size);color:hsl(var(--muted-foreground))}
 .property-area-guide>a{display:inline-flex;align-items:center;gap:16px;min-height:44px;margin-top:16px;color:hsl(var(--primary));font-size:var(--type-body-sm-size);font-weight:500}
-.property-premium-listing{border:1px solid hsl(var(--border));border-radius:var(--radius);overflow:hidden;background:hsl(var(--card));height:100%;display:flex;flex-direction:column}
+.property-premium-listing{height:100%;display:flex;flex-direction:column}
 
 .property-premium-listing .property-offer-links{padding-top:12px}
 .property-premium-listing .property-offer-links a{font-size:var(--type-caption-size);padding-inline:calc(var(--section-gap-tight) * .75)}
-.property-premium-listing h3{font-family:var(--font-display);font-size:var(--type-h3-size);font-weight:500}
-.property-premium-listing:hover{border-color:hsl(var(--primary))}
 .property-premium-listing>div:first-child{overflow:hidden}
 .property-journey-return{display:flex;align-items:center;gap:8px;min-height:44px;font-size:var(--type-body-sm-size);margin-bottom:24px;color:hsl(var(--primary));overflow-wrap:anywhere}
 .home-listing .home-listing-area-link{margin-top:12px;display:flex;align-items:center;min-height:44px;font-size:var(--type-body-sm-size);color:hsl(var(--muted-foreground))}
