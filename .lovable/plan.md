@@ -79,7 +79,7 @@ Also confirmed:
 
 ## Proposed work
 
-Order is by user impact. Routes stay as they are; nothing is published without your word.
+Ordered by user impact. Routes stay; nothing is published without your word.
 
 ### Step 1. Life OS list page (layout only)
 
