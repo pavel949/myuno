@@ -18,6 +18,10 @@ const isValidationError = (error: unknown): boolean => {
   return code === '22023' || code === '22P02' || (code === 'P0001' && legacyValidationMessages.has(message || ''));
 };
 
+export function consultationIntakeRequiresReconciliation(error: unknown): boolean {
+  return !isValidationError(error);
+}
+
 export function consultationIntakeErrorCopy(error: unknown) {
   if (isValidationError(error)) return {
     ru: 'Проверьте имя и телефон: обязательные поля не должны быть пустыми. Исправьте данные и отправьте снова.',

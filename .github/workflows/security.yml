@@ -45,6 +45,36 @@ jobs:
           fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,
             'Airport catalogue client read contract: ' + report.numPassedTests + ' passed; no skipped cases. Server RLS is not certified by this synthetic fixture.\n');
           NODE
+      - name: Verify enquiry retry, receipt and metadata boundaries
+        env:
+          NODE_OPTIONS: --require ./scripts/qa/local-network-only.cjs
+          SOURCE_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          mkdir -p /tmp/consultation-intake-security
+          npx --no-install vitest run src/lib/consultationIntake.test.ts src/hooks/useConsultationRequests.receipt.test.tsx src/lib/searchLead.test.ts src/pages/property/__tests__/OffplanEnquiry.actual.test.tsx src/components/landings/LandingLeadForm.test.tsx --maxWorkers=1 --reporter=default --reporter=json --outputFile=/tmp/consultation-intake-security/results.json
+          node <<'NODE'
+          const fs = require('node:fs');
+          const report = JSON.parse(fs.readFileSync('/tmp/consultation-intake-security/results.json', 'utf8'));
+          if (report.success !== true || report.numTotalTests !== 72 || report.numPassedTests !== 72
+            || report.numFailedTests !== 0 || report.numPendingTests !== 0 || (report.numTodoTests ?? 0) !== 0) {
+            throw new Error('Enquiry security evidence is missing, failed or skipped');
+          }
+          if (!/^[a-f0-9]{40}$/.test(process.env.SOURCE_HEAD || '')) throw new Error('Missing source identity');
+          fs.writeFileSync('/tmp/consultation-intake-security/scope.json', JSON.stringify({
+            head: process.env.SOURCE_HEAD, passed: report.numPassedTests,
+            scope: 'Synthetic client retry, receipt acknowledgement, actor-bound recovery keys, actual newbuild form and allowlisted enquiry criteria; no server RLS or production delivery certification',
+          }, null, 2));
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,
+            'Enquiry retry/receipt client boundaries: 72 passed; no skipped cases. Server activation and actual delivery remain unverified.\n');
+          NODE
+      - name: Retain enquiry security evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: consultation-intake-security-evidence
+          path: /tmp/consultation-intake-security/
+          if-no-files-found: warn
+          retention-days: 14
       - name: Retain scoped security evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

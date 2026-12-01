@@ -1,10 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, Search, Building2, Compass, ChevronRight, CalendarDays, ShoppingBag, HelpCircle, LogIn } from 'lucide-react';
+import { Menu, Search, Building2, ChevronRight, ChevronDown, Plus, CalendarDays, ShoppingBag, HelpCircle, LogIn } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { pickLang } from '@/lib/i18n/pickLang';
-import { APP_ROUTES as R } from '@/lib/config/routes';
+import { APP_ROUTES as R, partnerOfferHref } from '@/lib/config/routes';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { prefetchRoute } from '@/lib/prefetchRoute';
 import { GlobalPreferencesControls } from '@/components/uno/GlobalPreferencesControls';
 import { BrandWordmark } from '@/components/uno/BrandWordmark';
@@ -54,8 +55,7 @@ export function ConsumerHeader({ overlay = false, onSearch, headerActions }: { o
   const frame = publicContentFrame(pathname);
   const signInPath = buildAuthPath({ from: `${pathname}${search}${hash}` });
   const activeDestination = getActiveGuestTopNavItem(pathname, search);
-  const experiencePath = pathname === R.EXPERIENCES || pathname.startsWith(`${R.EXPERIENCES}/`);
-  const activeMenuPath = experiencePath ? R.EXPERIENCES : activeDestination?.path;
+  const activeMenuPath = activeDestination?.path;
   const links = GUEST_TOP_NAV.map(item => ({
     to: item.path,
     Icon: item.icon,
@@ -64,11 +64,12 @@ export function ConsumerHeader({ overlay = false, onSearch, headerActions }: { o
   }));
   const partnerLinks = [
     { to: R.FOR_OWNERS, label: t('Собственникам', 'For owners', 'สำหรับเจ้าของ') },
-    { to: R.FOR_MANAGEMENT_COMPANIES, label: t('Управляющим компаниям', 'For management companies', 'สำหรับบริษัทจัดการ') },
-    { to: R.FOR_LOCAL_SERVICE_PROVIDERS, label: t('Поставщикам услуг', 'For service providers', 'สำหรับผู้ให้บริการ') },
     { to: R.FOR_REAL_ESTATE_DEVELOPERS, label: t('Застройщикам', 'For developers', 'สำหรับผู้พัฒนา') },
-    { to: R.FOR_BUSINESS, label: t('Для бизнеса', 'For business', 'สำหรับธุรกิจ') },
+    { to: R.FOR_LOCAL_SERVICE_PROVIDERS, label: t('Поставщикам услуг', 'For service providers', 'สำหรับผู้ให้บริการ') },
+    { to: partnerOfferHref('experiences'), label: t('Поставщикам впечатлений', 'For experience providers', 'สำหรับผู้จัดกิจกรรม') },
+    { to: R.FOR_MANAGEMENT_COMPANIES, label: t('Управляющим компаниям', 'For management companies', 'สำหรับบริษัทจัดการ') },
   ];
+  const listLabel = t('Разместить объявление', 'Post a listing', 'ลงประกาศ');
   return (
     <header ref={headerRef} className={`consumer-header${overlay ? ' consumer-header-overlay' : ''}`}>
       <div className="consumer-header-inner" data-public-frame={overlay ? 'overlay' : frame} style={!overlay && frame !== 'default' ? { maxWidth: PUBLIC_CONTENT_WIDTH[frame] } : undefined}>
@@ -86,6 +87,14 @@ export function ConsumerHeader({ overlay = false, onSearch, headerActions }: { o
                 {label}
               </Link>
             ))}
+            <DropdownMenu>
+              <DropdownMenuTrigger className="ds-focus inline-flex items-center gap-1">{t('Партнёрам', 'Partners', 'พาร์ทเนอร์')}<ChevronDown className="size-4" aria-hidden="true" /></DropdownMenuTrigger>
+              <DropdownMenuContent align="start" className="min-w-64">
+                <DropdownMenuItem asChild className="min-h-11"><Link to={R.LIST_WITH_US}><Plus className="mr-2 size-4" aria-hidden="true" />{listLabel}</Link></DropdownMenuItem>
+                <DropdownMenuSeparator />
+                {partnerLinks.map(link => <DropdownMenuItem key={link.to} asChild className="min-h-11"><Link to={link.to}>{link.label}</Link></DropdownMenuItem>)}
+              </DropdownMenuContent>
+            </DropdownMenu>
           </nav>
         <div className="consumer-utilities">
           {onSearch && <button type="button" onClick={(event) => onSearch(event.currentTarget)} className="consumer-icon" aria-label={t('Поиск', 'Search', 'ค้นหา')} aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K"><Search aria-hidden="true" /></button>}
@@ -125,7 +134,7 @@ export function ConsumerHeader({ overlay = false, onSearch, headerActions }: { o
                 )}
                 <nav aria-label={t('Меню', 'Menu', 'เมนู')}>
                   <section className="consumer-task-section" aria-labelledby="consumer-homes-heading">
-                    <h2 id="consumer-homes-heading">{t('Найти недвижимость', 'Find a home', 'ค้นหาที่พัก')}</h2>
+                    <h2 id="consumer-homes-heading">{t('Жильё', 'Find a home', 'ค้นหาที่พัก')}</h2>
                     <Link
                       to={R.PROPERTY_RENT}
                       onPointerEnter={() => prefetchRoute(R.PROPERTY_RENT)}
@@ -137,8 +146,8 @@ export function ConsumerHeader({ overlay = false, onSearch, headerActions }: { o
                       <Building2 aria-hidden="true" /><span>{t('Жильё', 'Stays', 'ที่พัก')}</span><ChevronRight aria-hidden="true" />
                     </Link>
                     <div className="consumer-task-options">
-                      <Link to={`${R.PROPERTY_SEARCH}?mode=rent&tenancy=short`} onClick={() => setOpen(false)}>{t('На время поездки', 'For a holiday', 'สำหรับวันหยุด')}</Link>
-                      <Link to={`${R.PROPERTY_SEARCH}?mode=rent&tenancy=long`} onClick={() => setOpen(false)}>{t('Жить надолго', 'For a longer stay', 'พักระยะยาว')}</Link>
+                      <Link to={`${R.PROPERTY_SEARCH}?mode=rent&tenancy=short`} onClick={() => setOpen(false)}>{t('Посуточно', 'For a holiday', 'สำหรับวันหยุด')}</Link>
+                      <Link to={`${R.PROPERTY_SEARCH}?mode=rent&tenancy=long`} onClick={() => setOpen(false)}>{t('На длительный срок', 'For a longer stay', 'พักระยะยาว')}</Link>
                       <Link to={`${R.PROPERTY_SEARCH}?mode=rent&tenancy=medium`} onClick={() => setOpen(false)}>{t('На несколько месяцев', 'For a few months', 'พักหลายเดือน')}</Link>
                       <Link
                         to={R.PROPERTY_BUY}
@@ -147,12 +156,12 @@ export function ConsumerHeader({ overlay = false, onSearch, headerActions }: { o
                         onClick={() => setOpen(false)}
                         aria-current={activeMenuPath === R.PROPERTY_BUY ? 'page' : undefined}
                       >
-                        {t('Купить недвижимость', 'Buy a home', 'ซื้อที่อยู่อาศัย')}
+                        {t('Купить жильё', 'Buy a home', 'ซื้อที่อยู่อาศัย')}
                       </Link>
                     </div>
                   </section>
                   <section className="consumer-task-section" aria-labelledby="consumer-life-heading">
-                    <h2 id="consumer-life-heading">{t('Отдыхать и решать дела', 'Enjoy your stay', 'พักผ่อนและใช้ชีวิต')}</h2>
+                    <h2 id="consumer-life-heading">{t('Впечатления, сервисы и жизнь на острове', 'Experiences, services and island life', 'ประสบการณ์ บริการ และชีวิตบนเกาะ')}</h2>
                     {links.filter(l => l.to !== R.PROPERTY_RENT && l.to !== R.PROPERTY_BUY).map(({ to, label, Icon }) => (
                       <Link
                         key={to}
@@ -166,31 +175,22 @@ export function ConsumerHeader({ overlay = false, onSearch, headerActions }: { o
                         <Icon aria-hidden="true" /><span>{label}</span><ChevronRight aria-hidden="true" />
                       </Link>
                     ))}
-                    <Link
-                      to={R.EXPERIENCES}
-                      onPointerEnter={() => prefetchRoute(R.EXPERIENCES)}
-                      onFocus={() => prefetchRoute(R.EXPERIENCES)}
-                      onClick={() => setOpen(false)}
-                      className="consumer-task-row"
-                      aria-current={activeMenuPath === R.EXPERIENCES ? 'page' : undefined}
-                    >
-                      <Compass aria-hidden="true" /><span>{t('Впечатления', 'Experiences', 'ประสบการณ์')}</span><ChevronRight aria-hidden="true" />
-                    </Link>
                   </section>
                   <section className="consumer-task-section" aria-labelledby="consumer-personal-heading">
-                    <h2 id="consumer-personal-heading">{t('Мои дела', 'Your plans', 'แผนของคุณ')}</h2>
+                    <h2 id="consumer-personal-heading">{t('Личный кабинет', 'Your plans', 'แผนของคุณ')}</h2>
                     <Link to={R.BOOKINGS} onClick={() => setOpen(false)} className="consumer-task-row" aria-current={pathname === R.BOOKINGS || pathname.startsWith(`${R.BOOKINGS}/`) ? 'page' : undefined}><CalendarDays aria-hidden="true" /><span>{t('Заявки и бронирования', 'Requests and bookings', 'คำขอและการจอง')}</span><ChevronRight aria-hidden="true" /></Link>
                     <Link to="/cart" onClick={() => setOpen(false)} className="consumer-task-row" aria-current={pathname === '/cart' ? 'page' : undefined}><ShoppingBag aria-hidden="true" /><span>{t('Корзина', 'Cart', 'ตะกร้า')}</span><ChevronRight aria-hidden="true" /></Link>
                     {!user && <Link to={signInPath} onClick={() => setOpen(false)} className="consumer-task-row"><LogIn aria-hidden="true" /><span>{t('Войти', 'Sign in', 'เข้าสู่ระบบ')}</span><ChevronRight aria-hidden="true" /></Link>}
                   </section>
-                  <Link to={R.SUPPORT} onClick={() => setOpen(false)} className="consumer-task-row"><HelpCircle aria-hidden="true" /><span>{t('Помощь myUNO', 'myUNO help', 'ความช่วยเหลือ myUNO')}</span><ChevronRight aria-hidden="true" /></Link>
+                  <Link to={R.SUPPORT} onClick={() => setOpen(false)} className="consumer-task-row"><HelpCircle aria-hidden="true" /><span>{t('Помощь', 'myUNO help', 'ความช่วยเหลือ myUNO')}</span><ChevronRight aria-hidden="true" /></Link>
                   <details className="consumer-task-partners">
-                    <summary>{t('Собственникам и партнёрам', 'For owners and partners', 'สำหรับเจ้าของและพาร์ทเนอร์')}<ChevronRight aria-hidden="true" /></summary>
+                    <summary>{t('Партнёрам', 'Partners', 'พาร์ทเนอร์')}<ChevronRight aria-hidden="true" /></summary>
+                    <Link to={R.LIST_WITH_US} onClick={() => setOpen(false)} className="consumer-task-row"><Plus aria-hidden="true" /><span>{listLabel}</span></Link>
                     {partnerLinks.map(link => <Link key={link.to} to={link.to} onClick={() => setOpen(false)} className="consumer-task-row">{link.label}</Link>)}
                   </details>
                 </nav>
                 <div className="consumer-task-preferences">
-                  <p>{t('Настройте под себя', 'Make yourself at home', 'ตั้งค่าตามที่คุณต้องการ')}</p>
+                  <p>{t('Язык, валюта и оформление', 'Make yourself at home', 'ตั้งค่าตามที่คุณต้องการ')}</p>
                   <GlobalPreferencesControls />
                 </div>
               </div>

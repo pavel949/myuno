@@ -1,4 +1,5 @@
 // Social persistence is verified separately; these tests retain synthetic public catalogue boundaries.
+vi.mock('@/hooks/useFeatureFlag', () => ({ useFeatureFlag: () => false }));
 vi.mock('@/hooks/usePlatformSocialLinks', () => ({ usePlatformSocialLinks: () => ({ data: state.social }) }));
 import React from 'react';
 import { readFileSync } from 'node:fs';
@@ -21,6 +22,7 @@ vi.mock('@/components/home/HomeDiscoveryPreview', () => ({
   HomeSalePreview: () => <section>Published sale homes</section>,
 }));
 vi.mock('@/components/home/HomePopulatedProjects', () => ({ HomePopulatedProjects: () => <section aria-label="Project gallery">Populated public projects</section> }));
+vi.mock('@/components/property/RentalCommunities', () => ({ RentalCommunities: () => <section>Vacation rental communities</section> }));
 vi.mock('@/components/home/HomeCatalogGalleries', () => ({ HomeLocationGallery: () => null, HomeExperienceGallery: () => <section>Published experiences</section>, HomeServiceGallery: () => <section>Service categories</section> }));
 vi.mock('@/hooks/useProperties', () => ({ useProperties: () => ({ data: [], isLoading: false, isError: false }) }));
 vi.mock('@/components/property/PropertyListingCard', () => ({ PropertyListingCard: () => null }));
@@ -56,9 +58,9 @@ const show = () => render(<MemoryRouter initialEntries={[APP_ROUTES.HOME]}><Rout
 beforeEach(() => { state.language = 'en'; state.user = null; state.isLoading = false; state.social = {}; authenticatedIndex.mockClear(); });
 afterEach(cleanup);
 it.each([
- ['en', 'Main navigation', ['Explore', 'Trips', 'Services', 'Homes', 'Me']],
- ['ru', 'Основная навигация', ['Поиск', 'Поездки', 'Услуги', 'Купить', 'Профиль']],
- ['th', 'เมนูหลัก', ['สำรวจ', 'ทริป', 'บริการ', 'ซื้อบ้าน', 'ฉัน']],
+ ['en', 'Main navigation', ['Explore', 'Requests', 'Services', 'Homes', 'Me']],
+ ['ru', 'Основная навигация', ['Поиск', 'Заявки', 'Сервисы', 'Купить', 'Профиль']],
+ ['th', 'เมนูหลัก', ['สำรวจ', 'คำขอ', 'บริการ', 'ซื้อบ้าน', 'ฉัน']],
 ] as const)('mounts the real anonymous landing and all five public tabs in %s', (language, name, labels) => {
  expect(mountedAtHome).toBe(true);
  state.language = language;
@@ -101,9 +103,11 @@ it('uses one choice layer, groups property before island services and keeps cons
  expect(main.textContent!.indexOf('Published housing')).toBeLessThan(main.textContent!.indexOf('Published sale homes'));
  expect(main.textContent!.indexOf('Published new developments')).toBeLessThan(main.textContent!.indexOf('Service categories'));
  expect(main.textContent!.indexOf('Published new developments')).toBeLessThan(main.textContent!.indexOf('Published experiences'));
- const partners = screen.getByRole('region', { name: 'Grow your property and services with myUNO' });
+ const partners = screen.getByRole('region', { name: 'For owners and partners' });
  expect(within(partners).queryByText('I need a home or service')).toBeNull();
- expect(within(partners).getByRole('link', { name: /I own property/ })).toHaveAttribute('href', '/for-owners');
+ expect(within(partners).getByRole('link', { name: /I own property/ })).toHaveAttribute('href', '/owner/onboarding');
+ expect(within(partners).getByRole('link', { name: /I provide local services/ })).toHaveAttribute('href', '/become-partner?offer=services');
+ expect(within(partners).getByRole('link', { name: /I organise experiences/ })).toHaveAttribute('href', '/become-partner?offer=experiences');
  expect(document.querySelector('.home-owner-prompt')).toBeNull();
 });
 

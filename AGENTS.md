@@ -1,6 +1,6 @@
 # AGENTS.md — AI execution rules
 
-> **Read `/PROJECT.md` first.** PROJECT.md v3.2.1 is the repository constitution and highest-level product/engineering authority. This file is a concise execution supplement. If wording here conflicts with PROJECT.md, stop, verify current code/live evidence, and reconcile the canonical docs rather than silently choosing one.
+> **Read `/PROJECT.md` first.** PROJECT.md is the repository constitution and highest-level product/engineering authority. This file is a concise execution supplement. If wording here conflicts with PROJECT.md, stop, verify current code/live evidence, and reconcile the canonical docs rather than silently choosing one.
 
 ## Core execution invariants
 
@@ -24,7 +24,7 @@
 - Property detail questions use contextual public WhatsApp links without weakening internal chat authentication; shared stay calculation is provisional and recommendations rank only eligible public catalogue IDs, never invent totals or availability.
 - High-risk sequence: Audit → Design → Isolated Tests → Implement → Verify → GO/NO-GO. Do not automatically continue after money, inventory, RLS, schema or enforcement changes.
 - UI tests use synthetic/stubbed data and must not mutate production business records.
-- Consultation retry handling stays in the shared intake helper: clear only proven validation rejections; preserve uncertain-outcome keys and guide unchanged retries to avoid duplicate leads.
+- Consultation retry handling stays in the shared intake helper: clear only proven validation rejections; preserve uncertain-outcome keys. Replay is opt-in only for a verified idempotent server receipt contract; otherwise retain details and guide human reconciliation without another write.
 - Protected guards may preserve an already-admitted subtree only for the same actor/context/company/policy during verification, hidden and inert with native-modal quarantine for body-portaled overlays; failures/revocations remove it so state retention never grants cached authority. Keep shared sibling layouts stable; router paths do not replace actor/scope checks. Without native quarantine, safely unmount.
 - Calendar/date logic uses shared civil-date helpers; avoid UTC/date-only parsing that shifts Phuket/Bangkok dates.
 - Shared query recovery renders safe localized failures separately from confirmed empty states; pharmacy reads use the existing QueryClient with identity/category-bound keys so failures and route changes cannot retain another entity's result.

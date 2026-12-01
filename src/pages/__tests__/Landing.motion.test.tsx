@@ -1,4 +1,5 @@
 // Social persistence is verified separately; these tests retain synthetic public catalogue boundaries.
+vi.mock('@/hooks/useFeatureFlag', () => ({ useFeatureFlag: () => false }));
 vi.mock('@/hooks/usePlatformSocialLinks', () => ({ usePlatformSocialLinks: () => ({ data: {} }) }));
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
@@ -22,6 +23,8 @@ vi.mock('@/components/home/HomeDiscoveryPreview', () => ({
   HomeSalePreview: () => null,
 }));
 vi.mock('@/hooks/useProperties', () => ({ useProperties: () => ({ data: [], isLoading: false, isError: false }) }));
+
+vi.mock('@/hooks/usePropertyProjects', () => ({ usePublicPropertyProjects: () => ({ data: [], isLoading: false, isError: false }) }));
 
 // Navigation composition is covered by Landing.anonymous-home.test.tsx.
 vi.mock('@/components/nav/BottomBar', () => ({ BottomBar: () => null }));

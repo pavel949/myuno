@@ -18,3 +18,11 @@ Source from PR #348 (head 7ba45349407b3096daf9daa807537141c25223bc) is integrate
 - TypeScript, changed-file ESLint, design audit (zero new/structural), generated register and diff checks passed.
 - Snapshot-only commit 185fefe6d passed all six active CI workflows; legacy e2e was skipped. Its verify job includes ten importer tests; the six locally blocked CLI tests passed there.
 - Final combined-head CI remains required. No hosted business transactions, database restore, schema/Edge activation or actual notification delivery were tested.
+
+
+## CI correction and focused evidence — 2026-11-29
+The full 5f905304 suite had 6210 passing and two failing cases in OffplanEnquiry.actual.test.tsx: both assumed the generic unverified writer could be replayed. They now assert preservation of unit context and input, one RPC after a lost response including after remount, no unacknowledged reference or notification, and correction after a proven validation rejection. Existing exact-unit and documents receipt paths remain covered. AGENTS wording now matches PROJECT's opt-in recovery contract. The security workflow retains source-bound JSON for all 61 focused cases, with no failed, skipped or todo cases admitted. This remains synthetic client acceptance, not activated server idempotency or delivery.
+
+
+### Final recovery UX verification — 2026-12-01
+The universal shared form now uses the central reconciliation classifier and localized error copy, retains inputs, disables replay after uncertain writes, and offers the existing contact page in a new tab. Definite validation failures still permit correction; capital behavior is preserved. All 72 cases in the five focused suites passed locally, including actual off-plan and shared forms. Final current-main CI remains required.
