@@ -7,6 +7,7 @@
  * Calm, authoritative, GOV-style — answers one question per screen:
  * "what should I do next?".
  */
+import { usePublicLifeSituations } from '@/hooks/usePublicLifeSituations';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { MapPin, Search, SlidersHorizontal, X, ChevronDown } from 'lucide-react';
@@ -86,7 +87,9 @@ const SITUATION_CLUSTER_MAP: Record<string, ClusterId> = buildSituationClusterMa
 export default function NavigatorPageV3() {
   const { language, t } = useLanguage();
   const isRu = language === 'ru';
-  const { data: situations, isLoading, isError, refetch } = useLifeSituations();
+  // Lists show visitor-facing situations; labels still resolve every code, including role mirrors.
+  const { data: situations, isLoading, isError, refetch } = usePublicLifeSituations();
+  const { data: allSituations } = useLifeSituations();
   const { data: counts, isError: countsError } = useSituationServiceCounts();
   const { personas, effectivePersonas, togglePersona, setPersonas, isLoading: personasLoading, isToggling, isSetting, error: personasError } = useUserPersonas();
   const role = useLifeOSRole();
@@ -124,11 +127,11 @@ export default function NavigatorPageV3() {
   // code -> {ru,en} label map for MiniAppCard hint resolution
   const situationLabels = useMemo(() => {
     const m: Record<string, { ru: string; en: string }> = {};
-    for (const s of situations ?? []) {
+    for (const s of allSituations ?? []) {
       m[s.code] = { ru: s.title_ru, en: s.title_en };
     }
     return m;
-  }, [situations]);
+  }, [allSituations]);
 
   const roleClusters = ROLE_VISIBLE_CLUSTERS[role];
   const hiddenClusters = ROLE_HIDDEN_CLUSTERS[role];

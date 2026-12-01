@@ -4,7 +4,7 @@ import type { LucideIcon } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { pickLang, type LangValues } from '@/lib/i18n/pickLang';
 import { APP_ROUTES as R } from '@/lib/config/routes';
-import { useLifeSituations } from '@/hooks/useLifeOS';
+import { usePublicLifeSituations } from '@/hooks/usePublicLifeSituations';
 import { buildSituationListUrl } from '@/lib/navigation/situationUrls';
 import { Skeleton } from '@/components/ui/skeleton';
 
@@ -20,11 +20,11 @@ export const HOME_V2_PATHS: readonly Path[] = [
   { key: 'partners', to: R.LIST_WITH_US, icon: Handshake, title: { ru: 'Партнёрам', en: 'Partners', th: 'พาร์ทเนอร์' }, text: { ru: 'Разместить объявление', en: 'Post a listing', th: 'ลงประกาศ' } },
 ];
 
-/** Island life panel: live active situations from Life OS; falls back to the navigator link only. */
+/** Island life panel: listed Life OS situations (no role mirrors or empty entries); falls back to the navigator link only. */
 function HomeIslandLife() {
   const { language } = useLanguage();
   const t = (v: LangValues) => pickLang(language, v);
-  const { data, isLoading, isError } = useLifeSituations();
+  const { data, isLoading, isError } = usePublicLifeSituations();
   const items = (data ?? []).slice(0, 4);
   return <div className="flex h-full flex-col rounded-[var(--bible-radius-card)] bg-primary p-5 text-primary-foreground md:p-6">
     <Sparkles className="size-5" aria-hidden="true" />
