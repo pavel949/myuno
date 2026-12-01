@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ConciergeHelpSheet } from '@/components/concierge/ConciergeHelpSheet';
 import { APP_ROUTES } from '@/lib/config/routes';
+import { LifeTaskOfferings } from './LifeTaskOfferings';
 import { LifeOsPageHeader, LIFE_OS_CONTAINER, LIFE_OS_SECTION_TITLE } from './LifeOsPageHeader';
 
 export default function LifeScenarioPage() {
@@ -21,7 +22,10 @@ export default function LifeScenarioPage() {
   const scenarios = useLifeScenarios(situation?.id);
   const scenario = scenarios.data?.find(s => scenarioSlug(s.code) === slug);
   const tasks = useLifeTasks(scenario?.id);
-  const [task, setTask] = useState<LifeTask | null>(null);
+  const [selection, setSelection] = useState<{ scenarioId: string; taskId: string } | null>(null);
+  const task = scenario && selection?.scenarioId === scenario.id
+    ? tasks.data?.find(item => item.id === selection.taskId) ?? null
+    : null;
   const loading = situations.isLoading || scenarios.isLoading || (Boolean(scenario) && tasks.isLoading);
   const failed = situations.isError || scenarios.isError || tasks.isError;
   const title = scenario ? (isRu ? scenario.title_ru : scenario.title_en) : '';
@@ -49,8 +53,9 @@ export default function LifeScenarioPage() {
               <span className="font-mono text-sm text-muted-foreground">{String(i + 1).padStart(2, '0')}</span>
               <span className="font-medium text-foreground">{taskTitle(t)}</span>
             </div>
+            {t.category && <LifeTaskOfferings category={t.category} isRu={isRu} />}
             <div className="flex flex-wrap gap-2">
-              <Button variant="outline" className="min-h-11" onClick={() => setTask(t)}>{isRu ? 'Отправить заявку' : 'Send a request'}<ArrowRight className="size-4" aria-hidden="true" /></Button>
+              <Button variant="outline" className="min-h-11" onClick={() => setSelection({ scenarioId: scenario.id, taskId: t.id })}>{isRu ? 'Отправить заявку' : 'Send a request'}<ArrowRight className="size-4" aria-hidden="true" /></Button>
             </div>
           </li>)}</ol>}
           <div className="mt-8 flex flex-wrap items-center gap-3 rounded-[var(--bible-radius-card)] border border-border bg-muted p-4">
@@ -61,6 +66,6 @@ export default function LifeScenarioPage() {
         </section>
       </>}
     </div>
-    {task && scenario && <ConciergeHelpSheet open onOpenChange={(o) => { if (!o) setTask(null); }} topic="general" initialSubject={`${title}: ${taskTitle(task)}`} sourceData={{ source: 'life_os_task', situation_code: code, scenario_code: scenario.code, task_code: task.code }} />}
+    {task && scenario && <ConciergeHelpSheet open onOpenChange={(o) => { if (!o) setSelection(null); }} topic="general" initialSubject={`${title}: ${taskTitle(task)}`} sourceData={{ source: 'life_os_task', situation_code: code, scenario_code: scenario.code, task_code: task.code }} />}
   </AppLayout>;
 }

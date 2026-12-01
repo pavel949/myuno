@@ -3,11 +3,11 @@ import type { LangValues } from '@/lib/i18n/pickLang';
 
 /** Public navigation only: no new domain state, catalogue, prices or availability. */
 export const homeCopy = {
-  heroTitle: { ru: 'Жильё и услуги на Пхукете', en: 'Homes and services in Phuket', th: 'ที่พักและบริการในภูเก็ต' },
-  heroSubtitle: { ru: 'Для отпуска, переезда и жизни на острове.', en: 'For holidays, moving here, and life on the island.', th: 'สำหรับวันหยุด การย้ายมาอยู่ และการใช้ชีวิตบนเกาะ' },
+  heroTitle: { ru: 'Пхукет. В вашем ритме.', en: 'Phuket. Your way.', th: 'ภูเก็ต ในแบบของคุณ' },
+  heroSubtitle: { ru: 'Отдых. Впечатления. Жизнь. Инвестиции.', en: 'Stay. Explore. Live. Invest.', th: 'พักผ่อน สำรวจ ใช้ชีวิต ลงทุน' },
   place: { ru: 'Ваш дом и жизнь', en: 'Your home and life', th: 'บ้านและชีวิตของคุณ' },
   headline: { ru: 'на Пхукете', en: 'in Phuket', th: 'ในภูเก็ต' },
-  lead: { ru: 'Снимите или купите жильё на Пхукете, выберите экскурсию или найдите нужную услугу.', en: 'Homes, local services, and property management in Phuket — in one place. Start with your task and we’ll guide you to the next step.', th: 'ที่พัก บริการท้องถิ่น และการจัดการอสังหาริมทรัพย์ในภูเก็ตในที่เดียว เริ่มจากสิ่งที่ต้องการแล้วให้เราช่วยแนะนำขั้นตอนต่อไป' },
+  lead: { ru: 'Аренда и покупка жилья, события, впечатления и услуги на Пхукете.', en: 'Phuket stays, property, events, experiences and local services in one place.', th: 'ที่พัก อสังหาริมทรัพย์ กิจกรรม ประสบการณ์ และบริการในภูเก็ตในที่เดียว' },
   stays: { ru: 'Жильё в аренду', en: 'Find your home', th: 'ที่พักสำหรับคุณ' },
   staysLead: { ru: 'Откройте карточку, чтобы посмотреть фотографии, условия и уточнить свободные даты.', en: 'Explore photos and terms. Availability for your dates is checked separately.', th: 'ดูที่พักที่ลงประกาศ แล้วเปิดรายละเอียดเพื่อเลือกวันเข้าพัก' },
   layantara: { ru: 'Layantara Villas', en: 'Layantara Villas', th: 'Layantara Villas' },
@@ -29,8 +29,8 @@ export const homeCopy = {
   housing: { ru: 'Жильё', en: 'Homes', th: 'ที่พัก' },
   experiences: { ru: 'Впечатления', en: 'Experiences', th: 'ประสบการณ์' },
   services: { ru: 'Услуги', en: 'Services', th: 'บริการ' },
-  closing: { ru: 'Поможем с выбором', en: 'We’ll help you find your way', th: 'เราช่วยคุณเลือกได้' },
-  contact: { ru: 'Написать команде', en: 'Talk to our team', th: 'ติดต่อทีมงาน' },
+  closing: { ru: 'Ваш персональный консьерж', en: 'Your personal concierge', th: 'ผู้ช่วยส่วนตัวของคุณ' },
+  contact: { ru: 'Связаться с командой', en: 'Talk to our team', th: 'ติดต่อทีมงาน' },
   urgent: { ru: 'Экстренные контакты', en: 'Emergency help and useful numbers', th: 'ความช่วยเหลือฉุกเฉินและหมายเลขติดต่อ' },
   invest: { ru: 'Инвестиции', en: 'Investing', th: 'การลงทุน' },
   business: { ru: 'Для бизнеса', en: 'For business', th: 'สำหรับธุรกิจ' },
