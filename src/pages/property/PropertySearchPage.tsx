@@ -464,7 +464,7 @@ export default function PropertySearchPage() {
 
         <section aria-label={text('Результаты поиска жилья', 'Home search results', 'ผลการค้นหาที่พัก')} className="property-discovery-list min-w-0 pb-24">
           {isLoading && (
-            <div className={cn(PUBLIC_CATALOG_GRID, 'property-discovery-card-grid')} data-testid="property-results-skeleton">
+            <div className={cn(PUBLIC_CATALOG_GRID, 'property-discovery-card-grid property-card-rail')} data-testid="property-results-skeleton">
               {[1,2,3,4,5,6,7,8].map(i => (
                 <div key={i} className="space-y-3">
                   <Skeleton className="aspect-square rounded-none" />
