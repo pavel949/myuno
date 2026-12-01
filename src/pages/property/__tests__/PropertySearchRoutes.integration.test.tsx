@@ -543,11 +543,18 @@ describe('one residential results surface', () => {
     expect(state.filters.search).toBeUndefined();
   });
 
-  it('keeps bookmark state/hash and remaining filters when the actual hub tab returns to all intents', () => {
+  it('keeps bookmark state/hash and remaining filters when the hub switches from Rent to the Buy marketplace', () => {
     render(<MemoryRouter initialEntries={[{ pathname: '/property/search', search: '?mode=rent&tenancy=long&q=Needle&opaque=keep', hash: '#results', state: { origin: 'hub' } }]}><PropertyHubTabs /><Location /></MemoryRouter>);
-    fireEvent.click(screen.getByRole('button', { name: 'All homes' }));
-    expect(screen.getByTestId('location')).toHaveTextContent('/property/search?mode=all&q=Needle&opaque=keep#results');
+    // Each marketplace lists only its own sections.
+    expect(screen.getByRole('button', { name: 'Rent' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'Yearly' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.queryByRole('button', { name: 'Resale' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Buy' }));
+    expect(screen.getByTestId('location')).toHaveTextContent('/property/search?mode=buy&q=Needle&opaque=keep#results');
     expect(screen.getByTestId('navigation-state')).toHaveTextContent('hub');
+    expect(screen.getByRole('button', { name: 'Buy' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'Resale' })).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Yearly' })).not.toBeInTheDocument();
   });
 
   it('cleans direct All stay criteria without dropping bookmark state or narrowing the first read', () => {

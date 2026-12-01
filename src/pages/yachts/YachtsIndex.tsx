@@ -78,7 +78,7 @@ export default function YachtsIndex() {
     sortOptions={SORTS.map(item => ({ id: item.id, labelEn: item.en, labelRu: item.ru, labelTh: item.th, disabled: !comparable && item.id.startsWith('price_') }))}
     sortValue={filters.sort} onSortChange={value => update('sort', value)}
     stickySubHeader={<div className="flex flex-wrap items-end gap-3 py-3">
-      <label className="w-full max-w-[14rem] text-xs">{t('Гостей, не менее', 'Guests, at least', 'จำนวนผู้โดยสารขั้นต่ำ')}<Input className="mt-1 min-h-11" type="number" min="1" max="1000" inputMode="numeric" value={filters.guests} onChange={event => update('guests', event.target.value)} placeholder={t('Любое число', 'Any number', 'ไม่ระบุ')} /></label>
+      <label className="w-full max-w-full text-xs sm:w-auto">{t('Гостей, не менее', 'Guests, at least', 'จำนวนผู้โดยสารขั้นต่ำ')}<Input className="mt-1 min-h-11" type="number" min="1" max="1000" inputMode="numeric" value={filters.guests} onChange={event => update('guests', event.target.value)} placeholder={t('Любое число', 'Any number', 'ไม่ระบุ')} /></label>
       {active && <Button variant="outline" className="min-h-11" onClick={clear}>{t('Сбросить', 'Reset', 'ล้าง')}</Button>}
     </div>}>
     <SEOHead title={t('Чартер яхт на Пхукете', 'Yacht charters in Phuket', 'เช่าเรือยอชต์ในภูเก็ต')} description={t('Выберите яхту, катамаран или спидбот. Изучите вместимость, тарифы и условия, затем согласуйте поездку с myUNO.', 'Find a yacht, catamaran or speedboat. Review capacity, rates and terms, then plan your trip with myUNO.', 'เลือกเรือยอชต์ คาตามารัน หรือสปีดโบ๊ท ตรวจสอบจำนวนผู้โดยสาร ราคาและเงื่อนไข แล้ววางแผนกับ myUNO')} />

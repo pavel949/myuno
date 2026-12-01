@@ -6990,7 +6990,7 @@
     },
     {
       "file": "src/components/layout/FeatureLayout.tsx",
-      "sha256": "27e35ddde74225eef458193dff8507a0a88ed5ee3b066e00a3bfcfd222ae3757",
+      "sha256": "a104bbcca16f047812539e61876ab063c013ce39a83f7555d2058228e47dd2e3",
       "directRouteDeclarations": [],
       "runtime": "NOTTESTED",
       "visual": "NOTTESTED",
@@ -44963,7 +44963,7 @@
     },
     {
       "file": "src/pages/yachts/YachtsIndex.tsx",
-      "sha256": "7fe55a76abfff88ee657a5a2f0ca3d25890bb2d82d3a14eef9008e8d0782cda3",
+      "sha256": "9664bd31d21f3231533511bc5c8ed9f0ecfbd33aa023e074660fc87dfdda48fb",
       "directRouteDeclarations": [
         {
           "id": "720dc6a211770664",

@@ -30,6 +30,7 @@ import { cn } from '@/lib/utils';
 import { APP_ROUTES } from '@/lib/config/routes';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { PUBLIC_CONTENT_LAYOUT } from '@/design-system/ecosystemLayout';
+import { propertyMarket, type PropertyMarket } from '@/lib/real-estate/propertyMarkets';
 
 interface TabConfig {
   id: string;
@@ -38,15 +39,17 @@ interface TabConfig {
   labelTh?: string;
   icon: React.ElementType;
   path: string;
+  /** The marketplace whose menu lists this section; none for cross-market entries. */
+  market?: PropertyMarket;
   authOnly?: boolean;
   /** When set, tab visible only if user has at least one of these personas */
   personaGated?: UserPersona[];
 }
 
 const TABS: TabConfig[] = [
-  { id: 'catalogue', labelEn: 'All homes', labelRu: 'Все объекты', labelTh: 'ที่พักทั้งหมด', icon: Building2, path: `${APP_ROUTES.PROPERTY_BROWSE}?mode=all` },
   {
     id: 'rent_short',
+    market: 'rent',
     labelEn: 'Nightly',
     labelRu: 'Посуточно',
     labelTh: 'รายคืน',
@@ -55,48 +58,54 @@ const TABS: TabConfig[] = [
   },
   {
     id: 'rent_medium',
+    market: 'rent',
     labelEn: 'Monthly',
-    labelRu: 'На месяц',
+    labelRu: 'Помесячно',
     labelTh: 'รายเดือน',
     icon: CalendarRange,
     path: `${APP_ROUTES.PROPERTY_BROWSE}?mode=rent&tenancy=medium`,
   },
   {
     id: 'rent_long',
+    market: 'rent',
     labelEn: 'Yearly',
-    labelRu: 'Долгосрочно',
+    labelRu: 'На год',
     labelTh: 'ระยะยาว',
     icon: CalendarRange,
     path: `${APP_ROUTES.PROPERTY_BROWSE}?mode=rent&tenancy=long`,
   },
   {
     id: 'buy',
-    labelEn: 'Buy',
-    labelRu: 'Купить',
+    market: 'buy',
+    labelEn: 'All listings',
+    labelRu: 'Все предложения',
     labelTh: 'ซื้อ',
     icon: ShoppingCart,
     path: `${APP_ROUTES.PROPERTY_BROWSE}?mode=buy`,
   },
   {
+    id: 'resale',
+    market: 'buy',
+    labelEn: 'Resale',
+    labelRu: 'Вторичная',
+    labelTh: 'มือสอง',
+    icon: ArrowRightLeft,
+    path: APP_ROUTES.RESALE,
+  },
+  {
     id: 'newbuild',
-    labelEn: 'New',
+    market: 'buy',
+    labelEn: 'New projects',
     labelRu: 'Новостройки',
     labelTh: 'โครงการใหม่',
     icon: Building2,
     path: APP_ROUTES.OFFPLAN,
   },
   {
-    id: 'resale',
-    labelEn: 'Resale',
-    labelRu: 'Вторичка',
-    labelTh: 'มือสอง',
-    icon: ArrowRightLeft,
-    path: APP_ROUTES.RESALE,
-  },
-  {
     id: 'quick_sale',
+    market: 'buy',
     labelEn: 'Quick Sale',
-    labelRu: 'Срочно',
+    labelRu: 'Срочная продажа',
     labelTh: 'ขายด่วน',
     icon: Zap,
     path: `${APP_ROUTES.PROPERTY_BROWSE}?mode=buy&intent=quick_sale`,
@@ -104,8 +113,9 @@ const TABS: TabConfig[] = [
   },
   {
     id: 'commercial',
+    market: 'buy',
     labelEn: 'Commercial',
-    labelRu: 'Коммерция',
+    labelRu: 'Коммерческая',
     labelTh: 'เชิงพาณิชย์',
     icon: Briefcase,
     path: APP_ROUTES.COMMERCIAL,
@@ -113,6 +123,7 @@ const TABS: TabConfig[] = [
   },
   {
     id: 'hotels',
+    market: 'buy',
     labelEn: 'Hotels',
     labelRu: 'Отели',
     labelTh: 'โรงแรม',
@@ -122,6 +133,7 @@ const TABS: TabConfig[] = [
   },
   {
     id: 'land',
+    market: 'buy',
     labelEn: 'Land',
     labelRu: 'Земля',
     labelTh: 'ที่ดิน',
@@ -165,6 +177,7 @@ function getActiveTab(pathname: string, search: string): string {
     if (!readPropertySearchQuery(params).hasIntent) return 'catalogue';
     if (params.get('mode') === 'buy') return 'buy';
     if (params.get('tenancy') === 'long') return 'rent_long';
+    if (params.get('tenancy') === 'medium') return 'rent_medium';
     return 'rent_short';
   }
 
@@ -250,14 +263,46 @@ export function PropertyHubTabs() {
 
   if (isDetailPage) return null;
 
+  const resolved = propertyMarket(location.pathname, location.search);
+  const market: PropertyMarket | null = resolved === 'rent' || resolved === 'buy' ? resolved : null;
+  const openMarket = (target: PropertyMarket) => {
+    if (target === market) return;
+    if (target === 'rent') { navigate(APP_ROUTES.PROPERTY_RENT); return; }
+    // Moving to Buy keeps area, type and text criteria; stay-only criteria are dropped by normalization.
+    const params = new URLSearchParams(location.search);
+    ['intent', 'quick', 'tenancy'].forEach(key => params.delete(key));
+    params.set('mode', 'buy');
+    navigate(`${propertySearchHref(params.toString())}${location.hash}`, { state: location.state });
+  };
+
   const visibleTabs = TABS.filter(
     (tab) =>
+      (!tab.market || tab.market === market) &&
       (!tab.authOnly || user) &&
       (!tab.personaGated || tab.id === activeTab || tab.personaGated.some((p) => personas.includes(p))),
   );
 
   return (
-    <div ref={tabsRef} className="property-hub-tabs flex gap-1.5 overflow-x-auto scrollbar-hide px-3 py-2 bg-background border-b border-border/50 snap-x snap-mandatory" role="group" aria-label={isRu ? 'Разделы недвижимости' : language === 'th' ? 'หมวดหมู่อสังหาริมทรัพย์' : 'Property sections'}>
+    <div ref={tabsRef} className="property-hub-tabs flex items-center gap-2 overflow-x-auto scrollbar-hide px-3 py-2 bg-background border-b border-border/50" role="group" aria-label={isRu ? 'Разделы недвижимости' : language === 'th' ? 'หมวดหมู่อสังหาริมทรัพย์' : 'Property sections'}>
+      <div className="flex shrink-0 border border-border" role="group" aria-label={isRu ? 'Аренда или покупка' : language === 'th' ? 'เช่าหรือซื้อ' : 'Rent or buy'}>
+        {(['rent', 'buy'] as const).map(target => (
+          <button
+            key={target}
+            type="button"
+            aria-pressed={market === target}
+            onClick={() => openMarket(target)}
+            className={cn(
+              'min-h-11 px-4 text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+              market === target ? 'bg-primary text-primary-foreground' : 'bg-background text-foreground hover:bg-muted',
+            )}
+          >
+            {target === 'rent'
+              ? (isRu ? 'Аренда' : language === 'th' ? 'เช่า' : 'Rent')
+              : (isRu ? 'Покупка' : language === 'th' ? 'ซื้อ' : 'Buy')}
+          </button>
+        ))}
+      </div>
+      {visibleTabs.length > 0 && <span className="h-6 w-px shrink-0 bg-border" aria-hidden="true" />}
       {visibleTabs.map((tab) => {
         const Icon = tab.icon;
         const isActive = activeTab === tab.id;
@@ -280,10 +325,10 @@ export function PropertyHubTabs() {
               } else navigate(tab.path);
             }}
             className={cn(
-              'shrink-0 snap-start inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[13px] sm:text-sm font-medium whitespace-nowrap transition-all leading-none',
+              'shrink-0 inline-flex min-h-11 items-center gap-1.5 border px-3 text-xs sm:text-sm font-medium whitespace-nowrap transition-colors leading-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
               isActive
-                ? 'bg-primary text-primary-foreground shadow-sm'
-                : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+                ? 'border-primary/30 bg-primary/15 text-primary'
+                : 'border-border bg-secondary text-foreground hover:border-primary/40'
             )}
           >
             <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
@@ -292,9 +337,7 @@ export function PropertyHubTabs() {
               <span
                 className={cn(
                   'ml-0.5 inline-flex items-center rounded-full px-1.5 py-0 text-[9px] font-semibold tracking-wide uppercase leading-tight',
-                  isActive
-                    ? 'bg-primary-foreground/20 text-primary-foreground'
-                    : 'bg-accent/15 text-accent dark:text-accent'
+                  'bg-accent/15 text-accent'
                 )}
               >
                 Pro
