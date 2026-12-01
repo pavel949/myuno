@@ -1,3 +1,4 @@
+import '@/styles/property-card-rail.css';
 /**
  * Shared look of every public property card (rent, resale, new builds,
  * commercial, hotels, land). Each card keeps its own facts and links; only

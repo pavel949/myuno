@@ -1,0 +1,6 @@
+/* Phones: catalogue results form one swipeable row; the next card stays partly visible as the cue. */
+@media(max-width:639px){
+ .property-card-rail.property-card-rail{display:flex;gap:.75rem;overflow-x:auto;padding:2px 2px .75rem;scroll-snap-type:x proximity;scroll-padding-inline:2px;overscroll-behavior-inline:contain;scrollbar-width:none}
+ .property-card-rail.property-card-rail::-webkit-scrollbar{display:none}
+ .property-card-rail.property-card-rail>*{flex:0 0 84%;min-width:0;scroll-snap-align:start}
+}

@@ -292,7 +292,7 @@ export default function OffplanIndex() {
                   }} />
               </Suspense>
             )}
-            <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="property-card-rail grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
               {displayedProjects.map((project) => (
                 <OffplanProjectCard key={project.id} project={project} variant="grid" />
               ))}

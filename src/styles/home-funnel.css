@@ -274,3 +274,22 @@
 @media (max-width: 639px) {
   .cinematic-home.home-refined.home-editorial .home-tile-grid > .home-tile:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
+
+/* Phones: service and area tiles form one swipeable row instead of a tall stack. */
+@media (max-width: 767px) {
+  .cinematic-home.home-refined.home-editorial :is(.home-services, .home-locations) .home-tile-grid {
+    display: flex;
+    overflow-x: auto;
+    padding: 2px 2px .5rem;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: 2px;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: none;
+  }
+  .cinematic-home.home-refined.home-editorial :is(.home-services, .home-locations) .home-tile-grid::-webkit-scrollbar { display: none; }
+  .cinematic-home.home-refined.home-editorial :is(.home-services, .home-locations) .home-tile-grid > .home-tile {
+    flex: 0 0 62%;
+    scroll-snap-align: start;
+  }
+  .cinematic-home.home-refined.home-editorial .home-locations .home-tile-grid > .home-tile { flex-basis: 44%; }
+}

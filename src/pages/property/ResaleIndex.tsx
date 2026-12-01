@@ -203,7 +203,7 @@ export default function ResaleIndex() {
             <Button variant="outline" onClick={() => refetch()}>{text('Повторить', 'Try again', 'ลองอีกครั้ง')}</Button>
           </div>
         ) : properties && properties.length > 0 ? (
-          <div className={PUBLIC_CATALOG_GRID}>
+          <div className={`${PUBLIC_CATALOG_GRID} property-card-rail`}>
             {properties.map(property => (
               <ResalePropertyCard key={property.id} property={property} />
             ))}

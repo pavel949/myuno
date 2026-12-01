@@ -479,7 +479,7 @@ export default function PropertySearchPage() {
           {!isLoading && !isError && properties.length > 0 && (
             <>
 
-              <div className={cn(PUBLIC_CATALOG_GRID, 'property-discovery-card-grid')} data-testid="property-results-grid">
+              <div className={cn(PUBLIC_CATALOG_GRID, 'property-discovery-card-grid property-card-rail')} data-testid="property-results-grid">
                 {properties.map(property => {
                   return (
                     <div key={property.id} className="min-w-0" data-property-price-group={catalogueAll ? getPropertyPriceSortGroup(property).key : undefined}>
