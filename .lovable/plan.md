@@ -13,15 +13,7 @@ Not checked: signed-in views, Thai and English rendering, catalogues hidden from
 
 ### Routes
 
-| Address | What opens | Data |
-|---|---|---|
-| `/discover` | Goal hub, 6 tiles | static config (`goalEntries.ts`) |
-| `/discover/stay`, `/live`, `/buy`, `/services` | Goal pages | static config; services read the database catalogue |
-| `/discover/situations` | Life OS list | `life_situations` (database) |
-| `/discover/:code` | Situation page | database |
-| `/discover/:code/:scenario` | Scenario page | database |
-| `/navigator`, `/catalog`, `/categories`, `/life` | redirect to `/discover` | — |
-| `/life/:code` | older separate page (`LifeFlowPage`) | separate fallback logic |
+Mounted: `/discover` (static goal hub), `/discover/stay|live|buy|services` (static goal pages), `/discover/situations`, `/discover/:code`, `/discover/:code/:scenario` (all three from the database). `/navigator`, `/catalog`, `/categories`, `/life` redirect to `/discover`. `/life/:code` is an older separate page.
 
 Confirmed problems:
 
@@ -31,8 +23,7 @@ Confirmed problems:
 4. Scenario page breadcrumbs skip the situation level (they jump back to the full list).
 5. The `situation` address parameter is read but not applied to the list.
 6. Relocation and three partner situations use fixed destinations that drop any filter passed with the link.
-7. Unknown addresses show a proper "not found" message with a link back (works as intended).
-8. Links collected from `/discover/situations` were checked against mounted pages: all exist except `/for/halal` and `/property/for/halal`, which depend on a wildcard page and still need to be opened and confirmed.
+7. Links collected from `/discover/situations` were checked against mounted pages: all exist except `/for/halal` and `/property/for/halal`, which depend on a wildcard page and still need to be opened and confirmed.
 
 ### Layout and wording (seen in the browser)
 
