@@ -190,5 +190,9 @@ verify_jwt = false
 [functions.dispatch-concierge-notifications]
 verify_jwt = false
 
+# Scheduler-only; admission is REQUEST_ALERTS_SCHEDULER_SECRET (docs/hardening/request-alerts).
+[functions.dispatch-request-alerts]
+verify_jwt = false
+
 [functions.handle-email-events]
 verify_jwt = false

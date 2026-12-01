@@ -4,7 +4,7 @@ import type { LucideIcon } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { pickLang, type LangValues } from '@/lib/i18n/pickLang';
 import { APP_ROUTES as R } from '@/lib/config/routes';
-import { useLifeSituations } from '@/hooks/useLifeOS';
+import { usePublicLifeSituations } from '@/hooks/usePublicLifeSituations';
 import { buildSituationListUrl } from '@/lib/navigation/situationUrls';
 import { Skeleton } from '@/components/ui/skeleton';
 
@@ -20,11 +20,11 @@ export const HOME_V2_PATHS: readonly Path[] = [
   { key: 'partners', to: R.LIST_WITH_US, icon: Handshake, title: { ru: 'Партнёрам', en: 'Partners', th: 'พาร์ทเนอร์' }, text: { ru: 'Разместить объявление', en: 'Post a listing', th: 'ลงประกาศ' } },
 ];
 
-/** Island life panel: live active situations from Life OS; falls back to the navigator link only. */
+/** Island life panel: listed Life OS situations (no role mirrors or empty entries); falls back to the navigator link only. */
 function HomeIslandLife() {
   const { language } = useLanguage();
   const t = (v: LangValues) => pickLang(language, v);
-  const { data, isLoading, isError } = useLifeSituations();
+  const { data, isLoading, isError } = usePublicLifeSituations();
   const items = (data ?? []).slice(0, 4);
   return <div className="flex h-full flex-col rounded-[var(--bible-radius-card)] bg-primary p-5 text-primary-foreground md:p-6">
     <Sparkles className="size-5" aria-hidden="true" />
@@ -42,14 +42,15 @@ function HomeIslandLife() {
 export function HomeV2Paths() {
   const { language } = useLanguage();
   const t = (v: LangValues) => pickLang(language, v);
-  return <section className="home-container py-8" aria-labelledby="home-v2-paths-title">
-    <h2 id="home-v2-paths-title" className="mb-4 !text-2xl md:!text-3xl">{t({ ru: 'С чего начать', en: 'Where to start', th: 'เริ่มต้นจากตรงไหน' })}</h2>
-    <div className="grid gap-3 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+  return <section className="home-paths home-container" aria-labelledby="home-v2-paths-title">
+    <h2 id="home-v2-paths-title">{t({ ru: 'С чего начать', en: 'Where to start', th: 'เริ่มต้นจากตรงไหน' })}</h2>
+    <div className="home-paths-layout">
       <HomeIslandLife />
-      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">{HOME_V2_PATHS.map(p => { const Icon = p.icon; return <li key={p.key}>
-        <Link className="ds-focus flex h-full min-h-24 flex-col justify-between gap-3 rounded-[var(--bible-radius-card)] border border-border bg-card p-4 text-foreground transition-colors hover:border-primary" to={p.to}>
-          <Icon className="size-5 shrink-0 text-primary" aria-hidden="true" />
-          <span className="min-w-0"><span className="block font-medium leading-snug">{t(p.title)}</span><span className="mt-1 block text-sm text-muted-foreground">{t(p.text)}</span></span>
+      <ul className="home-tile-grid home-tile-grid--paths">{HOME_V2_PATHS.map(p => { const Icon = p.icon; return <li className="home-tile" key={p.key}>
+        <Link className="ds-focus home-tile-link" to={p.to}>
+          <span className="home-tile-icon"><Icon size={22} strokeWidth={1.7} aria-hidden="true" /></span>
+          <h3>{t(p.title)}</h3>
+          <p>{t(p.text)}</p>
         </Link></li>; })}</ul>
     </div>
   </section>;

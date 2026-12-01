@@ -1,0 +1,276 @@
+/* Public home, final layer: uniform icon tiles for navigation, photographs only for real listings,
+   and request bands that lead to the team. Tokens only; loaded after the other home sheets. */
+.cinematic-home.home-refined.home-editorial {
+  --home-tile-gap: .75rem;
+}
+
+/* --- Uniform navigation tiles (services, areas, start paths) --- */
+.cinematic-home.home-refined.home-editorial .home-tile-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--home-tile-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cinematic-home.home-refined.home-editorial .home-tile {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--bible-radius-card);
+  background: hsl(var(--card));
+  color: hsl(var(--card-foreground));
+  overflow: hidden;
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+.cinematic-home.home-refined.home-editorial .home-tile:hover {
+  border-color: hsl(var(--primary) / .45);
+  box-shadow: 0 8px 20px hsl(var(--primary) / .06);
+}
+.cinematic-home.home-refined.home-editorial .home-tile-link {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: .375rem;
+  min-height: 2.75rem;
+  padding: 1rem;
+  color: inherit;
+  text-decoration: none;
+}
+.cinematic-home.home-refined.home-editorial .home-tile-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-bottom: .5rem;
+  border-radius: var(--bible-radius-card);
+  background: hsl(var(--primary) / .08);
+  color: hsl(var(--primary));
+  flex-shrink: 0;
+}
+.cinematic-home.home-refined.home-editorial .home-tile h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--type-body-size);
+  font-weight: 500;
+  line-height: 1.35;
+  color: hsl(var(--foreground));
+  overflow-wrap: anywhere;
+}
+.cinematic-home.home-refined.home-editorial .home-tile p {
+  margin: 0;
+  font-size: var(--type-body-sm-size);
+  line-height: 1.45;
+  color: hsl(var(--muted-foreground));
+}
+.cinematic-home.home-refined.home-editorial .home-tile-more {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  margin-top: auto;
+  padding-top: .75rem;
+  font-size: var(--type-body-sm-size);
+  font-weight: 600;
+  color: hsl(var(--primary));
+}
+.cinematic-home.home-refined.home-editorial .home-tile-secondary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  min-height: 2.75rem;
+  padding: .5rem 1rem;
+  border-top: 1px solid hsl(var(--border));
+  font-size: var(--type-body-sm-size);
+  color: hsl(var(--foreground));
+  text-decoration: none;
+}
+.dark .cinematic-home.home-refined.home-editorial .home-tile-icon {
+  background: hsl(var(--foreground) / .1);
+  color: hsl(var(--foreground));
+}
+.dark .cinematic-home.home-refined.home-editorial .home-tile-more { color: hsl(var(--foreground)); }
+
+@media (min-width: 640px) {
+  .cinematic-home.home-refined.home-editorial .home-tile-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+  .cinematic-home.home-refined.home-editorial .home-locations .home-tile-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) {
+  .cinematic-home.home-refined.home-editorial .home-services .home-tile-grid { grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); }
+  .cinematic-home.home-refined.home-editorial .home-tile-link { padding: 1.25rem; }
+}
+
+/* --- Where to start: island life panel beside six paths --- */
+.cinematic-home.home-refined.home-editorial .home-paths { padding-top: 2rem; }
+.cinematic-home.home-refined.home-editorial .home-paths > h2 {
+  margin: 0 0 var(--section-content-gap, 1rem);
+  font-family: var(--font-display);
+  font-size: var(--type-h2-size);
+  font-weight: 500;
+  line-height: var(--type-h2-leading);
+  letter-spacing: -.01em;
+  color: hsl(var(--foreground));
+}
+.cinematic-home.home-refined.home-editorial .home-paths-layout { display: grid; gap: var(--home-tile-gap); }
+@media (min-width: 1024px) {
+  .cinematic-home.home-refined.home-editorial .home-paths { padding-top: 3rem; }
+  .cinematic-home.home-refined.home-editorial .home-paths-layout { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 1rem; }
+  .cinematic-home.home-refined.home-editorial .home-tile-grid--paths { grid-auto-rows: 1fr; }
+}
+
+/* --- New developments sit on the page background like every other section --- */
+.cinematic-home.home-refined.home-editorial .premium-newbuilds { background: transparent; padding-bottom: 0; }
+
+/* --- Partners: five audiences in one row on wide screens --- */
+@media (min-width: 1200px) {
+  .cinematic-home.home-refined.home-editorial .home-audience-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+
+/* --- Request band --- */
+.cinematic-home.home-refined.home-editorial .home-assist { margin-top: var(--public-section-gap); }
+.cinematic-home.home-refined.home-editorial .home-assist-band {
+  display: grid;
+  gap: 1.5rem;
+  padding: 1.5rem;
+  border-radius: var(--bible-radius-card);
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+}
+.cinematic-home.home-refined.home-editorial .home-assist-copy { display: flex; flex-direction: column; align-items: flex-start; gap: .75rem; min-width: 0; }
+.cinematic-home.home-refined.home-editorial .home-assist-copy h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--type-h2-size);
+  font-weight: 500;
+  line-height: var(--type-h2-leading);
+  color: inherit;
+}
+.cinematic-home.home-refined.home-editorial .home-assist-copy p {
+  margin: 0;
+  max-width: 52ch;
+  font-size: var(--type-body-size);
+  line-height: 1.55;
+  color: hsl(var(--primary-foreground) / .82);
+}
+.cinematic-home.home-refined.home-editorial .home-assist-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  min-height: 3rem;
+  margin-top: .5rem;
+  padding: .75rem 1.5rem;
+  border: 0;
+  border-radius: var(--bible-radius-control);
+  background: hsl(var(--primary-foreground));
+  color: hsl(var(--primary));
+  font-family: var(--font-body);
+  font-size: var(--type-body-size);
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity .18s ease;
+}
+.cinematic-home.home-refined.home-editorial .home-assist-action:hover { opacity: .9; }
+.cinematic-home.home-refined.home-editorial .home-assist-steps { display: grid; gap: .75rem; margin: 0; padding: 0; list-style: none; }
+.cinematic-home.home-refined.home-editorial .home-assist-steps li {
+  display: flex;
+  gap: .875rem;
+  padding: .875rem 1rem;
+  border: 1px solid hsl(var(--primary-foreground) / .2);
+  border-radius: var(--bible-radius-control);
+}
+.cinematic-home.home-refined.home-editorial .home-assist-steps li > span {
+  font-family: var(--font-mono);
+  font-size: var(--type-body-sm-size);
+  color: hsl(var(--primary-foreground) / .7);
+  padding-top: .125rem;
+}
+.cinematic-home.home-refined.home-editorial .home-assist-steps h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--type-body-size);
+  font-weight: 500;
+  color: inherit;
+}
+.cinematic-home.home-refined.home-editorial .home-assist-steps p {
+  margin: .25rem 0 0;
+  font-size: var(--type-body-sm-size);
+  line-height: 1.45;
+  color: hsl(var(--primary-foreground) / .78);
+}
+@media (min-width: 768px) {
+  .cinematic-home.home-refined.home-editorial .home-assist-band { padding: 2.5rem; }
+  .cinematic-home.home-refined.home-editorial .home-assist-band:has(.home-assist-steps) { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: center; gap: 2.5rem; }
+}
+@media (max-width: 767px) {
+  .cinematic-home.home-refined.home-editorial .home-assist-action { width: 100%; }
+}
+
+/* --- Request card closing a photo rail --- */
+.cinematic-home.home-refined.home-editorial .home-ask-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: .75rem;
+  min-width: 0;
+  padding: 1.5rem;
+  border: 1px dashed hsl(var(--primary) / .4);
+  border-radius: var(--bible-radius-card);
+  background: hsl(var(--primary) / .04);
+  color: hsl(var(--foreground));
+}
+.cinematic-home.home-refined.home-editorial .home-ask-card > svg { color: hsl(var(--primary)); }
+.cinematic-home.home-refined.home-editorial .home-ask-card h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--type-h3-size);
+  font-weight: 500;
+  line-height: var(--type-h3-leading);
+}
+.cinematic-home.home-refined.home-editorial .home-ask-card p {
+  margin: 0;
+  font-size: var(--type-body-sm-size);
+  line-height: 1.5;
+  color: hsl(var(--muted-foreground));
+}
+.cinematic-home.home-refined.home-editorial .home-ask-action {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 2.75rem;
+  margin-top: .25rem;
+  padding: .5rem 1.125rem;
+  border: 0;
+  border-radius: var(--bible-radius-control);
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  font-family: var(--font-body);
+  font-size: var(--type-body-sm-size);
+  font-weight: 600;
+  cursor: pointer;
+}
+.dark .cinematic-home.home-refined.home-editorial .home-ask-card { border-color: hsl(var(--foreground) / .3); background: hsl(var(--foreground) / .04); }
+.dark .cinematic-home.home-refined.home-editorial .home-ask-card > svg { color: hsl(var(--foreground)); }
+
+@media (prefers-reduced-motion: reduce) {
+  .cinematic-home.home-refined.home-editorial :is(.home-tile, .home-assist-action) { transition: none; }
+}
+
+/* --- Refinements: left-aligned area tiles, intact step numbers, no orphan tile on phones --- */
+.cinematic-home.home-refined.home-editorial .home-locations .home-tile-link.home-area-guide-link {
+  align-items: flex-start;
+  justify-content: flex-start;
+  height: auto;
+  min-height: 0;
+  padding: 1rem;
+  border: 0;
+  background: transparent;
+  text-align: left;
+}
+.cinematic-home.home-refined.home-editorial .home-assist-steps li > span { flex-shrink: 0; white-space: nowrap; }
+@media (max-width: 639px) {
+  .cinematic-home.home-refined.home-editorial .home-tile-grid > .home-tile:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}

@@ -6,6 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import { Baby, Shield } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { MiniAppLayout } from '@/components/miniapp/MiniAppLayout';
+import { MARKETPLACE_CARD_GRID } from '@/design-system/ecosystemLayout';
 import { CatalogCard } from '@/components/miniapp/CatalogCard';
 import { EmptyState } from '@/components/uno/EmptyState';
 import { PLACEHOLDER_IMAGES } from '@/lib/config/placeholders';
@@ -140,7 +141,7 @@ export default function BabysitterIndex() {
           description={isRu ? 'Попробуйте изменить фильтры' : 'Try adjusting your filters'}
         />
       ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+        <div className={MARKETPLACE_CARD_GRID}>
           {filteredBabysitters.map(bs => {
             const name = isRu ? bs.nameRu : bs.nameEn;
             const desc = isRu ? bs.descRu : bs.descEn;

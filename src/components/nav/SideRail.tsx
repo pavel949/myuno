@@ -162,11 +162,12 @@ export function SideRail({ role, badges }: SideRailProps) {
           const open = (!group.mobileQuickLinks && hasCurrent) || group.defaultOpen || false;
           const groupLabel = labelOf(group);
           const currentGroup = isWorkspace && hasCurrent;
+          const standalonePrimary = isAdmin && group.railSection === 'primary' && group.items.length === 1;
           return (
-            <Collapsible key={`${group.labelEn}:${hasCurrent}:${isCollapsed}`} defaultOpen={isCollapsed || open}
+            <Collapsible key={`${group.labelEn}:${hasCurrent}:${isCollapsed}`} defaultOpen={standalonePrimary || isCollapsed || open}
               ref={isAdmin && (activeSpecialistPath ? hasCurrent : group === specialistGroups[0]) ? toolsAnchor : undefined}>
               <SidebarGroup>
-                {!isCollapsed && (
+                {!isCollapsed && !standalonePrimary && (
                   <CollapsibleTrigger asChild>
                     <SidebarGroupLabel asChild
                       className={cn(

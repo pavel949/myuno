@@ -18,6 +18,7 @@ import { VerticalInsightPanel } from '@/components/vertical/VerticalInsightPanel
 import { usePersonaFilter } from '@/hooks/usePersonaFilter';
 import { vertRowsToMarkers } from '@/lib/adapters/vertRowToMarker';
 import { pickLang } from '@/lib/i18n/pickLang';
+import { MARKETPLACE_CARD_GRID } from '@/design-system/ecosystemLayout';
 import { comparableYachtPrices, readYachtFilters, selectYachts } from '@/lib/discovery/yachtCatalogue';
 
 const TYPES = [
@@ -62,7 +63,7 @@ export default function YachtsIndex() {
   const filtered = useMemo(() => selectYachts(applyFilter(yachts, y => [...(y.features_en || []), ...(y.features_ru || []), y.yacht_type]), filters), [yachts, applyFilter, filters]);
   const comparable = comparableYachtPrices(filtered);
   const priceSort = filters.sort === 'price_asc' || filters.sort === 'price_desc';
-  const grid = 'grid grid-cols-1 gap-5 min-[420px]:grid-cols-2 md:gap-6 lg:grid-cols-3';
+  const grid = MARKETPLACE_CARD_GRID;
 
   return <MiniAppLayout title={t('Яхты и морские прогулки', 'Yachts & sea trips', 'เรือยอชต์และทริปทะเล')}
     contentClassName="public-commerce" fallbackPath="/experiences" showHero={false} showFilter={false}
@@ -70,17 +71,17 @@ export default function YachtsIndex() {
     showSearch searchValue={filters.query} onSearchChange={value => update('q', value)} searchPlaceholder={t('Название яхты или место отправления…', 'Yacht name or departure location…', 'ชื่อเรือหรือจุดออกเดินทาง…')}
     categories={TYPES} selectedCategory={filters.type} onCategoryChange={value => update('type', value)}
     mapMarkers={error || filters.invalid ? undefined : vertRowsToMarkers(filtered)} onMapMarkerSelect={id => navigate(`/yachts/${id}`)} mapIconChar="⚓"
-    stickySubHeader={<div className="flex flex-wrap items-end gap-3 px-4 py-3">
-      <label className="min-w-0 flex-1 text-xs">{t('Гостей, не менее', 'Guests, at least', 'จำนวนผู้โดยสารขั้นต่ำ')}<Input className="mt-1 min-h-11" type="number" min="1" max="1000" inputMode="numeric" value={filters.guests} onChange={event => update('guests', event.target.value)} placeholder={t('Любое число', 'Any number', 'ไม่ระบุ')} /></label>
-      <label className="min-w-0 flex-1 text-xs sm:ml-auto">{t('Сортировка', 'Sort by', 'เรียงลำดับ')}<select className="mt-1 min-h-11 w-full border border-border bg-background px-3 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring" value={filters.sort} onChange={event => update('sort', event.target.value)}>{SORTS.map(item => <option key={item.id} value={item.id} disabled={!comparable && item.id.startsWith('price_')}>{pickLang(language, item)}</option>)}</select></label>
-      {active && <Button variant="outline" onClick={clear}>{t('Сбросить', 'Reset', 'ล้าง')}</Button>}
+    catalogIntro={{
+      title: t('Ваш день на море', 'Your day at sea', 'วันพักผ่อนบนทะเลของคุณ'),
+      description: t('Выберите судно по вместимости и изучите маршруты. Дата, программа, итоговая стоимость и доступность согласуются при оформлении с myUNO.', 'Choose a boat for your group and explore its routes. Date, itinerary, final price and availability are confirmed with myUNO when arranging your trip.', 'เลือกเรือให้เหมาะกับกลุ่มและดูเส้นทาง วันที่ โปรแกรม ราคาสุดท้ายและความพร้อมต้องยืนยันกับ myUNO'),
+    }}
+    sortOptions={SORTS.map(item => ({ id: item.id, labelEn: item.en, labelRu: item.ru, labelTh: item.th, disabled: !comparable && item.id.startsWith('price_') }))}
+    sortValue={filters.sort} onSortChange={value => update('sort', value)}
+    stickySubHeader={<div className="flex flex-wrap items-end gap-3 py-3">
+      <label className="w-full max-w-[14rem] text-xs">{t('Гостей, не менее', 'Guests, at least', 'จำนวนผู้โดยสารขั้นต่ำ')}<Input className="mt-1 min-h-11" type="number" min="1" max="1000" inputMode="numeric" value={filters.guests} onChange={event => update('guests', event.target.value)} placeholder={t('Любое число', 'Any number', 'ไม่ระบุ')} /></label>
+      {active && <Button variant="outline" className="min-h-11" onClick={clear}>{t('Сбросить', 'Reset', 'ล้าง')}</Button>}
     </div>}>
     <SEOHead title={t('Чартер яхт на Пхукете', 'Yacht charters in Phuket', 'เช่าเรือยอชต์ในภูเก็ต')} description={t('Выберите яхту, катамаран или спидбот. Изучите вместимость, тарифы и условия, затем согласуйте поездку с myUNO.', 'Find a yacht, catamaran or speedboat. Review capacity, rates and terms, then plan your trip with myUNO.', 'เลือกเรือยอชต์ คาตามารัน หรือสปีดโบ๊ท ตรวจสอบจำนวนผู้โดยสาร ราคาและเงื่อนไข แล้ววางแผนกับ myUNO')} />
-    <section className="py-4" aria-label={t('О морских прогулках', 'About sea trips', 'เกี่ยวกับทริปทะเล')}>
-      <p className="text-xs font-semibold uppercase tracking-widest text-accent">myUNO · {t('Пхукет', 'Phuket', 'ภูเก็ต')}</p>
-      <h2 className="mt-2 font-display text-2xl sm:text-3xl">{t('Ваш день на море', 'Your day at sea', 'วันพักผ่อนบนทะเลของคุณ')}</h2>
-      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{t('Выберите судно по вместимости и изучите маршруты. Дата, программа, итоговая стоимость и доступность согласуются при оформлении с myUNO.', 'Choose a boat for your group and explore its routes. Date, itinerary, final price and availability are confirmed with myUNO when arranging your trip.', 'เลือกเรือให้เหมาะกับกลุ่มและดูเส้นทาง วันที่ โปรแกรม ราคาสุดท้ายและความพร้อมต้องยืนยันกับ myUNO')}</p>
-    </section>
     {!active && <VerticalContextBanner verticalId="yacht" />}
     {priceSort && <p role="status" className="text-sm text-muted-foreground">{!comparable ? t('Цены в разных или неизвестных валютах нельзя сравнить. Используйте другую сортировку.', 'Prices in different or unknown currencies cannot be compared. Please choose another sort.', 'ไม่สามารถเปรียบเทียบราคาต่างสกุลเงินหรือไม่ทราบสกุลเงินได้ โปรดเลือกวิธีเรียงอื่น') : t('Сортируем по тарифу за полный день. На карточке указан минимальный тариф с его длительностью.', 'Sorted by the full-day rate. Cards show the lowest recorded rate and its duration.', 'เรียงตามราคาเต็มวัน การ์ดแสดงราคาต่ำสุดที่บันทึกไว้และระยะเวลา')}</p>}
     <section aria-label={t('Предложения яхт', 'Yacht offers', 'ข้อเสนอเรือยอชต์')}>
@@ -88,7 +89,7 @@ export default function YachtsIndex() {
         : filters.invalid ? <EmptyState icon={Ship} title={t('Неизвестный фильтр', 'Unknown filter', 'ไม่พบตัวกรอง')} action={<Button variant="outline" onClick={clear}>{t('Сбросить фильтры', 'Clear filters', 'ล้างตัวกรอง')}</Button>} />
         : isLoading ? <div role="status" aria-label={t('Загрузка яхт', 'Loading yachts', 'กำลังโหลดเรือ')} className={grid}>{[1,2,3,4,5,6].map(i => <Skeleton key={i} className="aspect-[4/3] rounded-none" />)}</div>
         : !filtered.length ? <EmptyState icon={Ship} title={t('По этим условиям яхт пока нет', 'No boats match these filters', 'ไม่พบเรือที่ตรงกับตัวกรอง')} action={active ? <Button variant="outline" onClick={clear}>{t('Сбросить фильтры', 'Clear filters', 'ล้างตัวกรอง')}</Button> : undefined} />
-        : <div className={grid}>{filtered.map(yacht => <CatalogCard className="public-commerce-catalog-card" key={yacht.id} {...mapYachtToCatalogCard(yacht, language, navigate)} onClick={undefined} href={`/yachts/${yacht.id}`} />)}</div>}
+        : <div className={grid}>{filtered.map(yacht => <CatalogCard key={yacht.id} {...mapYachtToCatalogCard(yacht, language, navigate)} onClick={undefined} href={`/yachts/${yacht.id}`} />)}</div>}
     </section>
     <MarketplaceRequestSteps />
     <VerticalInsightPanel verticalId="yacht" /><CrossSellSection currentVertical="yachts" className="mt-8" />

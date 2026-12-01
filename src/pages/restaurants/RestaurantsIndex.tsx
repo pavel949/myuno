@@ -6,6 +6,7 @@ import { useState, useMemo, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { UtensilsCrossed, MapPin, ArrowUpDown } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { MARKETPLACE_CARD_GRID } from '@/design-system/ecosystemLayout';
 import { MiniAppLayout, CatalogCard } from '@/components/miniapp';
 import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState } from '@/components/uno/EmptyState';
@@ -160,7 +161,7 @@ export default function RestaurantsIndex() {
       resultsCount={filteredAndSorted.length}
       resultsLabel={isRu ? 'Рестораны' : 'Restaurants'}
       stickySubHeader={
-        <div className="px-4 py-2 flex items-center gap-2 overflow-x-auto scrollbar-hide">
+        <div className="py-2 flex items-center gap-2 overflow-x-auto scrollbar-hide">
           {AREAS.map(a => (
             <button
               key={a.id}
@@ -198,7 +199,7 @@ export default function RestaurantsIndex() {
           <Button variant="outline" onClick={() => void refetch()}>{pickLang(language, { ru: 'Повторить', en: 'Try again', th: 'ลองอีกครั้ง' })}</Button>
         </div>
       ) : isLoading ? (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-5">
+        <div className={MARKETPLACE_CARD_GRID}>
           {[1, 2, 3, 4, 5, 6].map(i => (
             <div key={i} className="space-y-2">
               <Skeleton className="aspect-[4/3] rounded-none" />
@@ -217,7 +218,7 @@ export default function RestaurantsIndex() {
           action={personaTags.length > 0 ? <Button variant="outline" onClick={clearPersona}>{pickLang(language, { ru: 'Искать без сценария', en: 'Search without scenario', th: 'ค้นหาโดยไม่เลือกสถานการณ์' })}</Button> : undefined}
         />
       ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-5">
+        <div className={MARKETPLACE_CARD_GRID}>
           {filteredAndSorted.map(restaurant => (
             <CatalogCard key={restaurant.id} {...mapRestaurantToCatalogCard(restaurant, language, navigate)} />
           ))}

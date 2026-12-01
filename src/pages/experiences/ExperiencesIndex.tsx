@@ -3,7 +3,7 @@ import { useCataloguePanelDraft } from '@/hooks/useCataloguePanelDraft';
 import { useUrlSearchDraft } from '@/hooks/useUrlSearchDraft';
 import { EXPERIENCE_DURATIONS, matchesExperienceFilters, readExperienceFilters } from '@/lib/experiences/discoveryFilters';
 import { EXPERIENCE_DISCOVERY_GROUPS, experienceGroup, isFixedVenue, experienceCategoryLabel, populatedExperienceCategories } from '@/lib/taxonomies/experienceDiscovery';
-import { PUBLIC_CATALOG_GRID } from '@/design-system/ecosystemLayout';
+import { MARKETPLACE_CARD_GRID } from '@/design-system/ecosystemLayout';
 import '@/styles/public-commerce.css';
 import { useEffect, useMemo, useRef } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
@@ -221,14 +221,14 @@ export default function ExperiencesIndex() {
       <h2 id="experience-results-title" tabIndex={-1} className="font-display text-h3">{categoryName ? categoryName : groupRecord ? pickLang(language, groupRecord) : viewType === 'tour' ? t('Экскурсии', 'Tours', 'ทัวร์') : viewType === 'activity' ? t('Активный отдых', 'Activities', 'กิจกรรม') : t('Предложения', 'Offers', 'ข้อเสนอ')}</h2>
       {error ? <div role="alert" className="space-y-3 border border-border p-6"><p>{t('Не удалось загрузить впечатления. Попробуйте ещё раз.', 'Experiences could not be loaded. Please try again.', 'โหลดประสบการณ์ไม่สำเร็จ โปรดลองอีกครั้ง')}</p><Button variant="outline" onClick={() => refetch()}>{t('Повторить', 'Try again', 'ลองอีกครั้ง')}</Button></div>
         : invalidFilters ? <EmptyState icon={Compass} title={t('Неизвестный фильтр', 'Unknown filter', 'ไม่พบตัวกรอง')} description={t('Сбросьте фильтры и выберите условия заново.', 'Clear the filters and choose your preferences again.', 'ล้างตัวกรองและเลือกเงื่อนไขอีกครั้ง')} />
-        : isLoading ? <div role="status" aria-label={t('Загружаем впечатления', 'Loading experiences', 'กำลังโหลดประสบการณ์')} className={PUBLIC_CATALOG_GRID}>{[1,2,3,4,5,6].map(i => <Skeleton key={i} className="aspect-[4/3] rounded-none" />)}</div>
+        : isLoading ? <div role="status" aria-label={t('Загружаем впечатления', 'Loading experiences', 'กำลังโหลดประสบการณ์')} className={MARKETPLACE_CARD_GRID}>{[1,2,3,4,5,6].map(i => <Skeleton key={i} className="aspect-[4/3] rounded-none" />)}</div>
         : !sorted.length ? <EmptyState icon={Compass} title={t('По этим условиям пока нет предложений', 'No offers match these filters', 'ยังไม่มีข้อเสนอที่ตรงกับตัวกรอง')} description={t('Выберите другую тему или сбросьте фильтры.', 'Choose another category or clear the filters.', 'เลือกหมวดหมู่อื่นหรือล้างตัวกรอง')} />
-        : <div className={PUBLIC_CATALOG_GRID}>{sorted.map(exp => {
+        : <div className={MARKETPLACE_CARD_GRID}>{sorted.map(exp => {
           const card = mapExperienceToCatalogCard(exp, language, openExperience);
           const knownPrice = priceValue(exp.price);
           const sourceCurrency = exp.currency?.trim().toUpperCase();
           const priceLabel = sourceCurrency === 'THB' && knownPrice !== null ? undefined : formatRecordedPrice(knownPrice, sourceCurrency, { unknownLabel: t('Цена по запросу', 'Price on request', 'สอบถามราคา'), locale: language, allowZero: true });
-          return <CatalogCard className="public-commerce-catalog-card" key={exp.id} {...card} onClick={undefined} href={`/experiences/${exp.id}`} navigationState={catalogueNavigationState} price={sourceCurrency === 'THB' && knownPrice !== null ? knownPrice : undefined} priceLabel={priceLabel && knownPrice !== null && card.priceSuffix ? `${priceLabel} ${card.priceSuffix}` : priceLabel} priceSuffix={knownPrice !== null ? card.priceSuffix : undefined} />;
+          return <CatalogCard key={exp.id} {...card} onClick={undefined} href={`/experiences/${exp.id}`} navigationState={catalogueNavigationState} price={sourceCurrency === 'THB' && knownPrice !== null ? knownPrice : undefined} priceLabel={priceLabel && knownPrice !== null && card.priceSuffix ? `${priceLabel} ${card.priceSuffix}` : priceLabel} priceSuffix={knownPrice !== null ? card.priceSuffix : undefined} />;
         })}</div>}
     </section>
     {overview && <VerticalContextBanner verticalId="experience" />}

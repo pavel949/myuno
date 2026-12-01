@@ -53,6 +53,8 @@ export const PUBLIC_CONTENT_WIDTH = {
 /** Actual cards and skeletons must occupy the same columns. */
 const PUBLIC_CATALOG_COLUMNS = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 min-[1440px]:grid-cols-4';
 export const PUBLIC_CATALOG_GRID = `${PUBLIC_CATALOG_COLUMNS} gap-6`;
+/** One listing grid for every marketplace catalogue; cards and skeletons occupy the same columns. */
+export const MARKETPLACE_CARD_GRID = 'grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4 lg:gap-6';
 /** Compact navigation rows share catalogue breakpoints without photo-card spacing. */
 export const PUBLIC_CATALOG_COMPACT_GRID = `${PUBLIC_CATALOG_COLUMNS} gap-3`;
 /** Category/situation choices are compact controls, rather than listing cards. */

@@ -4,10 +4,11 @@
 import '@/styles/public-commerce.css';
 import { useMemo, useRef } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { Flower2, Info } from 'lucide-react';
+import { Flower2 } from 'lucide-react';
 import { Helmet } from 'react-helmet-async';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useCart } from '@/contexts/CartContext';
+import { MARKETPLACE_CARD_GRID } from '@/design-system/ecosystemLayout';
 import { MiniAppLayout, CatalogCard } from '@/components/miniapp';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -188,6 +189,7 @@ export default function FlowersIndex() {
       showCartButton={true}
       cartItemCount={totalItems}
       showBottomNav={false}
+      catalogIntro={{ title: t('Цветы для особенного момента', 'Flowers for a special moment', 'ดอกไม้สำหรับช่วงเวลาพิเศษ'), description: t('Выберите букет по поводу, цветам и бюджету. Фотографии, состав и варианты размера — в карточке предложения.', 'Choose a bouquet by occasion, flowers and budget. Explore photos, composition and size options on its page.', 'เลือกช่อดอกไม้ตามโอกาส ชนิดและงบประมาณ ดูรูป ส่วนประกอบและขนาดในหน้าข้อเสนอ'), note: t('myUNO согласует наличие, состав букета и время доставки. Они требуют подтверждения.', 'myUNO confirms availability, bouquet composition and delivery time before fulfilment.', 'myUNO จะยืนยันความพร้อม ส่วนประกอบและเวลาจัดส่งก่อนให้บริการ') }}
     >
       <Helmet>
         <title>{isRu ? 'Доставка цветов на Пхукете | myUNO' : 'Flower Delivery in Phuket | myUNO'}</title>
@@ -197,12 +199,6 @@ export default function FlowersIndex() {
         } />
       </Helmet>
 
-      <section className="py-4" aria-label={t('О доставке цветов', 'About flower delivery', 'เกี่ยวกับบริการส่งดอกไม้')}>
-        <p className="text-xs font-semibold uppercase tracking-widest text-accent">myUNO · {t('Пхукет', 'Phuket', 'ภูเก็ต')}</p>
-        <h2 className="mt-2 font-display text-2xl sm:text-3xl">{t('Цветы для особенного момента', 'Flowers for a special moment', 'ดอกไม้สำหรับช่วงเวลาพิเศษ')}</h2>
-        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{t('Выберите букет по поводу, цветам и бюджету. Фотографии, состав и варианты размера — в карточке предложения.', 'Choose a bouquet by occasion, flowers and budget. Explore photos, composition and size options on its page.', 'เลือกช่อดอกไม้ตามโอกาส ชนิดและงบประมาณ ดูรูป ส่วนประกอบและขนาดในหน้าข้อเสนอ')}</p>
-        <p className="mt-3 flex items-start gap-2 text-sm text-muted-foreground"><Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />{t('myUNO согласует наличие, состав букета и время доставки. Они требуют подтверждения.', 'myUNO confirms availability, bouquet composition and delivery time before fulfilment.', 'myUNO จะยืนยันความพร้อม ส่วนประกอบและเวลาจัดส่งก่อนให้บริการ')}</p>
-      </section>
       {personaTags.length > 0 && <PersonaFilterChip className="mb-4" />}
       {hasFilters && <div className="flex flex-wrap items-center justify-between gap-3 border border-border p-4"><p className="text-sm">{t('Выбраны условия поиска', 'Search filters selected', 'เลือกตัวกรองการค้นหาแล้ว')}</p><Button variant="outline" onClick={handleClearAll}>{t('Сбросить всё', 'Clear all', 'ล้างทั้งหมด')}</Button></div>}
 
@@ -217,7 +213,7 @@ export default function FlowersIndex() {
       )}
 
       {error ? <div role="alert" className="space-y-3 border border-border p-6"><p>{t('Не удалось загрузить букеты. Попробуйте ещё раз.', 'Bouquets could not be loaded. Please try again.', 'โหลดช่อดอกไม้ไม่สำเร็จ โปรดลองอีกครั้ง')}</p><Button variant="outline" onClick={() => refetch()}>{t('Повторить', 'Try again', 'ลองอีกครั้ง')}</Button></div> : isLoading ? (
-        <div className="grid grid-cols-1 gap-5 min-[420px]:grid-cols-2 md:gap-6 lg:grid-cols-3">
+        <div className={MARKETPLACE_CARD_GRID}>
           {Array.from({ length: 8 }).map((_, i) => (
             <div key={i} className="space-y-2">
               <Skeleton className="aspect-[3/4] rounded-none" />
@@ -243,9 +239,9 @@ export default function FlowersIndex() {
           ) : undefined}
         />
       ) : (
-        <div className="grid grid-cols-1 gap-5 min-[420px]:grid-cols-2 md:gap-6 lg:grid-cols-3">
+        <div className={MARKETPLACE_CARD_GRID}>
           {filteredBouquets.map(bouquet => (
-            <CatalogCard className="public-commerce-catalog-card" key={bouquet.id} {...mapBouquetToCatalogCard(bouquet, language, navigate)} onClick={undefined} href={`/flowers/bouquet/${bouquet.id}`} />
+            <CatalogCard key={bouquet.id} {...mapBouquetToCatalogCard(bouquet, language, navigate)} onClick={undefined} href={`/flowers/bouquet/${bouquet.id}`} />
           ))}
         </div>
       )}

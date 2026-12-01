@@ -7,6 +7,7 @@ import { Sparkles } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useCleaningServices } from '@/hooks/useCleaningServices';
 import { MiniAppLayout } from '@/components/miniapp/MiniAppLayout';
+import { MARKETPLACE_CARD_GRID } from '@/design-system/ecosystemLayout';
 import { CatalogCard } from '@/components/miniapp/CatalogCard';
 import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState } from '@/components/uno/EmptyState';
@@ -41,7 +42,7 @@ export default function CleaningIndex() {
       showFilter={false}
     >
       {isLoading ? (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+        <div className={MARKETPLACE_CARD_GRID}>
           {Array.from({ length: 8 }).map((_, i) => (
             <div key={i} className="space-y-2">
               <Skeleton className="aspect-[4/3] rounded-none" />
@@ -57,7 +58,7 @@ export default function CleaningIndex() {
           description={isRu ? 'Попробуйте изменить фильтры' : 'Try adjusting your filters'}
         />
       ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+        <div className={MARKETPLACE_CARD_GRID}>
           {services.map(service => (
             <CatalogCard key={service.id} {...mapCleaningToCatalogCard(service, language, navigate)} />
           ))}

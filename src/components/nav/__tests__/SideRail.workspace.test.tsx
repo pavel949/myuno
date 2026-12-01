@@ -85,6 +85,7 @@ it('shares MC workspace chrome with admin while retaining admin destinations', (
   fireEvent.click(tools);
   expect(screen.queryByRole('button', { name: 'Verticals' })).not.toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Settings' })).toBeVisible();
+  expect(screen.getAllByRole('button', { name: 'Finance' })).toHaveLength(1);
 });
 
 it('reveals a deep admin tool and marks only the most specific destination', () => {

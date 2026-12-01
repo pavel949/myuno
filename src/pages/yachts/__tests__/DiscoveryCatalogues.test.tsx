@@ -15,7 +15,7 @@ vi.mock('@/hooks/useBouquets', () => ({ useBouquets: () => ({ bouquets: [{ id: '
 vi.mock('@/hooks/useDynamicFilterOptions', () => ({ useFlowerFilterOptions: () => ({ categoryRibbon: [], filterConfig: { sections: [] } }) }));
 vi.mock('@/hooks/useExperiences', () => ({ formatDuration: () => '' }));
 vi.mock('@/components/miniapp', () => ({
- MiniAppLayout: ({ title, subtitle, searchValue, onSearchChange, stickySubHeader, children }: { title: string; subtitle: string; searchValue: string; onSearchChange: (v: string) => void; stickySubHeader: ReactNode; children: ReactNode }) => <main><h1>{title}</h1><p>{subtitle}</p><input aria-label="Search" value={searchValue} onChange={e => onSearchChange(e.target.value)} />{stickySubHeader}{children}</main>,
+ MiniAppLayout: ({ title, subtitle, searchValue, onSearchChange, stickySubHeader, sortOptions, sortValue, onSortChange, children }: { title: string; subtitle: string; searchValue: string; onSearchChange: (v: string) => void; stickySubHeader: ReactNode; sortOptions?: { id: string; labelEn: string }[]; sortValue?: string; onSortChange?: (v: string) => void; children: ReactNode }) => <main><h1>{title}</h1><p>{subtitle}</p><input aria-label="Search" value={searchValue} onChange={e => onSearchChange(e.target.value)} />{stickySubHeader}{sortOptions && <select aria-label="Sort by" value={sortValue} onChange={event => onSortChange?.(event.target.value)}>{sortOptions.map(option => <option key={option.id} value={option.id}>{option.labelEn}</option>)}</select>}{children}</main>,
  CatalogCard: ({ title, href }: { title: string; href: string }) => <Link to={href}>{title}</Link>,
 }));
 vi.mock('@/components/seo', () => ({ SEOHead: () => null }));

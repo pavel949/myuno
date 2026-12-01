@@ -2,12 +2,12 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, expect, it, vi } from 'vitest';
 import { HomeHousingPreview, HomeNewbuildsPreview, HomeSalePreview } from './HomeDiscoveryPreview';
-const state = vi.hoisted(() => ({ homes: { data: [], isLoading: false, isError: false, refetch: vi.fn() }, projects: { data: [], isLoading: false, isError: false, refetch: vi.fn() }, readHomes: vi.fn() }));
-vi.mock('@/contexts/LanguageContext', () => ({ useLanguage: () => ({ language: 'en' }) }));
+const state = vi.hoisted(() => ({ language: 'en', homes: { data: [], isLoading: false, isError: false, refetch: vi.fn() }, projects: { data: [], isLoading: false, isError: false, refetch: vi.fn() }, readHomes: vi.fn() }));
+vi.mock('@/contexts/LanguageContext', () => ({ useLanguage: () => ({ language: state.language }) }));
 vi.mock('@/hooks/useProperties', () => ({ useProperties: (...args: unknown[]) => { state.readHomes(...args); return state.homes; } }));
 vi.mock('@/hooks/useOffplanProjects', () => ({ useOffplanProjects: () => state.projects }));
 vi.mock('@/components/property/PropertyListingCard', () => ({ PropertyListingCard: () => null }));
-afterEach(() => { cleanup(); state.projects.data = []; state.homes.isLoading = state.projects.isLoading = state.homes.isError = state.projects.isError = false; vi.clearAllMocks(); });
+afterEach(() => { cleanup(); state.language = 'en'; state.projects.data = []; state.homes.isLoading = state.projects.isLoading = state.homes.isError = state.projects.isError = false; vi.clearAllMocks(); });
 const show = () => render(<MemoryRouter><HomeHousingPreview /><HomeNewbuildsPreview /></MemoryRouter>);
 it('loads the same purchase price range advertised by the homepage sale section', () => {
   render(<MemoryRouter><HomeSalePreview /></MemoryRouter>);
@@ -40,4 +40,11 @@ it('uses the same native rail contract for purchase projects with a visible cata
   expect(section.querySelector('.premium-project-grid')).toBeNull();
   expect(section.querySelectorAll('.home-rail article')).toHaveLength(6);
   expect(screen.getByRole('link', { name: 'All new developments' })).toHaveAttribute('href', '/property/offplan');
+});
+
+it('names the purchase projects section Новостройки in Russian', () => {
+  state.language = 'ru';
+  show();
+  expect(screen.getByRole('heading', { level: 2, name: 'Новостройки' })).toBeVisible();
+  expect(screen.queryByText('Новые проекты')).toBeNull();
 });

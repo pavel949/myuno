@@ -1,5 +1,5 @@
 import { requireInternalOrStaff } from "../_shared/authz.ts";
-import { validateExternalUrlForSSRF } from "../_shared/ssrf-guard.ts";
+import { isApprovedScrapeUrl, isCloudStorageUrl, parseExtraScrapeHosts } from "./scrape-hosts.ts";
 // Deno.serve used (native edge runtime)
 import { createClient } from "../_shared/supabase.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
@@ -383,16 +383,14 @@ function extractUrls(text: string): string[] {
 /**
  * Cloud storage link patterns
  */
-const CLOUD_STORAGE_PATTERNS = [
-  /disk\.yandex\.(ru|com)/i,
-  /drive\.google\.com/i,
-  /dropbox\.com/i,
-  /cloud\.mail\.ru/i,
-  /photos\.google\.com/i,
-];
-
 function isCloudStorageLink(url: string): boolean {
-  return CLOUD_STORAGE_PATTERNS.some(p => p.test(url));
+  // Hostname-bound: a cloud host name inside a path or query never qualifies.
+  return isCloudStorageUrl(url);
+}
+
+/** Operator-managed additions to the scrape allowlist; request input cannot extend it. */
+function extraScrapeHosts(): string[] {
+  return parseExtraScrapeHosts(Deno.env.get("INTAKE_SCRAPE_ALLOWED_HOSTS"));
 }
 
 /**
@@ -480,9 +478,10 @@ async function scrapeUrls(urls: string[], firecrawlApiKey?: string): Promise<Rec
 
   const results: Record<string, { title: string; content: string; metadata: Record<string, unknown> }> = {};
 
+  const approvedExtraHosts = extraScrapeHosts();
   for (const url of urls.slice(0, 10)) {
-    if (!validateExternalUrlForSSRF(String(url)).allowed) {
-      console.warn('[INTAKE] Blocked non-public URL');
+    if (!isApprovedScrapeUrl(String(url), approvedExtraHosts)) {
+      console.warn('[INTAKE] Skipped URL outside the approved scrape destinations');
       continue;
     }
     try {
@@ -958,7 +957,7 @@ Deno.serve(async (req) => {
     const verticals = await loadVerticalConfigs(supabase);
 
     // Process based on mode
-    if (mode === 'bulk_urls' && urls && urls.length > 0) {
+    if (mode === 'bulk_urls' && Array.isArray(urls) && urls.length > 0) {
       // Scrape all URLs
       const scraped = await scrapeUrls(urls, FIRECRAWL_API_KEY);
       Object.assign(scrapedContent, scraped);
@@ -982,7 +981,11 @@ Deno.serve(async (req) => {
             suggestedTitle: { en: 'Failed to scrape', ru: 'Ошибка загрузки' },
             suggestedDescription: { en: '', ru: '' },
             missingRequiredFields: ['name_en'],
-            warnings: ['Failed to scrape URL content'],
+            warnings: [
+              isApprovedScrapeUrl(String(url), extraScrapeHosts())
+                ? 'Failed to scrape URL content'
+                : 'This site is not on the approved import list',
+            ],
             overallConfidence: 0,
           });
         }

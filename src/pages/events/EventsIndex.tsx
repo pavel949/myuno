@@ -2,12 +2,14 @@
  * EventsIndex — Canonical consumer app: MiniAppLayout + CatalogCard
  * Search, filters, sort, results count, cross-sell all wired.
  */
-import { useState, useMemo, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useMemo, useCallback } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useUrlFilterState } from '@/hooks/useUrlFilterState';
 import { Ticket } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useEvents } from '@/hooks/useEvents';
 import { MiniAppLayout } from '@/components/miniapp/MiniAppLayout';
+import { MARKETPLACE_CARD_GRID } from '@/design-system/ecosystemLayout';
 import { CatalogCard } from '@/components/miniapp/CatalogCard';
 import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState } from '@/components/uno/EmptyState';
@@ -39,10 +41,16 @@ const SORT_OPTIONS = [
 export default function EventsIndex() {
   const { language } = useLanguage();
   const navigate = useNavigate();
-  const [selectedCategory, setSelectedCategory] = useState('all');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [filterValues, setFilterValues] = useState<FilterValues>({});
-  const [sortBy, setSortBy] = useState('date_asc');
+  // Search, category, filters and sort live in the address so Back and shared links restore them.
+  const { search: searchQuery, category: selectedCategory, filters: filterValues, setSearch: setSearchQuery, setCategory: setSelectedCategory, setFilters: setFilterValues } = useUrlFilterState();
+  const [params, setParams] = useSearchParams();
+  const requestedSort = params.get('sort');
+  const sortBy = SORT_OPTIONS.some(option => option.id === requestedSort) ? requestedSort as string : 'date_asc';
+  const setSortBy = useCallback((value: string) => setParams(previous => {
+    const next = new URLSearchParams(previous);
+    if (value === 'date_asc') next.delete('sort'); else next.set('sort', value);
+    return next;
+  }, { replace: true }), [setParams]);
   const isRu = language === 'ru';
   const { applyFilter: applyPersonaFilter } = usePersonaFilter();
 
@@ -124,7 +132,7 @@ export default function EventsIndex() {
 
   const handleFilterChange = useCallback((values: FilterValues) => {
     setFilterValues(values);
-  }, []);
+  }, [setFilterValues]);
 
   return (
     <MiniAppLayout
@@ -136,6 +144,12 @@ export default function EventsIndex() {
       onSearchChange={setSearchQuery}
       searchPlaceholder={isRu ? 'Поиск событий...' : 'Search events...'}
       showHero={false}
+      catalogIntro={{
+        title: isRu ? 'Куда пойти на Пхукете' : 'What’s on in Phuket',
+        description: isRu
+          ? 'Вечеринки, шоу, спорт и живая музыка. Дата, место и стоимость указаны в карточке события.'
+          : 'Parties, shows, sport and live music. Date, venue and price are shown on each event.',
+      }}
       categories={CATEGORIES}
       selectedCategory={selectedCategory}
       onCategoryChange={setSelectedCategory}
@@ -148,24 +162,12 @@ export default function EventsIndex() {
       mapIconChar="🎟"
       resultsCount={filteredAndSorted.length}
       resultsLabel={isRu ? 'События' : 'Events'}
-      stickySubHeader={
-        <div className="px-4 py-2 flex items-center justify-end">
-          <select
-            value={sortBy}
-            onChange={e => setSortBy(e.target.value)}
-            className="text-[11px] font-medium bg-secondary border border-border rounded-full px-2.5 py-1.5 outline-none cursor-pointer"
-          >
-            {SORT_OPTIONS.map(opt => (
-              <option key={opt.id} value={opt.id}>
-                {isRu ? opt.labelRu : opt.labelEn}
-              </option>
-            ))}
-          </select>
-        </div>
-      }
+      sortOptions={SORT_OPTIONS}
+      sortValue={sortBy}
+      onSortChange={setSortBy}
     >
       {isLoading ? (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+        <div className={MARKETPLACE_CARD_GRID}>
           {Array.from({ length: 8 }).map((_, i) => (
             <div key={i} className="space-y-2">
               <Skeleton className="aspect-[4/3] rounded-none" />
@@ -181,7 +183,7 @@ export default function EventsIndex() {
           description={isRu ? 'Попробуйте изменить фильтры' : 'Try adjusting your filters'}
         />
       ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+        <div className={MARKETPLACE_CARD_GRID}>
           {filteredAndSorted.map(event => (
             <CatalogCard key={event.id} {...mapEventToCatalogCard(event, language, navigate, formatDate)} />
           ))}

@@ -154,18 +154,18 @@ it('keeps verified guide routes independent of project records and photos', () =
   const areaLinks = Array.from(document.querySelectorAll('.home-area-guide-link')).map(link => link.getAttribute('href'));
   expect(areaLinks).toEqual(['/area/laguna', '/area/kamala', '/area/surin', '/area/bang-tao']);
   expect(screen.getAllByText('Area guide')).toHaveLength(4);
-  expect(document.querySelectorAll('.home-locations img')).toHaveLength(4);
-  expect(screen.getAllByText('Illustration')).toHaveLength(4);
-  expect([...document.querySelectorAll('.home-locations img')].every(image => Boolean(image.getAttribute('src')) && !image.getAttribute('src')?.startsWith('https://'))).toBe(true);
+  // Area tiles are icon navigation: no repeated artwork and no photo standing in for a district.
+  expect(document.querySelectorAll('.home-locations img')).toHaveLength(0);
+  expect(document.querySelectorAll('.home-locations .home-tile')).toHaveLength(4);
   expect(screen.queryByText(/photograph not available|Unknown|available units|popular|rating/i)).toBeNull();
 });
 
 it('never relabels a project photo or title as area evidence', () => {
   state.projects = [{ district: 'Surin', name_en: 'Published Surin community', cover_image: 'https://images.unsplash.com/photo-example' }];
   show();
-  expect(document.querySelectorAll('.home-locations img')).toHaveLength(4);
-  expect(screen.getAllByText('Illustration')).toHaveLength(4);
-  expect([...document.querySelectorAll('.home-locations img')].every(image => Boolean(image.getAttribute('src')) && !image.getAttribute('src')?.startsWith('https://'))).toBe(true);
+  // Area tiles are icon navigation: no repeated artwork and no photo standing in for a district.
+  expect(document.querySelectorAll('.home-locations img')).toHaveLength(0);
+  expect(document.querySelectorAll('.home-locations .home-tile')).toHaveLength(4);
   expect(screen.queryByText(/Published Surin community/)).toBeNull();
   expect(screen.getByRole('link', { name: /Surin/ })).toHaveAttribute('href', '/area/surin');
 });
@@ -179,7 +179,7 @@ it.each([
   state.categories = [{ id: 'flowers', labelEn: 'Flowers', labelRu: 'Цветы', services: [] }];
   show();
   expect(screen.getByText(benefit)).toBeVisible();
-  expect(document.querySelector('.home-service-category-card a')).toHaveAttribute('href', '/flowers');
+  expect(document.querySelector('.home-services .home-tile a')).toHaveAttribute('href', '/flowers');
   expect(screen.queryByText(/available|confirmed|instant/i)).toBeNull();
 });
 
@@ -197,7 +197,7 @@ it.each(['empty', 'loading', 'error', 'fallback'])('keeps explicit flower/yacht 
   render(<MemoryRouter><HomeServiceGallery /></MemoryRouter>);
   expect(screen.getByRole('link', { name: 'Flower catalogue' })).toHaveAttribute('href', '/flowers');
   expect(screen.getByRole('link', { name: 'Yacht catalogue' })).toHaveAttribute('href', '/yachts');
-  expect(document.querySelector('.home-service-category-card')).toBeNull();
+  expect(document.querySelector('.home-services .home-tile')).toBeNull();
 });
 
 
