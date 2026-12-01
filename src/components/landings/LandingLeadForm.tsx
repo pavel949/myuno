@@ -111,8 +111,7 @@ export function LandingLeadForm(props: LandingLeadFormProps) {
   const t = (p: LangValues) => pickLang(language, p);
   const pendingRef = useRef(false);
   const [localPending, setLocalPending] = useState(false);
-  const [submitError, setSubmitError] = useState<LangValues | null>(null);
-  const [recoveryRequired, setRecoveryRequired] = useState(false);
+  const [submitError, setSubmitError] = useState<{ scope: string; copy: LangValues; requiresReconciliation: boolean } | null>(null);
 
   const { user } = useAuth();
   const capitalMutation = useCapitalIntroRequest();
@@ -128,6 +127,10 @@ export function LandingLeadForm(props: LandingLeadFormProps) {
   const [submitted, setSubmitted] = useState(false);
   const [receiptId, setReceiptId] = useState<string | null>(null);
 
+  // Presentation state is actor/context-bound; the shared intake helper remains retry authority.
+  const errorScope = JSON.stringify([variant, entryPoint, contextMetadata?.project_id, contextMetadata?.unit_id, contextMetadata?.property_id, contextMetadata?.intent, requestContext?.intent, user?.id]);
+  const currentError = submitError?.scope === errorScope ? submitError : null;
+  const recoveryRequired = currentError?.requiresReconciliation === true;
   const isPending = localPending || capitalMutation.isPending || submitLead.isPending;
   const canSubmit = name.trim().length > 0 && phone.trim().length > 0 && !isPending && !recoveryRequired;
 
@@ -173,10 +176,9 @@ export function LandingLeadForm(props: LandingLeadFormProps) {
     } catch (cause) {
       onSubmitStateChange?.('idle');
       if (variant === 'universal') {
-        setSubmitError(consultationIntakeErrorCopy(cause));
-        setRecoveryRequired(consultationIntakeRequiresReconciliation(cause));
+        setSubmitError({ scope: errorScope, copy: consultationIntakeErrorCopy(cause), requiresReconciliation: consultationIntakeRequiresReconciliation(cause) });
       } else {
-        setSubmitError({ ru: 'Сохранение заявки не подтверждено. Проверьте соединение перед повторной отправкой.', en: 'Request saving was not confirmed. Check your connection before submitting again.', th: 'ยังยืนยันการบันทึกคำขอไม่ได้ โปรดตรวจสอบการเชื่อมต่อก่อนส่งอีกครั้ง' });
+        setSubmitError({ scope: errorScope, requiresReconciliation: false, copy: { ru: 'Сохранение заявки не подтверждено. Проверьте соединение перед повторной отправкой.', en: 'Request saving was not confirmed. Check your connection before submitting again.', th: 'ยังยืนยันการบันทึกคำขอไม่ได้ โปรดตรวจสอบการเชื่อมต่อก่อนส่งอีกครั้ง' } });
       }
     } finally { pendingRef.current = false; setLocalPending(false); }
   };
@@ -315,7 +317,7 @@ export function LandingLeadForm(props: LandingLeadFormProps) {
             />
           </div>
 
-          {submitError && <p role="alert">{t(submitError)}</p>}
+          {currentError && <p role="alert">{t(currentError.copy)}</p>}
           {recoveryRequired && <a href={APP_ROUTES.CONTACT} target="_blank" rel="noopener noreferrer"
             className="ds-focus inline-flex min-h-11 items-center text-primary underline underline-offset-4">
             {t({ ru: 'Связаться с командой (в новой вкладке)', en: 'Contact the team (opens a new tab)', th: 'ติดต่อทีมงาน (เปิดแท็บใหม่)' })}

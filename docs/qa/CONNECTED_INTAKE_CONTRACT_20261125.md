@@ -26,3 +26,7 @@ The full 5f905304 suite had 6210 passing and two failing cases in OffplanEnquiry
 
 ### Final recovery UX verification — 2026-12-01
 The universal shared form now uses the central reconciliation classifier and localized error copy, retains inputs, disables replay after uncertain writes, and offers the existing contact page in a new tab. Definite validation failures still permit correction; capital behavior is preserved. All 72 cases in the five focused suites passed locally, including actual off-plan and shared forms. Final current-main CI remains required.
+
+
+### Owner intent continuity
+Reconciliation UI is bound to the attempted actor and entity/intent context. A pending URL change cannot rewrite the attempted request; the same uncertain goal stays blocked. A deliberate different owner goal retains contacts and uses its existing intake scope. Definitive rejection permits correction. The shared helper remains client replay authority.

@@ -51,11 +51,11 @@ jobs:
           SOURCE_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           mkdir -p /tmp/consultation-intake-security
-          npx --no-install vitest run src/lib/consultationIntake.test.ts src/hooks/useConsultationRequests.receipt.test.tsx src/lib/searchLead.test.ts src/pages/property/__tests__/OffplanEnquiry.actual.test.tsx src/components/landings/LandingLeadForm.test.tsx --maxWorkers=1 --reporter=default --reporter=json --outputFile=/tmp/consultation-intake-security/results.json
+          npx --no-install vitest run src/lib/consultationIntake.test.ts src/hooks/useConsultationRequests.receipt.test.tsx src/lib/searchLead.test.ts src/pages/property/__tests__/OffplanEnquiry.actual.test.tsx src/components/landings/LandingLeadForm.test.tsx src/pages/owner/OwnerManagementLanding.test.tsx --maxWorkers=1 --reporter=default --reporter=json --outputFile=/tmp/consultation-intake-security/results.json
           node <<'NODE'
           const fs = require('node:fs');
           const report = JSON.parse(fs.readFileSync('/tmp/consultation-intake-security/results.json', 'utf8'));
-          if (report.success !== true || report.numTotalTests !== 72 || report.numPassedTests !== 72
+          if (report.success !== true || report.numTotalTests !== 79 || report.numPassedTests !== 79
             || report.numFailedTests !== 0 || report.numPendingTests !== 0 || (report.numTodoTests ?? 0) !== 0) {
             throw new Error('Enquiry security evidence is missing, failed or skipped');
           }
@@ -65,7 +65,7 @@ jobs:
             scope: 'Synthetic client retry, receipt acknowledgement, actor-bound recovery keys, actual newbuild form and allowlisted enquiry criteria; no server RLS or production delivery certification',
           }, null, 2));
           fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,
-            'Enquiry retry/receipt client boundaries: 72 passed; no skipped cases. Server activation and actual delivery remain unverified.\n');
+            'Enquiry retry/receipt client boundaries: 79 passed; no skipped cases. Server activation and actual delivery remain unverified.\n');
           NODE
       - name: Retain enquiry security evidence
         if: always()
