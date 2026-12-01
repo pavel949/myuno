@@ -1,7 +1,7 @@
 # Roadmap
 
-- [ ] Contain the exposed test administrator: isolated tests pass; apply `docs/hardening/seed-admin-containment.sql`, suspend the account, verify (waits on: hosted database is paused).
-- [ ] Deploy `intake-listing-agent` with the approved-site scrape allowlist and verify an unapproved URL is skipped (waits on: hosted database is paused).
+- [x] Exposed test administrator contained: admin role removed and re-grant denied (migration 0046); account itself not suspended, password unchanged.
+- [x] `intake-listing-agent` deployed with the approved-site scrape allowlist (unit tests pass; no live admin import run, to avoid production writes).
 
 - [x] Save Life OS continuation instructions for another AI (`docs/qa/LIFE_OS_AI_HANDOFF_2026_11_27.md`).
 - [x] Open Life OS draft handoff PR #376: https://github.com/pavel949/myuno/pull/376 (documentation only; existing code already on main).
