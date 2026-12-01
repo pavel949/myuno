@@ -26,7 +26,9 @@ describe('property catalogue frame ownership', () => {
 it('keeps resale context selected and does not show unrelated tabs on its UUID detail', () => {
   const view = render(<MemoryRouter initialEntries={['/property/resale']}><Routes><Route path="/property" element={<PropertyHub />}><Route path="*" element={<p>Resale route boundary</p>} /></Route></Routes></MemoryRouter>);
   expect(screen.getByRole('button', { name: 'Resale', pressed: true })).toBeVisible();
-  expect(screen.getAllByRole('button', { pressed: true })).toHaveLength(1);
+  // One marketplace and one of its sections are selected; nothing from Rent is listed.
+  expect(screen.getAllByRole('button', { pressed: true }).map(button => button.textContent)).toEqual(['Buy', 'Resale']);
+  expect(screen.queryByRole('button', { name: 'Nightly' })).not.toBeInTheDocument();
   view.unmount();
   render(<MemoryRouter initialEntries={['/property/resale/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa']}><Routes><Route path="/property" element={<PropertyHub />}><Route path="*" element={<p>Resale detail boundary</p>} /></Route></Routes></MemoryRouter>);
   expect(screen.queryByRole('group', { name: 'Property sections' })).not.toBeInTheDocument();
@@ -34,7 +36,7 @@ it('keeps resale context selected and does not show unrelated tabs on its UUID d
 
 it.each([['/property/commercial','Commercial'],['/property/land','Land'],['/property/hotels','Hotels']])('keeps the current public section visible for an anonymous visitor on %s', (path,label) => {
  render(<MemoryRouter initialEntries={[path]}><Routes><Route path="/property" element={<PropertyHub />}><Route path="*" element={<p>Public section</p>} /></Route></Routes></MemoryRouter>);
- expect(screen.getByRole('button',{name:new RegExp(label),pressed:true})).toBeVisible(); expect(screen.getAllByRole('button',{pressed:true})).toHaveLength(1);
+ expect(screen.getByRole('button',{name:new RegExp(label),pressed:true})).toBeVisible(); expect(screen.getByRole('button',{name:'Buy',pressed:true})).toBeVisible(); expect(screen.getAllByRole('button',{pressed:true})).toHaveLength(2);
 });
 it('hides unrelated menu tabs on a hotel UUID detail', () => {
  render(<MemoryRouter initialEntries={['/property/hotels/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa']}><Routes><Route path="/property" element={<PropertyHub />}><Route path="*" element={<p>Hotel detail</p>} /></Route></Routes></MemoryRouter>);

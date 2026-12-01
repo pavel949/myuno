@@ -14,6 +14,7 @@
  * second. Re-exports legacy items from `navConfig.ts` for backward compatibility
  * during the migration window.
  */
+import { propertyMarket } from '@/lib/real-estate/propertyMarkets';
 import {
   // primary
   Compass, ShoppingBag, User, LayoutDashboard, Building2,
@@ -64,12 +65,9 @@ export const GUEST_TOP_NAV: NavItem[] = [
 const matchesPath = (path: string, prefix: string) => path === prefix || path.startsWith(`${prefix}/`);
 
 function guestPropertyIntent(pathname: string, search: string): 'rent' | 'buy' | null {
-  const salePaths = [APP_ROUTES.PROPERTY_BUY, APP_ROUTES.OFFPLAN, '/property/resale', '/newbuilds', '/discover/buy'];
-  if (salePaths.some(path => matchesPath(pathname, path))) return 'buy';
-  if (!matchesPath(pathname, APP_ROUTES.PROPERTY) && !matchesPath(pathname, '/discover/stay')) return null;
-  const params = new URLSearchParams(search);
-  const mode = params.get('mode');
-  return mode === 'buy' || mode === 'sale' || (!mode && params.get('f.listingType') === 'sale') ? 'buy' : 'rent';
+  const market = propertyMarket(pathname, search);
+  // The mixed catalogue keeps its earlier top-menu highlight.
+  return market === 'all' ? 'rent' : market;
 }
 
 export function getActiveGuestTopNavItem(pathname: string, search = ''): NavItem | null {
