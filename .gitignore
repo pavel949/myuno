@@ -54,3 +54,7 @@ design-archive/
 
 # Generated isolated browser evidence and bundled fixtures
 /artifacts/
+
+# Local agent/plugin caches (ruflo); regenerated per session, never project content
+.claude-flow/
+.swarm/
