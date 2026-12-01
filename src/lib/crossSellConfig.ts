@@ -7,6 +7,7 @@ import {
   Hospital, Pill, Home, Scale, MapPin, PartyPopper, Smile, Brush, Bike,
   Plane, CreditCard, Baby, Wifi, Sparkles
 } from 'lucide-react';
+import { isFocusHiddenApp, isFocusModeActive, isHiddenNow } from '@/lib/focus/focusMode';
 
 export interface CrossSellLink {
   id: string;
@@ -126,8 +127,34 @@ export const CROSS_SELL_MATRIX: Record<string, CrossSellLink[]> = {
   ],
 };
 
+/**
+ * Kept-wedge links used to refill a rail when focus mode hides some of its
+ * entries, so a four-slot rail never shows a gap. Reuses links already defined
+ * in the matrix (labels, icons, copy) — first definition per id wins.
+ */
+const BACKFILL_IDS = ['yachts', 'transport', 'flowers', 'events', 'tours', 'property'] as const;
+
+function backfillLinks(): CrossSellLink[] {
+  const byId = new Map<string, CrossSellLink>();
+  for (const links of Object.values(CROSS_SELL_MATRIX)) {
+    for (const link of links) if (!byId.has(link.id)) byId.set(link.id, link);
+  }
+  return BACKFILL_IDS.map((id) => byId.get(id)).filter((l): l is CrossSellLink => Boolean(l));
+}
+
 export function getCrossSellLinks(vertical: string, maxItems = 4): CrossSellLink[] {
-  const links = CROSS_SELL_MATRIX[vertical] || [];
+  const own = CROSS_SELL_MATRIX[vertical] || [];
+  const links = own.filter((l) => !isHiddenNow(l.path));
+  if (links.length >= maxItems || links.length === own.length) return links.slice(0, maxItems);
+  // Focus mode removed entries: refill from kept wedges, never the current
+  // vertical, never a duplicate destination.
+  const seen = new Set(links.map((l) => l.path));
+  for (const extra of backfillLinks()) {
+    if (links.length >= maxItems) break;
+    if (extra.id === vertical || seen.has(extra.path) || isHiddenNow(extra.path)) continue;
+    seen.add(extra.path);
+    links.push(extra);
+  }
   return links.slice(0, maxItems);
 }
 
@@ -179,5 +206,8 @@ export const CONTEXTUAL_CROSS_SELL: Record<string, ContextualCrossSellItem[]> = 
 
 export function getContextualCrossSell(category: string | null | undefined): ContextualCrossSellItem[] {
   if (!category) return [];
-  return CONTEXTUAL_CROSS_SELL[category] || [];
+  // Items carry a vertical, not a path; verticals are plural ('restaurants'),
+  // registry ids singular ('restaurant').
+  const hidden = (v: string) => isFocusModeActive() && (isFocusHiddenApp(v) || isFocusHiddenApp(v.replace(/s$/, '')));
+  return (CONTEXTUAL_CROSS_SELL[category] || []).filter((item) => !hidden(item.vertical));
 }
