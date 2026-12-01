@@ -1,6 +1,7 @@
 /**
  * CatalogCard — Unified vertical grid card for ALL catalog/listing pages.
  * 
+ * One bordered surface for every marketplace catalogue (image, then text).
  * Replaces inline card implementations in Yachts, Experiences, Flowers,
  * Pets, Restaurants. Provides a consistent Airbnb-style card with:
  * - Configurable aspect ratio (4:3, 3:4, 1:1)
@@ -15,7 +16,6 @@ import React, { memo } from 'react';
 import { Link } from 'react-router-dom';
 import { Star, MapPin, LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { Badge } from '@/components/ui/badge';
 import { OptimizedImage } from '@/components/ui/optimized-image';
 import { useCurrency } from '@/contexts/CurrencyContext';
 import { PLACEHOLDER_IMAGES } from '@/lib/config/placeholders';
@@ -97,11 +97,11 @@ export const CatalogCard = memo(function CatalogCard({
   const { language } = useLanguage();
   const dims = ASPECT_DIMENSIONS[aspectRatio];
 
-  const cardClassName = cn('group block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2', (href || onClick) && 'cursor-pointer', className);
+  const cardClassName = cn('group block min-w-0 overflow-hidden border border-border bg-card transition-colors hover:border-primary/45 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2', (href || onClick) && 'cursor-pointer', className);
   const content = <>
 
       {/* Image */}
-      <div className={cn("relative rounded-none overflow-hidden mb-2", ASPECT_MAP[aspectRatio])}>
+      <div className={cn("relative rounded-none overflow-hidden", ASPECT_MAP[aspectRatio])}>
         <OptimizedImage
           src={image || PLACEHOLDER_IMAGES.service}
           alt={title}
@@ -109,6 +109,7 @@ export const CatalogCard = memo(function CatalogCard({
           height={dims.height}
           className="w-full h-full transition-transform duration-300"
           quality={80}
+          fallback="/placeholder.svg"
         />
 
         {/* Top-left badges (max 2 to avoid overflow). Pill style matches
@@ -147,17 +148,14 @@ export const CatalogCard = memo(function CatalogCard({
 
         {/* Social proof bottom overlay */}
         {socialProof && (
-          <div className="absolute bottom-2 left-2 right-2">
-            <Badge className="bg-background/90 text-foreground text-[9px] border-0 w-full justify-center">
-              <Star className="w-2.5 h-2.5 mr-0.5 text-warning" />
-              {socialProof}
-            </Badge>
-          </div>
+          <span className="absolute bottom-2 left-2 inline-flex max-w-[calc(100%-1rem)] items-center bg-background/95 px-2 py-1 text-[11px] font-medium leading-none text-foreground">
+            <span className="truncate">{socialProof}</span>
+          </span>
         )}
       </div>
 
       {/* Content */}
-      <div className="space-y-0.5">
+      <div className="space-y-1 p-2.5 sm:p-3 md:px-4 md:pb-4">
         {/* Meta row: rating + meta items */}
         {(rating !== undefined || (meta && meta.length > 0)) && (
           <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
@@ -186,7 +184,7 @@ export const CatalogCard = memo(function CatalogCard({
         )}
 
         {/* Title */}
-        <h3 className="font-semibold text-sm leading-tight line-clamp-2 text-foreground">{title}</h3>
+        <h3 className="font-display text-sm font-semibold leading-snug line-clamp-2 text-foreground sm:text-base">{title}</h3>
         {autoTranslatedFrom && (
           <AutoTranslatedBadge
             sourceLang={autoTranslatedFrom}

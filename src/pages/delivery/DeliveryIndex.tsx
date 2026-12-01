@@ -6,6 +6,7 @@ import {
   Zap, ArrowRight, Box, ShoppingBag, FileText
 } from 'lucide-react';
 import { MiniAppLayout } from '@/components/miniapp/MiniAppLayout';
+import { MARKETPLACE_CARD_GRID } from '@/design-system/ecosystemLayout';
 import { CatalogCard } from '@/components/miniapp/CatalogCard';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Button } from '@/components/ui/button';
@@ -161,7 +162,7 @@ export default function DeliveryIndex() {
         <h2 className="text-lg font-semibold font-display mb-3">
           {language === 'ru' ? 'Тип доставки' : 'Delivery Type'}
         </h2>
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-5">
+        <div className={MARKETPLACE_CARD_GRID}>
           {deliveryTypes.map((type) => {
             const Icon = type.icon;
             return (
@@ -201,7 +202,7 @@ export default function DeliveryIndex() {
         <h2 className="text-lg font-semibold font-display mb-3">
           {language === 'ru' ? 'Популярные услуги' : 'Popular Services'}
         </h2>
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+        <div className={MARKETPLACE_CARD_GRID}>
           {popularServices.map((service) => (
             <CatalogCard
               key={service.id}

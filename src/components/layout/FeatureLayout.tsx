@@ -7,7 +7,7 @@
  * - `landing` — gradient hero + optional WhatsApp CTA (legacy `LandingLayout`)
  */
 import React, { ReactNode, useCallback, useEffect, useState } from 'react';
-import { LucideIcon, ShoppingCart, MapIcon, SlidersHorizontal, MessageCircle, LayoutGrid, MapPin, AlertCircle } from 'lucide-react';
+import { LucideIcon, ShoppingCart, MapIcon, SlidersHorizontal, MessageCircle, LayoutGrid, MapPin, AlertCircle, Info } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { AppLayout } from '@/components/layout/AppLayout';
@@ -56,7 +56,29 @@ export interface QuickFilterSection {
   options: QuickFilterOption[];
 }
 
+/** Standard catalogue introduction: the same place and look in every vertical. */
+export interface CatalogIntro {
+  eyebrow?: string;
+  title: string;
+  description?: string;
+  /** What still needs confirmation (availability, price, time). */
+  note?: string;
+}
+
+export interface CatalogSortOption {
+  id: string;
+  labelEn: string;
+  labelRu: string;
+  labelTh?: string;
+  disabled?: boolean;
+}
+
 export interface MiniAppLayoutProps {
+  catalogIntro?: CatalogIntro;
+  /** One sort control for every catalogue; the page owns the value and ordering. */
+  sortOptions?: CatalogSortOption[];
+  sortValue?: string;
+  onSortChange?: (id: string) => void;
   /** Optional overview-only masthead; standard catalogue controls stay in the same flow. */
   marketplaceIntro?: ReactNode;
   title: string;
@@ -151,6 +173,10 @@ function MiniappMode({
   heroGradientTo = 'to-background',
   showHero = false,
   marketplaceIntro,
+  catalogIntro,
+  sortOptions,
+  sortValue,
+  onSortChange,
   searchValue = '',
   onSearchChange,
   searchPlaceholder,
@@ -352,6 +378,8 @@ function MiniappMode({
   const hasQuickFilters = quickFilters.length > 0 && onFilterChange && showQuickFiltersInSubHeader;
   const hasCategories = showCategories && categoryItems.length > 0 && onCategoryChange;
   const hasStickySubHeader = stickySubHeader || hasQuickFilters || hasCategories;
+  const frame = pageWidth === 'default' ? ECOSYSTEM_PAGE_CONTAINER : PUBLIC_CONTENT_LAYOUT[pageWidth];
+  const hasSort = Boolean(sortOptions?.length && onSortChange);
 
   return (
     <AppLayout usePageContainer={false} showBottomNav={showBottomNav} showHeader className="max-w-full min-w-0">
@@ -390,19 +418,21 @@ function MiniappMode({
 
         {hasStickySubHeader && (
           <div className="bg-background border-b border-border/30">
+            {/* Chips and page-owned controls share the gutters of the listing below. */}
+            <div className={frame}>
             {hasCategories && (
               <UnifiedFilterRibbon
                 items={categoryItems}
                 activeId={selectedCategory}
                 onSelect={onCategoryChange}
-                className="px-4 py-2 border-0"
+                className="-mx-3 border-0 bg-transparent"
               />
             )}
 
             {stickySubHeader}
 
             {!stickySubHeader && !hasCategories && hasQuickFilters && (
-              <div className="px-4 py-2">
+              <div className="py-2">
                 <FilterChipGroup scrollable>
                   {quickFilters.flatMap((section) =>
                     section.options.map((opt) => {
@@ -424,13 +454,14 @@ function MiniappMode({
                 </FilterChipGroup>
               </div>
             )}
+            </div>
           </div>
         )}
       </div>
 
       <div
         className={cn(
-          pageWidth === 'default' ? ECOSYSTEM_PAGE_CONTAINER : PUBLIC_CONTENT_LAYOUT[pageWidth],
+          frame,
           'pb-4 md:pb-8',
           ECOSYSTEM_MAIN_SPACING,
           showBottomNav && 'pb-24 md:pb-8',
@@ -447,6 +478,24 @@ function MiniappMode({
             gradientVia={heroGradientVia}
             gradientTo={heroGradientTo}
           />
+        )}
+
+        {catalogIntro && (
+          <section className="py-2" aria-label={catalogIntro.title}>
+            <p className="text-xs font-semibold uppercase tracking-widest text-accent">
+              {catalogIntro.eyebrow ?? `myUNO · ${pickLang(language, { ru: 'Пхукет', en: 'Phuket', th: 'ภูเก็ต' })}`}
+            </p>
+            <h2 className="mt-2 font-display text-2xl sm:text-3xl">{catalogIntro.title}</h2>
+            {catalogIntro.description && (
+              <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted-foreground">{catalogIntro.description}</p>
+            )}
+            {catalogIntro.note && (
+              <p className="mt-3 flex max-w-3xl items-start gap-2 text-sm text-muted-foreground">
+                <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                {catalogIntro.note}
+              </p>
+            )}
+          </section>
         )}
 
         {quickFilters.length > 0 && onFilterChange && hasCategories && (
@@ -495,12 +544,38 @@ function MiniappMode({
             Mounted here so every miniapp catalog inherits it without per-page wiring. */}
         <PersonaFilterChip />
 
-        {resultsCount !== undefined && (
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold">{resultsLabel || t('booking.results')}</h2>
-            <span className="text-sm text-muted-foreground">
-              {resultsCount} {t('booking.found')}
-            </span>
+        {(resultsCount !== undefined || hasSort) && (
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex min-w-0 items-baseline gap-2">
+              {resultsCount !== undefined && (
+                <h2 className="font-display text-lg font-semibold">{resultsLabel || t('booking.results')}</h2>
+              )}
+              {/* The header subtitle already states the count; never show it twice. */}
+              {resultsCount !== undefined && !subtitle && (
+                <span className="text-sm text-muted-foreground">
+                  {resultsCount} {t('booking.found')}
+                </span>
+              )}
+            </div>
+            {hasSort && (
+              <label className="ml-auto flex items-center gap-2 text-sm text-muted-foreground">
+                <span className="hidden sm:inline" aria-hidden="true">
+                  {pickLang(language, { ru: 'Сортировка', en: 'Sort by', th: 'เรียงลำดับ' })}
+                </span>
+                <select
+                  aria-label={pickLang(language, { ru: 'Сортировка', en: 'Sort by', th: 'เรียงลำดับ' })}
+                  value={sortValue}
+                  onChange={(event) => onSortChange?.(event.target.value)}
+                  className="min-h-11 max-w-[14rem] border border-border bg-background px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  {sortOptions?.map((option) => (
+                    <option key={option.id} value={option.id} disabled={option.disabled}>
+                      {pickLang(language, { ru: option.labelRu, en: option.labelEn, th: option.labelTh })}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
           </div>
         )}
 

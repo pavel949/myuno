@@ -8,6 +8,7 @@ import { Stethoscope, Phone, ShieldAlert } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useClinics } from '@/hooks/useClinics';
 import { MiniAppLayout } from '@/components/miniapp/MiniAppLayout';
+import { MARKETPLACE_CARD_GRID } from '@/design-system/ecosystemLayout';
 import { CatalogCard } from '@/components/miniapp/CatalogCard';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -146,26 +147,14 @@ export default function MedicalIndex() {
       resultsCount={filteredAndSorted.length}
       resultsLabel={isRu ? 'Клиники' : 'Clinics'}
       quickActions={emergencyBanner}
-      stickySubHeader={
-        <div className="px-4 py-2 flex items-center justify-end">
-          <select
-            value={sortBy}
-            onChange={e => setSortBy(e.target.value)}
-            className="text-[11px] font-medium bg-secondary border border-border rounded-full px-2.5 py-1.5 outline-none cursor-pointer"
-          >
-            {SORT_OPTIONS.map(opt => (
-              <option key={opt.id} value={opt.id}>
-                {isRu ? opt.labelRu : opt.labelEn}
-              </option>
-            ))}
-          </select>
-        </div>
-      }
+      sortOptions={SORT_OPTIONS}
+      sortValue={sortBy}
+      onSortChange={setSortBy}
     >
       <VerticalContextBanner verticalId="medical" />
 
       {isLoading ? (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+        <div className={MARKETPLACE_CARD_GRID}>
           {Array.from({ length: 8 }).map((_, i) => (
             <div key={i} className="space-y-2">
               <Skeleton className="aspect-[4/3] rounded-none" />
@@ -181,7 +170,7 @@ export default function MedicalIndex() {
           description={isRu ? 'Попробуйте изменить фильтры' : 'Try adjusting your filters'}
         />
       ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+        <div className={MARKETPLACE_CARD_GRID}>
           {filteredAndSorted.map(clinic => {
             const openNow = isClinicOpen(
               (clinic.working_hours as Record<string, string>) || {},

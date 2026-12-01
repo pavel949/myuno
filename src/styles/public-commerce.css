@@ -35,17 +35,6 @@
   flex-wrap: wrap;
   column-gap: 1rem;
 }
-.public-commerce-catalog-card {
-  min-width: 0;
-  overflow: hidden;
-  border: 1px solid hsl(var(--border));
-  background: hsl(var(--card));
-  transition: border-color 150ms ease;
-}
-.public-commerce-catalog-card:hover { border-color: hsl(var(--primary) / .45); }
-.public-commerce-catalog-card > div:last-child { padding: .75rem 1rem 1rem; }
-.public-commerce-catalog-card h3 { font-size: 1.125rem; line-height: 1.35; }
-.public-commerce-catalog-card img { object-fit: cover; }
 .public-commerce-form-header > div,
 .public-commerce-form { width: 100%; max-width: var(--layout-width-form); margin-inline: auto; }
 .public-commerce-form { padding-block: 1.5rem; }
@@ -67,9 +56,6 @@
   .public-commerce-form { padding: 2rem; }
   .public-commerce--services > section { margin-top: 2.5rem; }
   .public-commerce--market { margin-block: 3rem; padding: 3rem; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .public-commerce-catalog-card { transition: none; }
 }
 
 /* Property journey: shared canonical widths, quiet surfaces and readable cards. */

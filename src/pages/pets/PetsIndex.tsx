@@ -7,6 +7,7 @@ import { PawPrint } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useCurrency } from '@/contexts/CurrencyContext';
 import { usePetServices } from '@/hooks/usePetServices';
+import { MARKETPLACE_CARD_GRID } from '@/design-system/ecosystemLayout';
 import { MiniAppLayout, CatalogCard } from '@/components/miniapp';
 import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState } from '@/components/uno/EmptyState';
@@ -63,7 +64,7 @@ export default function PetsIndex() {
     >
       <PersonaFilterChip className="mb-3" />
       {isLoading ? (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+        <div className={MARKETPLACE_CARD_GRID}>
           {Array.from({ length: 8 }).map((_, i) => (
             <div key={i} className="space-y-2">
               <Skeleton className="aspect-[4/3] rounded-none" />
@@ -79,7 +80,7 @@ export default function PetsIndex() {
           description={isRu ? 'Попробуйте изменить фильтры' : 'Try adjusting your filters'}
         />
       ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+        <div className={MARKETPLACE_CARD_GRID}>
           {filteredServices.map(service => (
             <CatalogCard key={service.id} {...mapPetServiceToCatalogCard(service, language, navigate, formatPrice)} />
           ))}

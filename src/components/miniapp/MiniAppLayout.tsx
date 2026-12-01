@@ -4,7 +4,7 @@
  */
 import { FeatureLayout, type MiniAppLayoutProps } from '@/components/layout/FeatureLayout';
 
-export type { MiniAppCategory, QuickFilterOption, QuickFilterSection, MiniAppLayoutProps } from '@/components/layout/FeatureLayout';
+export type { CatalogIntro, CatalogSortOption, MiniAppCategory, QuickFilterOption, QuickFilterSection, MiniAppLayoutProps } from '@/components/layout/FeatureLayout';
 
 export function MiniAppLayout(props: MiniAppLayoutProps) {
   return <FeatureLayout mode="miniapp" {...props} />;
