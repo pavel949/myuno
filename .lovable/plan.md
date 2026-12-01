@@ -4,8 +4,7 @@
 
 - Code of every `/discover*` page, its data hooks and link builders.
 - The pages opened in a browser at 1219px and 384px (guest, Russian): `/discover`, `/discover/situations`, `/discover/live`, `/discover/services`, `/discover/family`, two unknown addresses, `/navigator`, `/life`.
-- Code of the filter and search controls in every marketplace catalogue.
-- Read-only queries on the shared lists and on the district values stored in records.
+- Filter and search code of every marketplace catalogue, plus read-only queries on the shared lists and stored district values.
 
 Not checked: signed-in views, Thai and English rendering, catalogues hidden from guests.
 
@@ -133,4 +132,4 @@ A test that fails when a catalogue page declares a local district, cuisine or pr
 - Filter values written to the address stay as shared keys; the matcher converts to the stored text when querying, so no data change is required for Steps 4–5.
 - Life OS changes stay in `src/components/navigation/v3`, `src/pages/discover`, `src/lib/lifeos`, `src/lib/navigation`; titles and order stay in `life_situations` per the existing folder rule.
 - No migrations, no edge function changes, no production writes in Steps 1–6.
-- Checks: unit tests per step, link registry test, browser pass at 384px and 1280px on each changed page.
+- Checks: unit tests per step and a browser pass at 384px and 1280px.
