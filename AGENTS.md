@@ -31,7 +31,6 @@
 - Version prebuild and Vite emission share `scripts/build-identity.mjs`; emit only verified commit/branch metadata, never label an unknown or review build as main.
 - Vite, Vitest and isolated overlay fixtures use `scripts/radix-overlay-resolution.mjs` for one Radix layer/focus registry; duplicate transitive copies otherwise dismiss parent windows on child Escape and compete for focus.
 - Additive RPC contracts missing from managed generated types use narrow, named wrappers around the existing client; never regenerate by hand, create another client or replace runtime authority with a type cast.
-- Public-home navigation tiles (service categories, areas, start paths) use one icon treatment; photographs appear only on cards backed by a stored record image, so illustrative art never mixes with or implies supply. Request bands and rail request cards open the existing concierge sheet and promise no response time, price or availability.
 - Convergence/audit docs are evidence, not permanent normative authority. Promote accepted durable rules into PROJECT.md / AGENTS.md / canonical docs.
 
 - Accepted quote snapshots may preserve historical agreed commercial state without becoming competing canonical truth.
