@@ -116,3 +116,20 @@ describe('LifeOS entity navigation boundary', () => {
     }
   });
 });
+
+describe('route integrity fixes (audit 2026-12-01)', () => {
+  it('opens airport service cards on the Fast Track page, never a per-record transfer URL', async () => {
+    const { resolveEntityDestination } = await import('@/lib/config/entityTypes');
+    expect(resolveEntityDestination('airport_service', 'abc')).toEqual({ status: 'resolved', href: '/transport/fast-track' });
+  });
+  it('sends relocation and resident signals to the relocation page', async () => {
+    const { SIGNAL_ROUTE } = await import('@/lib/roleBlend');
+    expect(SIGNAL_ROUTE.relocation).toBe('/relocate');
+    expect(SIGNAL_ROUTE.resident).toBe('/relocate');
+  });
+  it('links ClearView search to the mounted page', async () => {
+    const mod = await import('@/lib/search/navigationIndex');
+    const targets = Object.values(mod).flatMap(v => Array.isArray(v) ? v : []) as { id?: string; path?: string }[];
+    expect(targets.find(t => t.id === 'nav-clearview')?.path).toBe('/property/clearview');
+  });
+});

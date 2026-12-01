@@ -306,7 +306,9 @@ export const ENTITY_TYPES: Record<string, EntityTypeDefinition> = {
   airport_service: {
     type: 'airport_service',
     icon: Package,
-    route: '/transport/airport-transfer',
+    // Airport services have no per-record page; cards open the Fast Track request page.
+    route: '/transport/fast-track',
+    detailRoute: null,
     labelEn: 'Fast Track',
     labelRu: 'Фаст-трек',
     pluralEn: 'Airport Services',
