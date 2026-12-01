@@ -23,6 +23,9 @@ export function mountedRoutes() {
     if (ts.isStringLiteral(node)) return node.text;
     if (ts.isPropertyAccessExpression(node) && node.expression.getText() === 'APP_ROUTES') return routes[node.name.text];
     if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression) && node.expression.expression.getText() === 'APP_ROUTES') return routes[node.expression.name.text](...node.arguments.map(argument => ts.isStringLiteral(argument) ? argument.text : ':id'));
+    if (ts.isNoSubstitutionTemplateLiteral(node)) return node.text;
+    // Template paths: APP_ROUTES spans resolve to their value, any other span is a dynamic segment.
+    if (ts.isTemplateExpression(node)) return node.head.text + node.templateSpans.map(span => (value(span.expression) ?? ':id') + span.literal.text).join('');
     return undefined;
   };
   const walk = (node, parent, source, ancestors = []) => {

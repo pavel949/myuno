@@ -232,6 +232,11 @@ export default function RelocateLandingPage() {
             {t ? 'Районы для жизни' : 'Neighbourhood guide'}
           </Link>
         </Button>
+        <Button asChild variant="outline" className="flex-1 gap-2 rounded-none">
+          <Link to="/discover/relocation">
+            {t ? 'Визы, банки и документы' : 'Visas, banking and documents'}
+          </Link>
+        </Button>
       </div>
 
       <StepByStepNav

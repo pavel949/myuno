@@ -59,6 +59,11 @@ describe('situation destinations', () => {
     expect(isSituationLandingOverride('arrival')).toBe(false);
   });
 
+  it('opens the relocation page for the relocation situation', () => {
+    expect(buildSituationListUrl('relocation')).toBe('/relocate');
+    expect(buildSituationListUrl('arrival')).not.toContain('relocate');
+  });
+
   it('builds discover and map URLs from the identical filter state', () => {
     const filter = { query: 'visa', situation: 'visa_extension' };
     const search = buildSituationFilterSearch(filter);

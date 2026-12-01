@@ -17,6 +17,9 @@ export const SITUATION_LANDING_OVERRIDES: Record<string, string> = {
   developer: APP_ROUTES.FOR_REAL_ESTATE_DEVELOPERS,        // /for-developers
   management_company: APP_ROUTES.FOR_MANAGEMENT_COMPANIES, // /for-management-companies
   vendor_onboarding: APP_ROUTES.VENDOR_JOIN,               // /vendor/join
+  // One relocation entry: every "Переезд" situation link opens the relocation
+  // page; its visa/bank/document catalogue stays linked from that page.
+  relocation: APP_ROUTES.RELOCATE,                         // /relocate
 };
 
 // URL generation lives in `situationUrls.ts` (`buildSituationListUrl`) — the single

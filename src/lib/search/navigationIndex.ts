@@ -212,7 +212,7 @@ const MANAGE: NavTarget[] = [
   { id: 'nav-owner-tasks', titleRu: 'Задачи и операции', titleEn: 'Tasks & Operations', path: '/mc/tasks',
     keywords: ['задачи', 'tasks', 'операции', 'operations', 'клининг задачи'], cluster: 'manage',
     requiresRole: ['owner', 'mc'], weight: 6 },
-  { id: 'nav-mc-crm', titleRu: 'CRM · контакты и сделки', titleEn: 'CRM · Contacts & Deals', path: '/mc/crm',
+  { id: 'nav-mc-crm', titleRu: 'CRM · контакты и сделки', titleEn: 'CRM · Contacts & Deals', path: '/mc/crm-dashboard',
     keywords: ['crm', 'контакты', 'contacts', 'сделки', 'deals', 'лиды', 'leads'], cluster: 'manage',
     requiresRole: ['mc', 'admin'], weight: 7 },
   { id: 'nav-mc-team', titleRu: 'Команда', titleEn: 'Team', path: '/mc/team',
@@ -251,7 +251,7 @@ const ME: NavTarget[] = [
 const ADMIN: NavTarget[] = [
   { id: 'nav-admin', titleRu: 'Админ-панель', titleEn: 'Admin', path: '/admin',
     keywords: ['админ', 'admin', 'панель'], cluster: 'admin', requiresRole: ['admin'], weight: 5 },
-  { id: 'nav-admin-ai', titleRu: 'AI · агенты и знания', titleEn: 'AI · Agents & Knowledge', path: '/admin/ai',
+  { id: 'nav-admin-ai', titleRu: 'AI · агенты и знания', titleEn: 'AI · Agents & Knowledge', path: '/admin/ai-agents',
     keywords: ['ai', 'агенты', 'agents', 'knowledge'], cluster: 'admin', requiresRole: ['admin'], weight: 4 },
 ];
 
