@@ -461,6 +461,16 @@ body {
 
 /* ═══ MICRO-INTERACTIONS ═══ */
 @layer components {
+  /* "Post a listing" form column: shared dialog measure and page gutter. */
+  .listing-wizard-body {
+    width: 100%;
+    max-width: var(--dialog-max-width);
+    margin-inline: auto;
+    padding-inline: var(--layout-gutter);
+  }
+}
+
+@layer components {
   /* Card press effect */
   .card-interactive:active,
   .card-content:active {

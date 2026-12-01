@@ -2,6 +2,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { typedFrom } from '@/lib/untypedTables';
 import { LEAD_STATUS_BUCKETS, LEAD_STATUS_NEW, type InboxStatusBucket } from '@/config/leadStatus';
 import { APP_ROUTES } from '@/lib/config/routes';
+import { listingApplicationSummary } from '@/lib/listing/listingApplicationPayload';
 
 export type InboxSource = 'partner_applications' | 'listing_applications' | 'consultation_requests' | 'nb_leads' | 'property_inquiries' | 'help_requests' | 'service_orders';
 
@@ -24,16 +25,19 @@ export function inboxRequestHref(source: InboxSource, id: string) {
 // admin route remain authoritative; an ID is only a selection, never a grant.
 export const INBOX_DETAIL_FIELDS: Record<InboxSource, readonly (readonly [string, string, string])[]> = {
   partner_applications: [['business_name', 'Business', 'Компания'], ['contact_name', 'Contact', 'Контактное лицо'], ['contact_email', 'Email', 'Email'], ['contact_phone', 'Phone', 'Телефон'], ['business_category', 'Category', 'Категория'], ['business_description', 'Description', 'Описание'], ['notes', 'Notes', 'Заметки']],
-  listing_applications: [['applicant_name', 'Name', 'Имя'], ['applicant_email', 'Email', 'Email'], ['applicant_phone', 'Phone', 'Телефон'], ['listing_type', 'Listing type', 'Тип объявления'], ['property_type', 'Property type', 'Тип жилья'], ['service_category', 'Service category', 'Категория услуги'], ['product_category', 'Product category', 'Категория товара'], ['city', 'City', 'Город'], ['address', 'Address', 'Адрес'], ['admin_notes', 'Notes', 'Заметки'], ['rejection_reason', 'Rejection reason', 'Причина отклонения']],
+  listing_applications: [['applicant_name', 'Name', 'Имя'], ['applicant_email', 'Email', 'Email'], ['applicant_phone', 'Phone', 'Телефон'], ['listing_type', 'Listing type', 'Тип объявления'], ['property_type', 'Property type', 'Тип жилья'], ['service_category', 'Service category', 'Категория услуги'], ['product_category', 'Product category', 'Категория товара'], ['draft:offer', 'Offer', 'Что размещают'], ['draft:title', 'Title', 'Название'], ['draft:group_key', 'Service group', 'Раздел услуг'], ['draft:category_key', 'Category', 'Категория'], ['draft:subcategory_key', 'Subcategory', 'Подкатегория'], ['estimated_price', 'Price', 'Цена'], ['currency', 'Currency', 'Валюта'], ['draft:price_unit', 'Price unit', 'Единица цены'], ['city', 'City', 'Город'], ['district', 'District', 'Район'], ['draft:districts_served', 'Districts served', 'Районы работы'], ['draft:departure_point', 'Departure point', 'Место отправления'], ['address', 'Address', 'Адрес'], ['admin_notes', 'Notes', 'Заметки'], ['rejection_reason', 'Rejection reason', 'Причина отклонения']],
   consultation_requests: [['name', 'Name', 'Имя'], ['email', 'Email', 'Email'], ['phone', 'Phone', 'Телефон'], ['request_type', 'Request type', 'Тип обращения'], ['vertical_id', 'Service', 'Направление'], ['notes', 'Client notes', 'Пожелания клиента'], ['admin_notes', 'Admin notes', 'Внутренние заметки']],
   nb_leads: [['full_name', 'Name', 'Имя'], ['email', 'Email', 'Email'], ['phone', 'Phone', 'Телефон'], ['project_id', 'Project ID', 'ID проекта'], ['source', 'Source', 'Источник'], ['message', 'Message', 'Сообщение']],
   help_requests: [['subject', 'Subject', 'Тема'], ['topic', 'Category', 'Категория'], ['urgency', 'Urgency', 'Срочность'], ['message', 'Message', 'Сообщение'], ['contact_email', 'Customer email', 'Email клиента'], ['contact_phone', 'Customer phone', 'Телефон клиента'], ['preferred_channel', 'Preferred channel', 'Канал связи'], ['language', 'Language', 'Язык'], ['source_page', 'Source page', 'Страница'], ['source_route', 'Source route', 'Маршрут']],
   service_orders: [['order_number', 'Reference', 'Номер'], ['service_name', 'Service', 'Услуга'], ['scheduled_at', 'Requested time', 'Запрошенное время'], ['guest_name', 'Customer', 'Клиент'], ['guest_phone', 'Customer phone', 'Телефон клиента'], ['notes', 'Request details', 'Детали заявки']],
   property_inquiries: [['name', 'Name', 'Имя'], ['email', 'Email', 'Email'], ['phone', 'Phone', 'Телефон'], ['property_id', 'Property ID', 'ID объекта'], ['check_in', 'Check-in', 'Заезд'], ['check_out', 'Check-out', 'Выезд'], ['guests', 'Guests', 'Гости'], ['message', 'Message', 'Сообщение']],
 };
+const DRAFT_FIELD_PREFIX = 'draft:';
 export async function fetchInboxRequest(source: InboxSource, id: string): Promise<Record<string, unknown> | null> {
   if (!isInboxSource(source) || !isInboxRequestId(id)) throw new Error('Invalid request selection');
-  const fields = ['id', 'status', 'created_at', ...INBOX_DETAIL_FIELDS[source].map(([field]) => field)];
+  // `draft:*` entries are answers read from the saved application, not columns.
+  const fields = ['id', 'status', 'created_at', ...INBOX_DETAIL_FIELDS[source].map(([field]) => field).filter(field => !field.startsWith(DRAFT_FIELD_PREFIX))];
+  if (source === 'listing_applications') fields.push('draft_data');
   if (source === 'consultation_requests') fields.push('vertical_metadata');
   if (source === 'service_orders') fields.push('service_type');
   const query = source === 'help_requests'
@@ -46,7 +50,11 @@ export async function fetchInboxRequest(source: InboxSource, id: string): Promis
   if (record === null) return null;
   if (typeof record !== 'object' || Array.isArray(record) || !('id' in record) || record.id !== id) throw new Error('Request identity mismatch');
   if (source === 'service_orders' && (!('service_type' in record) || record.service_type !== MARKETPLACE_SERVICE_TYPE)) throw new Error('Request type mismatch');
-  return record as Record<string, unknown>;
+  const row = record as Record<string, unknown>;
+  if (source !== 'listing_applications') return row;
+  const { draft_data: draftData, ...columns } = row;
+  const answers = Object.fromEntries(Object.entries(listingApplicationSummary(draftData)).map(([key, value]) => [DRAFT_FIELD_PREFIX + key, value]));
+  return { ...columns, ...answers };
 }
 
 export interface InboxItem {

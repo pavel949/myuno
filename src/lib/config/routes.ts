@@ -748,6 +748,11 @@ export function getPasswordResetRedirectUrl(): string {
   return `${window.location.origin}${APP_ROUTES.AUTH_RESET_PASSWORD}`;
 }
 
+/** "Post a listing" with one of the four offers preselected. */
+export function listingOfferHref(offer?: 'rent' | 'sale' | 'experience' | 'service') {
+  return offer ? `${APP_ROUTES.LIST_WITH_US}?offer=${offer}` : APP_ROUTES.LIST_WITH_US;
+}
+
 export function partnerOfferHref(offer: 'services' | 'experiences') {
   return `${APP_ROUTES.BECOME_PARTNER}?offer=${offer}`;
 }

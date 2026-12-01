@@ -17,6 +17,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { supabase } from '@/integrations/supabase/client';
 import { cn } from '@/lib/utils';
+import { ListingApplicationsStatus } from '@/components/listing-wizard/ListingApplicationsStatus';
 import { toast } from 'sonner';
 
 interface PartnerApplication {
@@ -129,11 +130,13 @@ const PartnerStatusPage: React.FC = () => {
     <AppLayout showHeader={false}>
     <PageContainer>
       <PageHeader
-        title={isRu ? 'Мои заявки партнёра' : 'My partner applications'}
+        title={isRu ? 'Мои заявки' : 'My applications'}
         subtitle={isRu
-          ? 'Статус модерации, история изменений и решение по каждой заявке'
-          : 'Moderation status, change history and decision for each application'}
+          ? 'Заявки на размещение объявлений и заявки компании: статус и решение по каждой'
+          : 'Listing applications and company applications: status and decision for each'}
       />
+
+      <ListingApplicationsStatus />
 
       <div className="flex items-center justify-between mb-4">
         <p className="text-sm text-muted-foreground">

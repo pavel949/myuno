@@ -1,14 +1,14 @@
 import React from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, X } from 'lucide-react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
-import { useListingApplication } from '@/hooks/useListingApplication';
-import { useLanguage } from '@/contexts/LanguageContext';
-import { useNavigate } from 'react-router-dom';
+import { LISTING_STEP_COUNT, useListingApplication } from '@/hooks/useListingApplication';
 import { APP_ROUTES } from '@/lib/config/routes';
+import { useWizardText } from './wizardText';
 
 import { ListingTypeStep } from './steps/ListingTypeStep';
+import { CategoryStep } from './steps/CategoryStep';
 import { BasicInfoStep } from './steps/BasicInfoStep';
 import { DetailsStep } from './steps/DetailsStep';
 import { PhotosStep } from './steps/PhotosStep';
@@ -17,178 +17,77 @@ import { ContactStep } from './steps/ContactStep';
 import { ReviewStep } from './steps/ReviewStep';
 import { SuccessStep } from './steps/SuccessStep';
 
-const STEPS = [
-  { id: 'type', titleEn: 'What are you listing?', titleRu: 'Что вы предлагаете?' },
-  { id: 'basic', titleEn: 'Basic info', titleRu: 'Основная информация' },
-  { id: 'details', titleEn: 'Details', titleRu: 'Детали' },
-  { id: 'photos', titleEn: 'Photos', titleRu: 'Фотографии' },
-  { id: 'pricing', titleEn: 'Pricing', titleRu: 'Цена' },
-  { id: 'contact', titleEn: 'Contact info', titleRu: 'Контакты' },
-  { id: 'review', titleEn: 'Review & Submit', titleRu: 'Проверка и отправка' },
-];
-
 export function ListingWizard() {
   const navigate = useNavigate();
-  const { language } = useLanguage();
-  const isRu = language === 'ru';
-  
+  const location = useLocation();
+  const { t } = useWizardText();
   const {
-    draft,
-    currentStep,
-    isLoading,
-    isSaving,
-    setListingType,
-    updateDraft,
-    saveDraft,
-    submitApplication,
-    nextStep,
-    prevStep,
-    goToStep,
+    draft, currentStep, isLoading, isSaving, setOffer, updateDraft, saveDraft, submitApplication, nextStep, prevStep, goToStep,
   } = useListingApplication();
-  
   const [isSubmitted, setIsSubmitted] = React.useState(false);
-  
-  const progress = ((currentStep + 1) / STEPS.length) * 100;
-  const currentStepData = STEPS[currentStep];
-  
+
+  const titles = [
+    t('Что вы хотите разместить?', 'What would you like to list?', 'คุณต้องการลงประกาศอะไร'),
+    t('Категория', 'Category', 'หมวดหมู่'),
+    t('Основные сведения', 'Basics', 'ข้อมูลหลัก'),
+    t('Детали', 'Details', 'รายละเอียด'),
+    t('Фотографии', 'Photos', 'รูปภาพ'),
+    t('Цена', 'Price', 'ราคา'),
+    t('Контакты', 'Contact', 'ข้อมูลติดต่อ'),
+    t('Проверка и отправка', 'Review and send', 'ตรวจสอบและส่ง'),
+  ];
+
   const handleSubmit = async () => {
-    const success = await submitApplication();
-    if (success) {
-      setIsSubmitted(true);
-    }
+    if (await submitApplication()) setIsSubmitted(true);
   };
-  
+
+  // Close returns to where the person came from; a direct visit has nowhere to return to and goes home.
   const handleClose = () => {
-    if (currentStep > 0 && !isSubmitted) {
-      saveDraft();
-    }
-    navigate(APP_ROUTES.LIST_WITH_US);
+    if (currentStep > 0) void saveDraft();
+    if (location.key !== 'default') navigate(-1);
+    else navigate(APP_ROUTES.HOME);
   };
-  
-  if (isSubmitted) {
-    return <SuccessStep listingType={draft.listing_type} />;
-  }
-  
-  const renderStep = () => {
-    switch (currentStep) {
-      case 0:
-        return (
-          <ListingTypeStep
-            value={draft.listing_type}
-            onChange={setListingType}
-            onNext={nextStep}
-          />
-        );
-      case 1:
-        return (
-          <BasicInfoStep
-            draft={draft}
-            onChange={updateDraft}
-            onNext={nextStep}
-            onBack={prevStep}
-          />
-        );
-      case 2:
-        return (
-          <DetailsStep
-            draft={draft}
-            onChange={updateDraft}
-            onNext={nextStep}
-            onBack={prevStep}
-          />
-        );
-      case 3:
-        return (
-          <PhotosStep
-            draft={draft}
-            onChange={updateDraft}
-            onNext={nextStep}
-            onBack={prevStep}
-          />
-        );
-      case 4:
-        return (
-          <PricingStep
-            draft={draft}
-            onChange={updateDraft}
-            onNext={nextStep}
-            onBack={prevStep}
-          />
-        );
-      case 5:
-        return (
-          <ContactStep
-            draft={draft}
-            onChange={updateDraft}
-            onNext={nextStep}
-            onBack={prevStep}
-          />
-        );
-      case 6:
-        return (
-          <ReviewStep
-            draft={draft}
-            onEdit={goToStep}
-            onSubmit={handleSubmit}
-            onBack={prevStep}
-            isLoading={isLoading}
-          />
-        );
-      default:
-        return null;
-    }
-  };
-  
+
+  if (isSubmitted) return <SuccessStep />;
+
+  const step = { draft, onChange: updateDraft, onNext: nextStep, onBack: prevStep };
+  const steps = [
+    <ListingTypeStep key="type" value={draft.offer} onChange={setOffer} onNext={nextStep} />,
+    <CategoryStep key="category" {...step} />,
+    <BasicInfoStep key="basic" {...step} />,
+    <DetailsStep key="details" {...step} />,
+    <PhotosStep key="photos" {...step} />,
+    <PricingStep key="pricing" {...step} />,
+    <ContactStep key="contact" {...step} />,
+    <ReviewStep key="review" draft={draft} onEdit={goToStep} onSubmit={handleSubmit} onBack={prevStep} isLoading={isLoading} />,
+  ];
+
   return (
-    <div className="min-h-screen bg-background flex flex-col">
-      {/* Header */}
-      <header className="sticky top-0 z-50 bg-background/95 border-b">
-        <div className="flex items-center justify-between px-4 h-14">
+    <div className="flex min-h-screen flex-col bg-background">
+      <header className="sticky top-0 z-50 border-b border-border bg-background/95">
+        <div className="flex h-14 items-center justify-between px-4">
           {currentStep > 0 ? (
-            <Button variant="ghost" size="icon" onClick={prevStep} aria-label={isRu ? 'Назад' : 'Back'}>
-              <ArrowLeft className="h-5 w-5" />
+            <Button variant="ghost" size="icon" className="size-11" onClick={prevStep} aria-label={t('Назад', 'Back', 'ย้อนกลับ')}>
+              <ArrowLeft className="size-5" aria-hidden="true" />
             </Button>
-          ) : (
-            <div className="w-10" />
-          )}
-          
-          <span className="text-sm font-medium text-muted-foreground">
-            {currentStep + 1} / {STEPS.length}
+          ) : <div className="size-11" />}
+          <span className="text-sm font-medium text-muted-foreground" aria-label={t(`Шаг ${currentStep + 1} из ${LISTING_STEP_COUNT}`, `Step ${currentStep + 1} of ${LISTING_STEP_COUNT}`, `ขั้นตอน ${currentStep + 1} จาก ${LISTING_STEP_COUNT}`)}>
+            {currentStep + 1} / {LISTING_STEP_COUNT}
           </span>
-          
-          <Button variant="ghost" size="icon" onClick={handleClose} aria-label={isRu ? 'Закрыть' : 'Close'}>
-            <X className="h-5 w-5" />
+          <Button variant="ghost" size="icon" className="size-11" onClick={handleClose} aria-label={t('Закрыть', 'Close', 'ปิด')}>
+            <X className="size-5" aria-hidden="true" />
           </Button>
         </div>
-        <Progress value={progress} className="h-1" />
+        <Progress value={((currentStep + 1) / LISTING_STEP_COUNT) * 100} className="h-1" />
       </header>
-      
-      {/* Content */}
-      <div className="flex-1 overflow-auto">
-        <div className="max-w-lg mx-auto px-4 py-6">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={currentStep}
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -20 }}
-              transition={{ duration: 0.2 }}
-            >
-              <h1 className="text-2xl font-bold mb-6">
-                {isRu ? currentStepData.titleRu : currentStepData.titleEn}
-              </h1>
-              
-              {renderStep()}
-            </motion.div>
-          </AnimatePresence>
-        </div>
-      </div>
-      
-      {/* Saving indicator */}
+
+      <main className="listing-wizard-body flex-1 py-6">
+        <h1 className="mb-6 font-display text-2xl">{titles[currentStep]}</h1>
+        {steps[currentStep]}
+      </main>
+
       {isSaving && (
-        <div className="fixed bottom-4 left-4 bg-muted px-3 py-2 rounded-none text-sm text-muted-foreground">
-          {isRu ? 'Сохранение...' : 'Saving...'}
-        </div>
+        <p role="status" className="fixed bottom-4 left-4 bg-muted px-3 py-2 text-sm text-muted-foreground">{t('Сохраняем…', 'Saving…', 'กำลังบันทึก…')}</p>
       )}
     </div>
   );

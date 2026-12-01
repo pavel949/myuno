@@ -27,8 +27,8 @@
       "sourceInstances": 3086
     },
     "Card": {
-      "directConsumerFiles": 535,
-      "sourceInstances": 1523
+      "directConsumerFiles": 533,
+      "sourceInstances": 1521
     },
     "Dialog": {
       "directConsumerFiles": 165,
@@ -55,12 +55,12 @@
       "sourceInstances": 69
     },
     "Input": {
-      "directConsumerFiles": 411,
-      "sourceInstances": 1574
+      "directConsumerFiles": 412,
+      "sourceInstances": 1569
     },
     "SelectTrigger": {
       "directConsumerFiles": 231,
-      "sourceInstances": 457
+      "sourceInstances": 454
     },
     "Sheet": {
       "directConsumerFiles": 74,
@@ -6990,7 +6990,7 @@
     },
     {
       "file": "src/components/layout/FeatureLayout.tsx",
-      "sha256": "27e35ddde74225eef458193dff8507a0a88ed5ee3b066e00a3bfcfd222ae3757",
+      "sha256": "9ebdb5a4524cf3bd6e8c46fdbf7ec334741d4452e331ee5bb5eb3b77abea5733",
       "directRouteDeclarations": [],
       "runtime": "NOTTESTED",
       "visual": "NOTTESTED",
@@ -7421,8 +7421,8 @@
       ]
     },
     {
-      "file": "src/components/listing-wizard/ListingWizard.tsx",
-      "sha256": "29e8a33d65aad3ef830de5bf0a3d157209876cc759f7b386573229eb9465089e",
+      "file": "src/components/listing-wizard/ListingApplicationsStatus.tsx",
+      "sha256": "5d016378b269748c825008cd77508f38c40d780a653da748f9167785be76a574",
       "directRouteDeclarations": [],
       "runtime": "NOTTESTED",
       "visual": "NOTTESTED",
@@ -7432,15 +7432,33 @@
           "source": "@/components/ui/button",
           "instances": 2,
           "lines": [
-            148,
-            159
+            49,
+            55
+          ]
+        }
+      ]
+    },
+    {
+      "file": "src/components/listing-wizard/ListingWizard.tsx",
+      "sha256": "57e0da8f920a3f5f05adca386874f1a374a1f7f68d673368125905d9d42bbec1",
+      "directRouteDeclarations": [],
+      "runtime": "NOTTESTED",
+      "visual": "NOTTESTED",
+      "primitiveImports": [
+        {
+          "name": "Button",
+          "source": "@/components/ui/button",
+          "instances": 2,
+          "lines": [
+            70,
+            77
           ]
         }
       ]
     },
     {
       "file": "src/components/listing-wizard/steps/BasicInfoStep.tsx",
-      "sha256": "56e1d27d9125b59d3a255a3cf14796677ee74a34a3ec0455379293bad5b77699",
+      "sha256": "2bb835ac2b41d513ad845a01978a2860af74608970bb2f3893da0f6188588d1c",
       "directRouteDeclarations": [],
       "runtime": "NOTTESTED",
       "visual": "NOTTESTED",
@@ -7450,10 +7468,10 @@
           "source": "@/components/ui/button",
           "instances": 4,
           "lines": [
-            94,
-            150,
-            219,
-            222
+            95,
+            147,
+            214,
+            217
           ]
         },
         {
@@ -7461,8 +7479,8 @@
           "source": "@/components/ui/input",
           "instances": 2,
           "lines": [
-            117,
-            188
+            116,
+            185
           ]
         },
         {
@@ -7470,15 +7488,15 @@
           "source": "@/components/ui/textarea",
           "instances": 2,
           "lines": [
-            130,
-            196
+            129,
+            193
           ]
         }
       ]
     },
     {
       "file": "src/components/listing-wizard/steps/ContactStep.tsx",
-      "sha256": "769c9a2e443d47d3e358da7a62cdd688803276d58b5e5f4cdabdd72c948e08a5",
+      "sha256": "c1fc989df7773afd83cfd88be4b0dcf325be307626df331263bd48f992227e6d",
       "directRouteDeclarations": [],
       "runtime": "NOTTESTED",
       "visual": "NOTTESTED",
@@ -7488,8 +7506,8 @@
           "source": "@/components/ui/button",
           "instances": 2,
           "lines": [
-            93,
-            96
+            88,
+            91
           ]
         },
         {
@@ -7497,84 +7515,33 @@
           "source": "@/components/ui/input",
           "instances": 3,
           "lines": [
-            56,
-            69,
-            83
+            51,
+            64,
+            78
           ]
         }
       ]
     },
     {
       "file": "src/components/listing-wizard/steps/DetailsStep.tsx",
-      "sha256": "b0650b3d4258b9b8234f5ac1f54e1883194f83290313e555861e7e4f5dbc6e97",
+      "sha256": "435542480eafd3260e43c9718e9e52d2d25034127cc4b07a1fc542d8f58f61e9",
       "directRouteDeclarations": [],
       "runtime": "NOTTESTED",
       "visual": "NOTTESTED",
       "primitiveImports": [
-        {
-          "name": "Button",
-          "source": "@/components/ui/button",
-          "instances": 2,
-          "lines": [
-            212,
-            215
-          ]
-        },
         {
           "name": "Input",
           "source": "@/components/ui/input",
-          "instances": 7,
-          "lines": [
-            70,
-            79,
-            88,
-            122,
-            157,
-            195,
-            204
-          ]
-        },
-        {
-          "name": "SelectTrigger",
-          "source": "@/components/ui/select",
-          "instances": 4,
-          "lines": [
-            54,
-            107,
-            142,
-            181
-          ]
-        }
-      ]
-    },
-    {
-      "file": "src/components/listing-wizard/steps/ListingTypeStep.tsx",
-      "sha256": "ef21c56aa8ecae1f3c6bc8b3ffd96bd6400400297a74f589110783adb1e51051",
-      "directRouteDeclarations": [],
-      "runtime": "NOTTESTED",
-      "visual": "NOTTESTED",
-      "primitiveImports": [
-        {
-          "name": "Button",
-          "source": "@/components/ui/button",
           "instances": 1,
           "lines": [
-            89
-          ]
-        },
-        {
-          "name": "Card",
-          "source": "@/components/ui/card",
-          "instances": 1,
-          "lines": [
-            60
+            92
           ]
         }
       ]
     },
     {
       "file": "src/components/listing-wizard/steps/PhotosStep.tsx",
-      "sha256": "166ce3cc201505bc7ea509b44d684b42888118d15b7600ce813c967281202646",
+      "sha256": "95d3c719b27fa3773aa73f81bd21d500d93bd290a475ef612cb33f2e6174fba9",
       "directRouteDeclarations": [],
       "runtime": "NOTTESTED",
       "visual": "NOTTESTED",
@@ -7584,34 +7551,25 @@
           "source": "@/components/ui/button",
           "instances": 2,
           "lines": [
-            74,
-            77
+            67,
+            70
           ]
         }
       ]
     },
     {
       "file": "src/components/listing-wizard/steps/PricingStep.tsx",
-      "sha256": "754ed1449d60869f5352bd0e34b6bad525a62558aee9c0b4653b7503fcc37031",
+      "sha256": "ac39b027d8ea049279d8e5a7704781747f5cde145507ce4a9f7c276a8d885e4f",
       "directRouteDeclarations": [],
       "runtime": "NOTTESTED",
       "visual": "NOTTESTED",
       "primitiveImports": [
         {
-          "name": "Button",
-          "source": "@/components/ui/button",
-          "instances": 2,
-          "lines": [
-            87,
-            90
-          ]
-        },
-        {
           "name": "Input",
           "source": "@/components/ui/input",
           "instances": 1,
           "lines": [
-            49
+            46
           ]
         },
         {
@@ -7619,14 +7577,14 @@
           "source": "@/components/ui/select",
           "instances": 1,
           "lines": [
-            62
+            55
           ]
         }
       ]
     },
     {
       "file": "src/components/listing-wizard/steps/ReviewStep.tsx",
-      "sha256": "1732ffdb36310615b8613a064687b76c8d3ecc336083f83ecff68203361ec1ba",
+      "sha256": "074652a5948683b669939dbdf99266d119e5c06f197db64c524dc97f35c24eec",
       "directRouteDeclarations": [],
       "runtime": "NOTTESTED",
       "visual": "NOTTESTED",
@@ -7636,24 +7594,16 @@
           "source": "@/components/ui/button",
           "instances": 3,
           "lines": [
-            134,
-            137,
-            166
-          ]
-        },
-        {
-          "name": "Card",
-          "source": "@/components/ui/card",
-          "instances": 1,
-          "lines": [
-            46
+            78,
+            101,
+            102
           ]
         }
       ]
     },
     {
-      "file": "src/components/listing-wizard/steps/SuccessStep.tsx",
-      "sha256": "a902f049a429be11bb62490c5c728e27decb2d94c3efe3f1aa77b4a98c279092",
+      "file": "src/components/listing-wizard/steps/StepNav.tsx",
+      "sha256": "50c74c1f0fe1cf8f72fa1eff7d113213e709a30c4645679be8bb4f14163e8ded",
       "directRouteDeclarations": [],
       "runtime": "NOTTESTED",
       "visual": "NOTTESTED",
@@ -7663,8 +7613,59 @@
           "source": "@/components/ui/button",
           "instances": 2,
           "lines": [
-            77,
-            82
+            8,
+            9
+          ]
+        }
+      ]
+    },
+    {
+      "file": "src/components/listing-wizard/steps/SuccessStep.tsx",
+      "sha256": "ed33a9abf347b9a44399252b5321341ddef4d91849b708d22372b4271207dabb",
+      "directRouteDeclarations": [],
+      "runtime": "NOTTESTED",
+      "visual": "NOTTESTED",
+      "primitiveImports": [
+        {
+          "name": "Button",
+          "source": "@/components/ui/button",
+          "instances": 2,
+          "lines": [
+            23,
+            26
+          ]
+        }
+      ]
+    },
+    {
+      "file": "src/components/listing-wizard/steps/fields.tsx",
+      "sha256": "be7bf118534985094268a4afee27896f187df389038a0b7df4a747da8b27f1ff",
+      "directRouteDeclarations": [],
+      "runtime": "NOTTESTED",
+      "visual": "NOTTESTED",
+      "primitiveImports": [
+        {
+          "name": "Button",
+          "source": "@/components/ui/button",
+          "instances": 1,
+          "lines": [
+            52
+          ]
+        },
+        {
+          "name": "Input",
+          "source": "@/components/ui/input",
+          "instances": 1,
+          "lines": [
+            32
+          ]
+        },
+        {
+          "name": "SelectTrigger",
+          "source": "@/components/ui/select",
+          "instances": 1,
+          "lines": [
+            17
           ]
         }
       ]
@@ -8514,7 +8515,7 @@
     },
     {
       "file": "src/components/nav/ConsumerHeader.tsx",
-      "sha256": "d72fa7ce69561b869ddc2abb6d28edb916448d0d8149cba9c28d450d721d3c28",
+      "sha256": "6c4b5862579dbacae2888fbbcb42dbb656662146f4b0b3dc011989e6759f9e7c",
       "directRouteDeclarations": [],
       "runtime": "NOTTESTED",
       "visual": "NOTTESTED",
@@ -20280,7 +20281,7 @@
     },
     {
       "file": "src/pages/ForLocalServices.tsx",
-      "sha256": "c05fea49f906fb5d009309320505654f18f8e7a7d8f724ab1b1027fbadd4650d",
+      "sha256": "d624f45d5925acf2e08adf928dc8e30d686bd0431b785e45985136fe6bef600c",
       "directRouteDeclarations": [
         {
           "id": "9a1afccd2a0734c4",
@@ -39233,7 +39234,7 @@
     },
     {
       "file": "src/pages/partner/PartnerStatusPage.tsx",
-      "sha256": "2925dac9259b35b728a52de403377d93b8bb474ebdc8205003fca1290a386866",
+      "sha256": "5bdcbbbb45a8833b2e3e711da89ca7a437e24d04419dc94bdb3f69ac5d09e28a",
       "directRouteDeclarations": [
         {
           "id": "998e40cfffed0a32",
@@ -39250,10 +39251,10 @@
           "source": "@/components/ui/button",
           "instances": 4,
           "lines": [
-            142,
-            163,
-            221,
-            292
+            145,
+            166,
+            224,
+            295
           ]
         },
         {
@@ -39261,7 +39262,7 @@
           "source": "@/components/page/EmptyState",
           "instances": 1,
           "lines": [
-            155
+            158
           ]
         },
         {
@@ -39269,8 +39270,8 @@
           "source": "@/components/uno/PageContainer",
           "instances": 2,
           "lines": [
-            119,
-            130
+            120,
+            131
           ]
         },
         {
@@ -39278,7 +39279,7 @@
           "source": "@/components/uno/PageHeader",
           "instances": 1,
           "lines": [
-            131
+            132
           ]
         }
       ]
@@ -44970,7 +44971,7 @@
     },
     {
       "file": "src/pages/yachts/YachtsIndex.tsx",
-      "sha256": "ee70c266810988ac60f54602f040b4aea141d13547b4acc5ddeaa5e131ab52d7",
+      "sha256": "6774ffdac934913df45ff75898f00e5ec2940cab4fda2451cf21055546be7641",
       "directRouteDeclarations": [
         {
           "id": "d98ca7749d65ce13",

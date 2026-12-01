@@ -37,6 +37,9 @@ const SHARED_ONLY = [
   'src/hooks/usePropertyQuickFilters.ts',
   'src/components/home/HomeCatalogGalleries.tsx',
 ];
+/** "Post a listing" files its categories, districts and departure points from the shared lists and the catalogue tables. */
+const LISTING_FORM_DIR = 'src/components/listing-wizard';
+const LISTING_FORM_PRIVATE_LIST = /const (?:PROPERTY_TYPES|SERVICE_CATEGORIES|PRODUCT_CATEGORIES|EXPERIENCE_CATEGORIES|DISTRICTS|CITIES|MARINAS)\b|<SelectItem value="[a-z-]+">/;
 
 function sourceFiles(dir: string): string[] {
   return readdirSync(dir).flatMap(name => {
@@ -57,6 +60,14 @@ describe('private copies of shared filter lists', () => {
   });
   it('the known list only shrinks: every listed file still holds a copy', () => {
     expect(KNOWN_HOLDERS.filter(path => !holders.includes(path))).toEqual([]);
+  });
+  it('the listing form holds no category, district or city list of its own', () => {
+    const offenders = sourceFiles(join(root, LISTING_FORM_DIR)).filter(path => LISTING_FORM_PRIVATE_LIST.test(readFileSync(path, 'utf8')));
+    expect(offenders.map(path => relative(root, path))).toEqual([]);
+    const steps = ['steps/CategoryStep.tsx', 'steps/DetailsStep.tsx'].map(name => readFileSync(join(root, LISTING_FORM_DIR, name), 'utf8')).join('\n');
+    expect(steps).toMatch(/useSharedList\('property_type'\)/);
+    expect(steps).toMatch(/useListingCategories/);
+    expect(steps).toMatch(/useDistricts/);
   });
   it('catalogue filters read the shared lists', () => {
     expect(SHARED_ONLY.filter(path => holders.includes(path))).toEqual([]);

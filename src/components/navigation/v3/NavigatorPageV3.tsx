@@ -189,7 +189,7 @@ export default function NavigatorPageV3() {
             <button
               type="button"
               onClick={() => setRoleSheetOpen(true)}
-              className="inline-flex items-center gap-2 px-3 py-2.5 text-[13px] font-medium border border-border text-foreground hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors shrink-0 min-h-[44px] self-start sm:self-auto"
+              className="inline-flex items-center gap-2 px-3 py-2.5 text-sm font-medium border border-border text-foreground hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors shrink-0 min-h-[44px] self-start sm:self-auto"
               aria-label={t('discover.editRole')}
             >
               <span className="text-muted-foreground">

@@ -2,7 +2,7 @@ import React from 'react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
-import { useLanguage } from '@/contexts/LanguageContext';
+import { useWizardText } from '../wizardText';
 import { useAuth } from '@/contexts/AuthContext';
 import type { ListingApplicationDraft } from '@/hooks/useListingApplication';
 import { User, Mail, Phone } from 'lucide-react';
@@ -15,9 +15,8 @@ interface ContactStepProps {
 }
 
 export function ContactStep({ draft, onChange, onNext, onBack }: ContactStepProps) {
-  const { language } = useLanguage();
   const { user } = useAuth();
-  const isRu = language === 'ru';
+  const { t } = useWizardText();
   
   // Pre-fill from user if available
   React.useEffect(() => {
@@ -35,36 +34,32 @@ export function ContactStep({ draft, onChange, onNext, onBack }: ContactStepProp
   return (
     <div className="space-y-6">
       <p className="text-muted-foreground">
-        {isRu 
-          ? 'Как с вами связаться для уточнения деталей?'
-          : 'How can we contact you to clarify details?'}
+        {t('Как с вами связаться для уточнения деталей?', 'How can we contact you to clarify details?', 'เราจะติดต่อคุณเพื่อสอบถามรายละเอียดได้อย่างไร')}
       </p>
       
       {user && (
         <div className="bg-primary/10 rounded-none p-4 text-sm">
-          {isRu 
-            ? '✓ Вы вошли в систему. Контактные данные заполнены автоматически.'
-            : '✓ You are signed in. Contact info is pre-filled.'}
+          {t('Вы вошли в систему. Контактные данные заполнены автоматически.', 'You are signed in. Contact info is pre-filled.', 'คุณเข้าสู่ระบบแล้ว ข้อมูลติดต่อถูกกรอกให้อัตโนมัติ')}
         </div>
       )}
       
       <div className="space-y-2">
         <Label htmlFor="name" className="flex items-center gap-2">
           <User className="h-4 w-4" />
-          {isRu ? 'Ваше имя' : 'Your name'} *
+          {t('Ваше имя', 'Your name', 'ชื่อของคุณ')} *
         </Label>
         <Input
           id="name"
           value={draft.applicant_name || ''}
           onChange={(e) => onChange({ applicant_name: e.target.value })}
-          placeholder={isRu ? 'Иван Петров' : 'John Smith'}
+          placeholder={t('Иван Петров', 'John Smith', 'สมชาย ใจดี')}
         />
       </div>
       
       <div className="space-y-2">
         <Label htmlFor="email" className="flex items-center gap-2">
           <Mail className="h-4 w-4" />
-          {isRu ? 'Email' : 'Email'} *
+          {t('Email', 'Email', 'อีเมล')} *
         </Label>
         <Input
           id="email"
@@ -78,7 +73,7 @@ export function ContactStep({ draft, onChange, onNext, onBack }: ContactStepProp
       <div className="space-y-2">
         <Label htmlFor="phone" className="flex items-center gap-2">
           <Phone className="h-4 w-4" />
-          {isRu ? 'Телефон' : 'Phone'}
+          {t('Телефон', 'Phone', 'โทรศัพท์')}
         </Label>
         <Input
           id="phone"
@@ -91,10 +86,10 @@ export function ContactStep({ draft, onChange, onNext, onBack }: ContactStepProp
       
       <div className="flex gap-3">
         <Button variant="outline" onClick={onBack} className="flex-1">
-          {isRu ? 'Назад' : 'Back'}
+          {t('Назад', 'Back', 'ย้อนกลับ')}
         </Button>
         <Button onClick={onNext} className="flex-1" disabled={!isValid}>
-          {isRu ? 'Продолжить' : 'Continue'}
+          {t('Продолжить', 'Continue', 'ดำเนินการต่อ')}
         </Button>
       </div>
     </div>

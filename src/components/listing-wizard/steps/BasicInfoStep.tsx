@@ -6,6 +6,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { useWizardText } from '../wizardText';
 import { useAutoTranslate } from '@/hooks/useAutoTranslate';
 import type { ListingApplicationDraft } from '@/hooks/useListingApplication';
 
@@ -37,10 +38,10 @@ const DESC_KEY: Record<SourceLang, keyof ListingApplicationDraft> = {
 
 export function BasicInfoStep({ draft, onChange, onNext, onBack }: BasicInfoStepProps) {
   const { language } = useLanguage();
-  const isRu = language === 'ru';
+  const { t } = useWizardText();
   const { translateMultiple, isTranslating } = useAutoTranslate();
 
-  const sourceLang: SourceLang = (draft.source_lang as SourceLang) ?? (language === 'ru' ? 'ru' : 'en');
+  const sourceLang: SourceLang = (draft.source_lang as SourceLang) ?? (language === 'ru' || language === 'th' ? language : 'en');
   const titleKey = TITLE_KEY[sourceLang];
   const descKey = DESC_KEY[sourceLang];
   const sourceTitle = (draft[titleKey] as string) ?? '';
@@ -49,13 +50,13 @@ export function BasicInfoStep({ draft, onChange, onNext, onBack }: BasicInfoStep
   const [hasTranslated, setHasTranslated] = useState(false);
 
   const placeholder = () => {
-    if (draft.listing_type === 'property') {
-      return isRu ? 'Например: Уютная вилла с бассейном' : 'e.g. Cozy villa with pool';
+    if ((draft.offer === 'rent' || draft.offer === 'sale')) {
+      return t('Например: Уютная вилла с бассейном', 'e.g. Cozy villa with pool', 'เช่น วิลล่าพร้อมสระว่ายน้ำ');
     }
-    if (draft.listing_type === 'service') {
-      return isRu ? 'Например: Профессиональный массаж' : 'e.g. Professional massage';
+    if (draft.offer === 'service') {
+      return t('Например: Профессиональный массаж', 'e.g. Professional massage', 'เช่น นวดโดยผู้เชี่ยวชาญ');
     }
-    return isRu ? 'Например: Органическое кокосовое масло' : 'e.g. Organic coconut oil';
+    return t('Например: Морская прогулка на закате', 'e.g. Sunset boat trip', 'เช่น ล่องเรือชมพระอาทิตย์ตก');
   };
 
   const setSourceLang = (lang: SourceLang) => {
@@ -88,7 +89,7 @@ export function BasicInfoStep({ draft, onChange, onNext, onBack }: BasicInfoStep
     <div className="space-y-6">
       {/* Source language selector */}
       <div className="space-y-2">
-        <Label>{isRu ? 'Язык заполнения' : 'Input language'}</Label>
+        <Label>{t('Язык заполнения', 'Input language', 'ภาษาที่กรอก')}</Label>
         <div className="flex gap-2">
           {(['en', 'ru', 'th'] as SourceLang[]).map((lang) => (
             <Button
@@ -104,15 +105,13 @@ export function BasicInfoStep({ draft, onChange, onNext, onBack }: BasicInfoStep
           ))}
         </div>
         <p className="text-xs text-muted-foreground">
-          {isRu
-            ? 'Заполните на удобном языке — система переведёт автоматически на остальные.'
-            : 'Fill in any language — the system will translate to the others automatically.'}
+          {t('Заполните на удобном языке — система переведёт автоматически на остальные.', 'Fill in any language — the system will translate to the others automatically.', 'กรอกเป็นภาษาใดก็ได้ ระบบจะแปลเป็นภาษาอื่นให้')}
         </p>
       </div>
 
       <div className="space-y-2">
         <Label htmlFor="source_title">
-          {isRu ? 'Название' : 'Title'} ({LANG_META[sourceLang].label}) *
+          {t('Название', 'Title', 'ชื่อประกาศ')} ({LANG_META[sourceLang].label}) *
         </Label>
         <Input
           id="source_title"
@@ -125,13 +124,13 @@ export function BasicInfoStep({ draft, onChange, onNext, onBack }: BasicInfoStep
 
       <div className="space-y-2">
         <Label htmlFor="source_desc">
-          {isRu ? 'Описание' : 'Description'} ({LANG_META[sourceLang].label})
+          {t('Описание', 'Description', 'รายละเอียด')} ({LANG_META[sourceLang].label})
         </Label>
         <Textarea
           id="source_desc"
           value={sourceDesc}
           onChange={(e) => onChange({ [descKey]: e.target.value } as Partial<ListingApplicationDraft>)}
-          placeholder={isRu ? 'Расскажите подробнее...' : 'Tell us more...'}
+          placeholder={t('Расскажите подробнее...', 'Tell us more...', 'เล่ารายละเอียดเพิ่มเติม')}
           rows={4}
         />
       </div>
@@ -142,9 +141,7 @@ export function BasicInfoStep({ draft, onChange, onNext, onBack }: BasicInfoStep
           <div className="flex items-center gap-2 text-sm">
             <Sparkles className="h-4 w-4 text-primary" />
             <span>
-              {isRu
-                ? 'AI-перевод на остальные языки'
-                : 'AI translation to other languages'}
+              {t('Автоматический перевод на остальные языки', 'Automatic translation to other languages', 'แปลเป็นภาษาอื่นอัตโนมัติ')}
             </span>
           </div>
           <Button
@@ -157,12 +154,12 @@ export function BasicInfoStep({ draft, onChange, onNext, onBack }: BasicInfoStep
             {isTranslating ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                {isRu ? 'Перевожу...' : 'Translating...'}
+                {t('Перевожу...', 'Translating...', 'กำลังแปล…')}
               </>
             ) : (
               <>
                 <Languages className="mr-2 h-4 w-4" />
-                {isRu ? 'Перевести автоматически' : 'Auto-translate'}
+                {t('Перевести автоматически', 'Auto-translate', 'แปลอัตโนมัติ')}
               </>
             )}
           </Button>
@@ -171,26 +168,26 @@ export function BasicInfoStep({ draft, onChange, onNext, onBack }: BasicInfoStep
         {(['en', 'ru', 'th'] as SourceLang[])
           .filter((l) => l !== sourceLang)
           .map((lang) => {
-            const t = (draft[TITLE_KEY[lang]] as string) ?? '';
+            const translatedTitle = (draft[TITLE_KEY[lang]] as string) ?? '';
             const d = (draft[DESC_KEY[lang]] as string) ?? '';
             return (
               <div key={lang} className="space-y-1 text-sm">
                 <div className="flex items-center gap-2">
                   <span>{LANG_META[lang].flag}</span>
                   <span className="font-medium">{LANG_META[lang].label}</span>
-                  {t && (
+                  {translatedTitle && (
                     <Badge variant="outline" className="text-xs">
                       <Languages className="mr-1 h-3 w-3" />
-                      {isRu ? 'Автоперевод' : 'Auto'}
+                      {t('Автоперевод', 'Auto', 'แปลอัตโนมัติ')}
                     </Badge>
                   )}
                 </div>
                 <Input
-                  value={t}
+                  value={translatedTitle}
                   onChange={(e) =>
                     onChange({ [TITLE_KEY[lang]]: e.target.value } as Partial<ListingApplicationDraft>)
                   }
-                  placeholder={isRu ? 'Будет заполнено автоматически' : 'Will be filled automatically'}
+                  placeholder={t('Будет заполнено автоматически', 'Will be filled automatically', 'ระบบจะกรอกให้อัตโนมัติ')}
                   className="bg-background"
                 />
                 <Textarea
@@ -198,7 +195,7 @@ export function BasicInfoStep({ draft, onChange, onNext, onBack }: BasicInfoStep
                   onChange={(e) =>
                     onChange({ [DESC_KEY[lang]]: e.target.value } as Partial<ListingApplicationDraft>)
                   }
-                  placeholder={isRu ? 'Описание будет переведено' : 'Description will be translated'}
+                  placeholder={t('Описание будет переведено', 'Description will be translated', 'รายละเอียดจะถูกแปล')}
                   rows={2}
                   className="bg-background"
                 />
@@ -208,19 +205,17 @@ export function BasicInfoStep({ draft, onChange, onNext, onBack }: BasicInfoStep
 
         {hasTranslated && (
           <p className="text-xs text-muted-foreground">
-            {isRu
-              ? 'Проверьте переводы и при необходимости отредактируйте вручную.'
-              : 'Review the translations and edit if needed.'}
+            {t('Проверьте переводы и при необходимости отредактируйте вручную.', 'Review the translations and edit if needed.', 'ตรวจคำแปลและแก้ไขได้หากจำเป็น')}
           </p>
         )}
       </div>
 
       <div className="flex gap-3">
         <Button variant="outline" onClick={onBack} className="flex-1">
-          {isRu ? 'Назад' : 'Back'}
+          {t('Назад', 'Back', 'ย้อนกลับ')}
         </Button>
         <Button onClick={onNext} className="flex-1" disabled={!isValid}>
-          {isRu ? 'Продолжить' : 'Continue'}
+          {t('Продолжить', 'Continue', 'ดำเนินการต่อ')}
         </Button>
       </div>
     </div>

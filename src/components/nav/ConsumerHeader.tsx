@@ -4,7 +4,7 @@ import { Menu, Search, Building2, ChevronRight, ChevronDown, Plus, CalendarDays,
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { pickLang } from '@/lib/i18n/pickLang';
-import { APP_ROUTES as R, partnerOfferHref } from '@/lib/config/routes';
+import { APP_ROUTES as R, listingOfferHref } from '@/lib/config/routes';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { prefetchRoute } from '@/lib/prefetchRoute';
 import { GlobalPreferencesControls } from '@/components/uno/GlobalPreferencesControls';
@@ -66,7 +66,7 @@ export function ConsumerHeader({ overlay = false, onSearch, headerActions }: { o
     { to: R.FOR_OWNERS, label: t('Собственникам', 'For owners', 'สำหรับเจ้าของ') },
     { to: R.FOR_REAL_ESTATE_DEVELOPERS, label: t('Застройщикам', 'For developers', 'สำหรับผู้พัฒนา') },
     { to: R.FOR_LOCAL_SERVICE_PROVIDERS, label: t('Поставщикам услуг', 'For service providers', 'สำหรับผู้ให้บริการ') },
-    { to: partnerOfferHref('experiences'), label: t('Поставщикам впечатлений', 'For experience providers', 'สำหรับผู้จัดกิจกรรม') },
+    { to: listingOfferHref('experience'), label: t('Поставщикам впечатлений', 'For experience providers', 'สำหรับผู้จัดกิจกรรม') },
     { to: R.FOR_MANAGEMENT_COMPANIES, label: t('Управляющим компаниям', 'For management companies', 'สำหรับบริษัทจัดการ') },
   ];
   const listLabel = t('Разместить объявление', 'Post a listing', 'ลงประกาศ');

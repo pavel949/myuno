@@ -84,7 +84,7 @@ export default function YachtsIndex() {
     sortOptions={SORTS.map(item => ({ id: item.id, labelEn: item.en, labelRu: item.ru, labelTh: item.th, disabled: !comparable && item.id.startsWith('price_') }))}
     sortValue={filters.sort} onSortChange={value => update('sort', value)}
     stickySubHeader={<div className="flex flex-wrap items-end gap-3 py-3">
-      <label className="w-full max-w-[14rem] text-xs">{t('Гостей, не менее', 'Guests, at least', 'จำนวนผู้โดยสารขั้นต่ำ')}<Input className="mt-1 min-h-11" type="number" min="1" max="1000" inputMode="numeric" value={filters.guests} onChange={event => update('guests', event.target.value)} placeholder={t('Любое число', 'Any number', 'ไม่ระบุ')} /></label>
+      <label className="w-full max-w-[var(--measure-control)] text-xs">{t('Гостей, не менее', 'Guests, at least', 'จำนวนผู้โดยสารขั้นต่ำ')}<Input className="mt-1 min-h-11" type="number" min="1" max="1000" inputMode="numeric" value={filters.guests} onChange={event => update('guests', event.target.value)} placeholder={t('Любое число', 'Any number', 'ไม่ระบุ')} /></label>
       {marinaChoices.length > 0 && <label className="w-full text-xs sm:w-auto">{t('Место отправления', 'Departure point', 'จุดออกเดินทาง')}
         <select className="mt-1 block min-h-11 w-full border border-input bg-background px-3 text-sm" value={resolveListKey(filters.marina, marinaList) ?? ''} onChange={event => update('marina', event.target.value)}>
           <option value="">{t('Любое', 'Any', 'ทั้งหมด')}</option>

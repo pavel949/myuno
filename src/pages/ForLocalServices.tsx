@@ -9,7 +9,7 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
-import { APP_ROUTES } from '@/lib/config/routes';
+import { APP_ROUTES, listingOfferHref } from '@/lib/config/routes';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { LandingChrome, LandingContainer } from '@/components/landings';
 import { MARKETING_ACTION_BUTTON } from '@/design-system/ecosystemLayout';
@@ -140,8 +140,8 @@ export default function ForLocalServices() {
         </section>
         <section>
         <LandingContainer variant="marketing" className="pb-20 text-center space-y-4">
-          <Button variant="secondary" className={MARKETING_ACTION_BUTTON} onClick={() => navigate(APP_ROUTES.LIST_WITH_US)}>
-            {isRu ? 'Разместить объект или услугу' : 'List a property or service'}
+          <Button variant="secondary" className={MARKETING_ACTION_BUTTON} onClick={() => navigate(listingOfferHref('service'))}>
+            {isRu ? 'Разместить услугу' : 'List a service'}
           </Button>
           <Button variant="ghost" className={MARKETING_ACTION_BUTTON} onClick={() => navigate(APP_ROUTES.BECOME_PARTNER)}>
             {isRu ? 'Корпоративное партнёрство' : 'Corporate partnership'}

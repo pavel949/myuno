@@ -279,9 +279,6 @@
   padding-block: var(--section-gap-tight);
 }
 .rental-search-section .home-search.home-search {
-  padding: 0;
-  border: 0;
-  background: transparent;
   box-shadow: none;
   margin-block-end: var(--section-content-gap);
 }
@@ -433,9 +430,6 @@
   aspect-ratio: 2/1;
 }
 @media (max-width: 480px) {
-  .rental-search-section .home-search.home-search {
-    grid-template-columns: minmax(0, 1fr);
-  }
   .rental-search-section .home-search-duration button {
     padding-inline: var(--section-control-gap);
   }

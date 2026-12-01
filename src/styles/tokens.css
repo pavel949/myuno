@@ -230,6 +230,8 @@
   /* Shared measures (no local geometry in components). */
   --measure-state:         24rem;      /* SystemState copy width */
   --dialog-max-width:      32rem;      /* = former max-w-lg */
+  --measure-copy:          48rem;      /* catalogue intro copy width */
+  --measure-control:       14rem;      /* compact select / number field */
 
   /* ═══════════════════════════════════════════════════════════
      7 · SHADOWS — canon §6: borders separate blocks, not shadows.
