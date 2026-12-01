@@ -43,6 +43,23 @@ async def main():
     await page.evaluate('window.fixtureHold=false');await page.locator('form button[type=submit]').click();await expect(page.get_by_role('heading',name=c['saved'],exact=True)).to_be_visible();await expect(page.get_by_role('radio',name=c[other],exact=True)).to_be_disabled()
     leads=await page.evaluate('window.fixtureLeads');assert len(leads)==2 and leads[0]==leads[1],leads;assert leads[1]['vertical_metadata']=={'owner_intent':selected} and leads[1]['request_type']=='full_management' and leads[1]['entry_point']=='/owner/management-landing?intent='+selected
     await page.evaluate('scrollTo(0,0)');await page.screenshot(path=str(OUT/f'{prefix}-receipt.png'),full_page=True)
+    # Unknown responses are a different contract: never replay the same goal.
+    await page.goto(ORIGIN+'/fixture.html?lang='+lang+'&route=/owner/management-landing?intent='+selected,wait_until='networkidle')
+    for label,value in [('name','Synthetic owner'),('phone','+66000000000'),('email','synthetic@example.invalid'),('message','Synthetic unresolved request')]:await page.get_by_label(c[label],exact=False).fill(value)
+    await page.evaluate('window.fixtureHold=true');await page.locator('form button[type=submit]').click()
+    await page.evaluate('window.fixtureRejectUncertain()');await expect(page.get_by_role('alert')).to_be_visible()
+    await expect(page.locator('form button[type=submit]')).to_be_disabled()
+    await expect(page.locator('form a[href="/contact"]')).to_be_visible()
+    await expect(page.get_by_label(c['email'],exact=False)).to_have_value('synthetic@example.invalid')
+    assert len(await page.evaluate('window.fixtureLeads'))==1
+    await page.get_by_role('radio',name=c[other],exact=True).click()
+    await expect(page.locator('form button[type=submit]')).to_be_enabled()
+    await expect(page.get_by_label(c['name'],exact=False)).to_have_value('Synthetic owner')
+    await page.evaluate('window.fixtureHold=false');await page.locator('form button[type=submit]').click()
+    await expect(page.get_by_role('heading',name=c['saved'],exact=True)).to_be_visible()
+    changed=await page.evaluate('window.fixtureLeads');assert len(changed)==2
+    assert changed[0]['vertical_metadata']=={'owner_intent':selected} and changed[1]['vertical_metadata']=={'owner_intent':other},changed
+
    else:
     await page.get_by_role('button',name=c['trigger'],exact=False).click()
     await page.keyboard.press('Escape');await page.get_by_test_id('opposite-query').click();await page.evaluate('scrollTo(0,0)');await page.screenshot(path=str(OUT/f'{prefix}-form.png'),full_page=True)
@@ -50,7 +67,7 @@ async def main():
    if VERSION=='after':assert '70 / 30' not in await page.locator('body').inner_text()
    await page.get_by_test_id('full-management').click();await page.evaluate('scrollTo(0,0)');await page.screenshot(path=str(OUT/f'{prefix}-existing-management.png'),full_page=True)
    assert not errors and not blocked,(errors,blocked);assert await page.evaluate('document.documentElement.scrollWidth<=innerWidth'),'overflow'
-   results.append({'lang':lang,'width':width,'guestRoutesPreserved':True,'ownerGoals':2 if VERSION=='after' else 0,'stableSyntheticRetryPayload':VERSION=='after','sourceOnlyDurability':'Not live-tested; receipt adapter only; no response-loss dedup claim','pageErrors':errors,'blocked':blocked});await context.close()
+   results.append({'lang':lang,'width':width,'guestRoutesPreserved':True,'ownerGoals':2 if VERSION=='after' else 0,'stableSyntheticValidationRetryPayload':VERSION=='after','uncertainReplayBlocked':VERSION=='after','deliberateNewGoalPreservesContacts':VERSION=='after','sourceOnlyDurability':'Not live-tested; receipt adapter only; no response-loss dedup claim','pageErrors':errors,'blocked':blocked});await context.close()
   await browser.close()
  (OUT/'evidence.json').write_text(json.dumps({'version':VERSION,'cases':results},ensure_ascii=False,indent=2)+'\n');print(json.dumps({'version':VERSION,'cases':len(results),'passed':len(results)}))
 asyncio.run(main())
