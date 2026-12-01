@@ -302,6 +302,27 @@
       "when": 1795519536558,
       "tag": "0042_enforce_mc_slot_limit_and_close_public_listing",
       "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1795670083329,
+      "tag": "0043_bind_lead_score_and_referral_to_actor",
+      "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1795783508005,
+      "tag": "0044_guest_home_v2_flag_read",
+      "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1796004278191,
+      "tag": "0045_life_task_category_link",
+      "breakpoints": true
     }
   ]
 }

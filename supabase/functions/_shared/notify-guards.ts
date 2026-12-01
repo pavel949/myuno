@@ -56,25 +56,3 @@ export function canNotifyManualPayment(
     request.status === "awaiting_admin" &&
     isFresh(request.createdAt, now);
 }
-
-export interface ProjectLeadFacts {
-  projectId: string | null;
-  status: string | null;
-  createdAt: string | null;
-}
-
-/**
- * Lead alert for a specific project's public form (anonymous submitters).
- * The lead must belong to the expected project; non-service callers may only
- * alert for a fresh, untouched lead, so old ids cannot be replayed.
- */
-export function canNotifyProjectLead(
-  caller: NotifyCaller,
-  lead: ProjectLeadFacts,
-  expectedProjectId: string,
-  now: number = Date.now(),
-): boolean {
-  if (lead.projectId !== expectedProjectId) return false;
-  if (caller.mode === "service") return true;
-  return lead.status === "new" && isFresh(lead.createdAt, now);
-}

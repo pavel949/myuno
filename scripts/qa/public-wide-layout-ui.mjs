@@ -10,6 +10,7 @@ const root = process.cwd().replaceAll('\\', '/');
 const output = process.env.PUBLIC_WIDE_OUTPUT || '/tmp/browser/public-wide-isolated';
 await mkdir(output, { recursive: true });
 const virtual = {
+ 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url': "export default '/maplibre-worker.mjs';",
  '@/lib/catalog/useCatalogFromDB': `import{CATEGORIES,LIFE_SITUATIONS}from'${root}/src/lib/catalog/taxonomy.ts';export const useCatalogFromDB=()=>({categories:CATEGORIES,lifeSituations:LIFE_SITUATIONS,isFromDB:true,isLoading:false,error:null,refetch:()=>{}});`,
  '@/contexts/LanguageContext': `export const useLanguage=()=>({language:new URLSearchParams(location.search).get('lang')||'en',setLanguage:()=>{},t:key=>key});`,
  '@/contexts/AuthContext': `export const useAuth=()=>({user:null,signOut:()=>{}});`,
@@ -47,6 +48,8 @@ const virtual = {
  '@/lib/analytics/track': `export const trackEvent=()=>{};`,
  '@/integrations/supabase/client': `export const supabase=new Proxy({},{get(){throw Error('Production database access forbidden')}});`,
 };
+// Keep the real library worker in the isolated map geometry cases too.
+await build({entryPoints:[path.join(root,'node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs')],bundle:true,format:'esm',outfile:path.join(output,'maplibre-worker.mjs')});
 const result = await build({
  alias: radixOverlayAliases,
   // Bundle actual category imagery without external network access.
@@ -68,7 +71,7 @@ for(const actual of ['nav/ConsumerHeader.tsx','pages/services/ServicesIndex.tsx'
 if(inputs.some(p=>!p.startsWith('fixture:')&&/integrations\/supabase\/client|hooks\/(useProperties|usePropertyFilterOptions|usePropertyQuickFilters|useServiceMarketplace|useSearchPropertyAvailability)\.ts$/.test(p)))throw Error('Production read module bundled');
 await writeFile(path.join(output,'bundle-inputs.json'),JSON.stringify(inputs,null,2));
 if(process.argv.includes('--bundle-only'))process.exit(0);
-const css=await Promise.all(['/src/index.css?direct','/src/styles/consumer-system.css?direct','/src/styles/cinematic-home.css?direct','/src/styles/property-search.css?direct','/src/styles/public-commerce.css?direct','/src/styles/premium-public.css?direct'].map(async file=>{const response=await fetch((process.env.QA_VITE_ORIGIN || 'http://localhost:8080')+file);if(!response.ok)throw Error('CSS unavailable: '+file);return response.text();}));
+const css=await Promise.all(['/src/index.css?direct','/src/styles/consumer-system.css?direct','/src/styles/cinematic-home.css?direct','/src/styles/property-search.css?direct','/src/styles/public-commerce.css?direct','/src/styles/premium-public.css?direct','/src/styles/marketplace-unity.css?direct'].map(async file=>{const response=await fetch((process.env.QA_VITE_ORIGIN || 'http://localhost:8080')+file);if(!response.ok)throw Error('CSS unavailable: '+file);return response.text();}));
 await writeFile(path.join(output,'fixture.css'),css.join('\n'));
 await writeFile(path.join(output,'fixture.html'),'<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/fixture.css"></head><body><div id="root"></div><script type="module" src="/fixture.js"></script></body></html>');
 if(process.argv.includes('--build-only'))process.exit(0);

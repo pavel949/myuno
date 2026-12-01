@@ -1,8 +1,12 @@
 import { cleanup, fireEvent, render as renderControls, screen, within } from '@testing-library/react';
+import type { ComponentProps } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { HomeDiscoverySearch } from '../HomeDiscoverySearch';
 const state = vi.hoisted(() => ({ navigate: vi.fn(), mobile: false, language: 'ru' }));
-vi.mock('react-router-dom', () => ({ useNavigate: () => state.navigate }));
+vi.mock('react-router-dom', () => ({
+  useNavigate: () => state.navigate,
+  Link: ({ to, ...props }: ComponentProps<'a'> & { to: string }) => <a {...props} href={to} />,
+}));
 vi.mock('@/contexts/LanguageContext', () => ({ useLanguage: () => ({ language: state.language }) }));
 vi.mock('@/hooks/use-mobile', () => ({ useIsMobile: () => state.mobile }));
 vi.mock('@/hooks/usePropertyQuickFilters', () => ({ usePropertyQuickFilters: () => ({ districts: [{ id: 'a', valueKey: 'layan', labelRu: 'Лаян', labelEn: 'Layan' }], isLoading: false }) }));
@@ -38,6 +42,16 @@ describe('Home discovery themed controls and catalogue handoff', () => {
   });
   afterEach(() => { cleanup(); vi.useRealTimers(); });
 
+  it.each([
+    ['Experiences', '/experiences'],
+    ['Services', '/discover/services'],
+  ])('links directly to %s without passing rental criteria', (market, path) => {
+    state.language = 'en';
+    renderControls(<HomeDiscoverySearch allowActivities progressive initialParams={new URLSearchParams('mode=rent&guests=4&district=layan')} />);
+    const form = within(screen.getByRole('form', { name: 'Search myUNO' }));
+    expect(form.getByRole('link', { name: market })).toHaveAttribute('href', path);
+  });
+
   it.each(['ru', 'en', 'th'])('keeps only primary criteria expanded initially in %s', language => {
     state.language = language;
     const { container } = renderControls(<HomeDiscoverySearch />);
@@ -46,6 +60,38 @@ describe('Home discovery themed controls and catalogue handoff', () => {
     expect(screen.getByRole('searchbox')).not.toBeVisible();
     expect(screen.getAllByRole('combobox')).toHaveLength(3);
     expect(screen.getByRole('button', { name: language === 'en' ? 'Find a home' : language === 'ru' ? 'Найти жильё' : 'ค้นหาที่พัก' })).toBeVisible();
+  });
+  it('keeps dates and guests together and submits the selected stay criteria', () => {
+    state.language = 'en';
+    renderControls(<HomeDiscoverySearch allowActivities showGuestsInline progressive />);
+    expect(screen.queryByRole('spinbutton')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Filters' }));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Dates and guests' }));
+    fireEvent.click(day('20'));
+    fireEvent.click(day('25'));
+    const party = within(screen.getByRole('dialog')).getByRole('spinbutton', { name: 'Number of guests' });
+    fireEvent.change(party, { target: { value: '4' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+    expect(screen.getByRole('button', { name: 'Dates and guests' })).toHaveAccessibleDescription(/Guests: 4/);
+    fireEvent.submit(screen.getByRole('form', { name: 'Search myUNO' }));
+    const params = new URL(state.navigate.mock.calls[0][0], 'https://myuno.app').searchParams;
+    expect(Object.fromEntries(params)).toMatchObject({ checkIn: '2026-10-20', checkOut: '2026-10-25', guests: '4' });
+  });
+
+  it('starts homepage purchase search with a visible, removable THB budget', () => {
+    state.language = 'en';
+    renderControls(<HomeDiscoverySearch allowActivities progressive />);
+    fireEvent.click(screen.getByRole('button', { name: 'Buy' }));
+    expect(screen.getByRole('combobox', { name: 'Purchase budget' })).toHaveTextContent('10,000,000');
+    fireEvent.submit(screen.getByRole('form'));
+    const limited = new URL(state.navigate.mock.calls[0][0], 'https://myuno.app');
+    expect(Object.fromEntries(limited.searchParams)).toMatchObject({ mode: 'buy', maxPrice: '10000000' });
+
+    choose('Purchase budget', 'No limit');
+    fireEvent.submit(screen.getByRole('form'));
+    const unrestricted = new URL(state.navigate.mock.calls[1][0], 'https://myuno.app');
+    expect(Object.fromEntries(unrestricted.searchParams)).toEqual({ mode: 'buy' });
   });
   it.each([
     ['ru', 'Срок аренды', 'На год', 'Помесячно'],

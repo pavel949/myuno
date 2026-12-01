@@ -118,3 +118,21 @@ describe('public sitemap', () => {
     expect(locs.filter((loc) => isFocusHiddenPath(loc))).toEqual([]);
   });
 });
+
+describe('cross-sell rails under focus mode', () => {
+  it('refills a rail to its size with kept destinations and no duplicates', async () => {
+    const { getCrossSellLinks } = await import('@/lib/crossSellConfig');
+    for (const vertical of ['experiences', 'yachts', 'flowers', 'events', 'tours', 'water']) {
+      const links = getCrossSellLinks(vertical, 4);
+      expect(links, vertical).toHaveLength(4);
+      expect(links.filter((l) => isFocusHiddenPath(l.path)), vertical).toEqual([]);
+      expect(new Set(links.map((l) => l.path)).size, vertical).toBe(4);
+    }
+  });
+
+  it('leaves rails untouched when focus mode is off', async () => {
+    const { getCrossSellLinks, CROSS_SELL_MATRIX } = await import('@/lib/crossSellConfig');
+    setFocusModeActive(false);
+    expect(getCrossSellLinks('experiences', 4)).toEqual(CROSS_SELL_MATRIX.experiences.slice(0, 4));
+  });
+});

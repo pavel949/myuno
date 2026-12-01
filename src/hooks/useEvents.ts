@@ -63,6 +63,7 @@ interface UseEventsOptions {
   category?: string;
   featured?: boolean;
   limit?: number;
+  fromDate?: string;
 }
 
 const transformEvent = (event: unknown): Event => {
@@ -84,15 +85,16 @@ export const useEvents = (options: UseEventsOptions = {}) => {
     if (options.category && options.category !== 'all') {
       result.push({ column: 'category', value: options.category });
     }
+    if (options.fromDate) result.push({ column: 'event_date', operator: 'gte', value: options.fromDate });
     if (options.featured) {
       result.push({ column: 'is_featured', value: true });
     }
     return result;
-  }, [options.category, options.featured]);
+  }, [options.category, options.featured, options.fromDate]);
 
   const transform = useCallback((data: unknown[]) => data.map(transformEvent), []);
 
-  const { data, isLoading, refetch } = useSupabaseQuery<Event>({
+  const { data, isLoading, error, refetch } = useSupabaseQuery<Event>({
     table: 'events',
     filters,
     orderBy: { column: 'event_date', ascending: true },
@@ -100,7 +102,7 @@ export const useEvents = (options: UseEventsOptions = {}) => {
     transform,
   });
 
-  return { events: data, isLoading, refetch };
+  return { events: data, isLoading, error, refetch };
 };
 
 export const useEvent = (eventId: string | undefined) => {

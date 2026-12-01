@@ -7,6 +7,7 @@ import { PUBLIC_CATALOG_APPROVAL_STATUS } from '@/lib/real-estate/canonicalModel
 import { districtFilterAliases } from '@/lib/taxonomies';
 import { sanitizeSearchTerm } from '@/lib/sanitizeSearch';
 import { selectPropertyCatalogFirst } from '@/lib/publicPropertyCatalog';
+import { GUEST_PROJECT_COLUMNS } from './usePropertyProjects';
 import {
   normalizePropertyTaxonomyArrays,
   normalizeListingAmenities,
@@ -96,10 +97,6 @@ export interface Property {
   /** How far ahead bookings are accepted, in months. */
   booking_window_months?: number | null;
 }
-
-/** Columns of `property_projects` safe for public property pages (keep in sync with PropertyProject). */
-export const PUBLIC_PROJECT_COLUMNS =
-  'id, name_en, name_ru, description_en, description_ru, address, district, lat, lng, developer_name, year_built, total_units, cover_image, images, video_url, amenities, infrastructure';
 
 export interface PropertyProject {
   id: string;
@@ -555,16 +552,14 @@ export function usePropertyWithRentalTerms(marketplacePropertyId?: string) {
       // Get project info if property has project_id
       let projectData: PropertyProject | null = null;
       if (property.project_id) {
-        // Explicit public columns only (matches PropertyProject). `select('*')`
-        // shipped the juristic person's bank account / PromptPay ids to every
-        // anonymous visitor of a property page inside a project.
         const { data: project, error: projectError } = await supabase
           .from('property_projects')
-          .select(PUBLIC_PROJECT_COLUMNS)
+          .select(GUEST_PROJECT_COLUMNS + ',developer_name,year_built,total_units')
           .eq('id', property.project_id)
-          .single();
+          .eq('is_active', true)
+          .maybeSingle();
         if (projectError) throw projectError;
-        projectData = project as PropertyProject | null;
+        projectData = project as unknown as PropertyProject | null;
       }
 
       // With unified table, rental terms are directly on the property

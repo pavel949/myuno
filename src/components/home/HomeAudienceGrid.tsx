@@ -2,7 +2,7 @@ import { ArrowRight, BriefcaseBusiness, Building2, Home, Sparkles } from 'lucide
 import { Link } from 'react-router-dom';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { pickLang, type LangValues } from '@/lib/i18n/pickLang';
-import { APP_ROUTES as R } from '@/lib/config/routes';
+import { APP_ROUTES as R, partnerOfferHref } from '@/lib/config/routes';
 
 type AudienceCard = {
   icon: typeof Home;
@@ -15,32 +15,40 @@ type AudienceCard = {
 const audiences: AudienceCard[] = [
   {
     icon: Building2,
-    href: R.FOR_OWNERS,
+    href: R.OWNER_ONBOARDING,
     title: { ru: 'У меня есть недвижимость', en: 'I own property', th: 'มีอสังหาริมทรัพย์' },
-    description: { ru: 'Сдача, обслуживание и управление объектом с прозрачной отчётностью.', en: 'Rent, maintain, and manage your property with transparent reporting.', th: 'ปล่อยเช่า ดูแล และจัดการทรัพย์สินพร้อมรายงานที่โปร่งใส' },
-    action: { ru: 'Решения для собственников', en: 'For property owners', th: 'สำหรับเจ้าของ' },
+    description: { ru: 'Виллы, квартиры и дома для аренды.', en: 'Villas, condos and homes for rent.', th: 'วิลล่า คอนโด และบ้านให้เช่า' },
+    action: { ru: 'Разместить жильё', en: 'List a property', th: 'ลงประกาศที่พัก' },
+  },
+  {
+    icon: Sparkles,
+    href: partnerOfferHref('services'),
+    title: { ru: 'Предлагаю услуги', en: 'I provide local services', th: 'ให้บริการท้องถิ่น' },
+    description: { ru: 'Заявки от гостей и собственников.', en: 'Requests from guests and owners.', th: 'คำขอจากแขกและเจ้าของ' },
+    action: { ru: 'Предложить услугу', en: 'Offer a service', th: 'เสนอบริการ' },
+  },
+  {
+    icon: Sparkles,
+    href: partnerOfferHref('experiences'),
+    title: { ru: 'Провожу экскурсии и мероприятия', en: 'I organise experiences', th: 'จัดกิจกรรมและทัวร์' },
+    description: { ru: 'Туры, мастер-классы и события.', en: 'Tours, workshops and events.', th: 'ทัวร์ เวิร์กช็อป และกิจกรรม' },
+    action: { ru: 'Предложить впечатление', en: 'Offer an experience', th: 'เสนอกิจกรรม' },
   },
   {
     icon: BriefcaseBusiness,
     href: R.FOR_MANAGEMENT_COMPANIES,
     title: { ru: 'Управляю портфелем', en: 'I manage a portfolio', th: 'บริหารพอร์ตอสังหาริมทรัพย์' },
-    description: { ru: 'Бронирования, задачи, команда, финансы и отчёты в одном рабочем пространстве.', en: 'Bookings, tasks, teams, finances, and owner reports in one workspace.', th: 'การจอง งาน ทีม การเงิน และรายงานเจ้าของในพื้นที่เดียว' },
+    description: { ru: 'Брони, команда, финансы и отчёты.', en: 'Bookings, teams, finances and reports.', th: 'การจอง ทีม การเงิน และรายงาน' },
     action: { ru: 'Посмотреть платформу', en: 'View the platform', th: 'ดูแพลตฟอร์ม' },
   },
   {
     icon: Building2,
     href: R.FOR_REAL_ESTATE_DEVELOPERS,
-    title: { ru: 'Я застройщик или девелопер', en: 'I am a developer', th: 'เป็นผู้พัฒนาโครงการ' },
-    description: { ru: 'Размещайте проекты, принимайте обращения покупателей и управляйте лидами.', en: 'List projects, capture buyer enquiries, and manage your development leads.', th: 'ลงประกาศโครงการ รับคำถามผู้ซื้อ และจัดการลีดของโครงการ' },
+    title: { ru: 'Я застройщик', en: 'I am a developer', th: 'เป็นผู้พัฒนาโครงการ' },
+    description: { ru: 'Проекты и обращения покупателей.', en: 'Projects and buyer enquiries.', th: 'โครงการและคำถามจากผู้ซื้อ' },
     action: { ru: 'Для застройщиков', en: 'For developers', th: 'สำหรับผู้พัฒนา' },
   },
-  {
-    icon: Sparkles,
-    href: R.FOR_LOCAL_SERVICE_PROVIDERS,
-    title: { ru: 'Предлагаю услуги', en: 'I provide local services', th: 'ให้บริการท้องถิ่น' },
-    description: { ru: 'Получайте заявки от гостей, собственников и управляющих компаний.', en: 'Receive relevant requests from guests, owners, and property managers.', th: 'รับคำขอจากแขก เจ้าของ และผู้จัดการอสังหาริมทรัพย์' },
-    action: { ru: 'Стать партнёром', en: 'Become a partner', th: 'ร่วมเป็นพาร์ทเนอร์' },
-  },
+
 ];
 
 const trustSignals: LangValues[] = [

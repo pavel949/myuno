@@ -11,25 +11,21 @@
  *   { kind: 'booking_status', bookingId }
  *   { kind: 'new_message', messageId }
  *   { kind: 'partner_lead', leadId }   // B2B acquisition lead from /thai-business
- *
- * Authorization (verify_jwt = false, so enforced here — see thai-notify-auth.ts):
- *   - service callers (internal secret / service role) may send any kind;
- *   - signed-in users only for bookings they are a participant of;
- *   - anonymous callers only for a fresh, untouched partner lead.
- * Nothing is sent until the check passes.
  */
 import { createServiceClient } from "../_shared/supabase.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { sendWhatsApp } from "../_shared/whatsapp.ts";
 import { sendEmail, buildEmailHtml } from "../_shared/notify-utils.ts";
 import { getAdminWhatsApp, getAdminEmails, getMailFrom } from "../_shared/admin-config.ts";
-import { resolveNotifyCaller } from "../_shared/notify-caller.ts";
-import {
-  canNotifyBooking,
-  canNotifyMessage,
-  canNotifyPartnerLead,
-  isThaiNotifyKind,
-} from "../_shared/thai-notify-auth.ts";
+import { requireServiceCaller } from "../_shared/internal-secret.ts";
+import { requireAuth } from "../_shared/auth-guard.ts";
+
+const FRESH_MS = 10 * 60 * 1000;
+function isFresh(ts: string | null | undefined): boolean {
+  if (!ts) return false;
+  const t = new Date(ts).getTime();
+  return Number.isFinite(t) && Date.now() - t <= FRESH_MS;
+}
 
 const SITE_URL = "https://myuno.app";
 
@@ -75,31 +71,25 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
-    const body: unknown = await req.json().catch(() => null);
-    const { kind, bookingId, messageId, leadId } = (body ?? {}) as Record<string, unknown>;
-    if (!isThaiNotifyKind(kind)) return json({ success: false, error: "unknown kind" }, 400, corsHeaders);
-    const targetId = kind === "new_message" ? messageId : kind === "partner_lead" ? leadId : bookingId;
-    if (typeof targetId !== "string" || targetId.length === 0) {
-      return json({ success: false, error: "missing id" }, 400, corsHeaders);
-    }
-
-    const caller = await resolveNotifyCaller(req, corsHeaders);
-    // Chat alerts are server-dispatched only: reject before touching the DB.
-    if (kind === "new_message" && !canNotifyMessage(caller)) {
-      return json({ success: false, error: "Forbidden" }, 403, corsHeaders);
-    }
-    // Booking alerts need a signed-in participant (or a service caller).
-    if ((kind === "new_booking" || kind === "booking_status") && caller.mode === "anonymous") {
-      return json({ success: false, error: "Unauthorized" }, 401, corsHeaders);
-    }
-
     const sb = createServiceClient();
+    const { kind, bookingId, messageId, leadId } = await req.json();
+
+    // Caller identity: trusted server caller, or a signed-in user whose
+    // relation to the record is verified per kind below.
+    const isService = (await requireServiceCaller(req, corsHeaders)) === null;
+    let callerId: string | null = null;
+    if (!isService && kind !== "partner_lead") {
+      const auth = await requireAuth(req, corsHeaders);
+      if (auth instanceof Response) return auth;
+      callerId = auth.user.id;
+    }
+    const forbid = () => json({ success: false, error: "forbidden" }, 403, corsHeaders);
 
     if (kind === "new_booking" || kind === "booking_status") {
       const { data: booking } = await sb
         .from("thai_bookings")
         .select("id, status, date_time, total_amount_thb, notes, business_id, customer_id, service_id, created_at")
-        .eq("id", targetId)
+        .eq("id", bookingId)
         .maybeSingle();
       if (!booking) return json({ success: false, error: "booking not found" }, 404, corsHeaders);
 
@@ -109,12 +99,10 @@ Deno.serve(async (req) => {
         .eq("id", booking.business_id)
         .maybeSingle();
 
-      const allowed = canNotifyBooking(caller, kind, {
-        customerId: booking.customer_id ?? null,
-        businessOwnerId: business?.owner_id ?? null,
-        createdAt: booking.created_at ?? null,
-      });
-      if (!allowed) return json({ success: false, error: "Forbidden" }, 403, corsHeaders);
+      if (!isService) {
+        if (kind === "new_booking" && (booking.customer_id !== callerId || !isFresh(booking.created_at))) return forbid();
+        if (kind === "booking_status" && business?.owner_id !== callerId) return forbid();
+      }
       const { data: service } = booking.service_id
         ? await sb.from("thai_business_services").select("name_ru, name_th").eq("id", booking.service_id).maybeSingle()
         : { data: null };
@@ -183,7 +171,7 @@ Deno.serve(async (req) => {
       const { data: msg } = await sb
         .from("thai_chat_messages")
         .select("id, chat_id, sender_id, text_translated, text_original")
-        .eq("id", targetId)
+        .eq("id", messageId)
         .maybeSingle();
       if (!msg) return json({ success: false, error: "message not found" }, 404, corsHeaders);
 
@@ -193,6 +181,7 @@ Deno.serve(async (req) => {
         ? await sb.from("thai_businesses").select("name_ru, name_en, name_th, phone, owner_id").eq("id", chat.business_id).maybeSingle()
         : { data: null };
       if (!chat || !business) return json({ success: false, error: "chat not found" }, 404, corsHeaders);
+      if (!isService && msg.sender_id !== callerId) return forbid();
 
       const bizName = business.name_ru || business.name_en || business.name_th || "—";
       const bizNameTh = business.name_th || business.name_en || business.name_ru || "—";
@@ -233,13 +222,12 @@ Deno.serve(async (req) => {
     if (kind === "partner_lead") {
       const { data: lead } = await sb
         .from("thai_partner_leads")
-        .select("id, contact_name, business_name, phone, email, category, interests, message, preferred_lang, status, created_at")
-        .eq("id", targetId)
+        .select("id, contact_name, business_name, phone, email, category, interests, message, preferred_lang, created_at")
+        .eq("id", leadId)
         .maybeSingle();
       if (!lead) return json({ success: false, error: "lead not found" }, 404, corsHeaders);
-      if (!canNotifyPartnerLead(caller, { status: lead.status ?? null, createdAt: lead.created_at ?? null })) {
-        return json({ success: false, error: "Forbidden" }, 403, corsHeaders);
-      }
+      // Public partner form: only a just-created lead may trigger the admin alert.
+      if (!isService && !isFresh(lead.created_at)) return forbid();
 
       const adminWa = await getAdminWhatsApp();
       const adminEmails = await getAdminEmails();

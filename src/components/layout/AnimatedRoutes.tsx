@@ -173,38 +173,12 @@ const GuestRouteLayout = () => (
   </AuthGuard>
 );
 
-// Prefetch popular routes on idle.
-// Wrapped in .catch() so a transient HMR / chunk-load error in one module
-// can't poison the SPA navigation. Failures are silent — these are
-// best-effort warm-ups, not critical loads.
-const safeImport = (loader: () => Promise<unknown>) => {
-  try {
-    loader().catch(() => { /* swallow — non-critical prefetch */ });
-  } catch { /* swallow sync throws too */ }
-};
-
-const prefetchRoutes = () => {
-  if (typeof window === 'undefined') return;
-  const run = () => {
-    // Focus mode (2026-11-25): warm only kept wedges; restaurants and beauty
-    // are hidden, so prefetching them wasted bandwidth on every visit.
-    safeImport(() => import('@/pages/property/PropertySearchPage'));
-    safeImport(() => import('@/pages/experiences/ExperiencesIndex'));
-  };
-  if ('requestIdleCallback' in window) {
-    (window as Window & { requestIdleCallback: (cb: () => void) => void }).requestIdleCallback(run);
-  } else {
-    setTimeout(run, 1500);
-  }
-};
-
 export const AnimatedRoutes: React.FC = () => {
   const location = useLocation();
   useNavigationDirection();
   // Sync point: read the flag once here and publish it to useFocusMode readers.
   const focusMode = useFocusModeFlag();
 
-  React.useEffect(() => { prefetchRoutes(); }, []);
   // Mirror the flag for non-React callers (search indexes, configs).
   React.useEffect(() => { setFocusModeActive(focusMode); }, [focusMode]);
 
@@ -260,6 +234,7 @@ export const AnimatedRoutes: React.FC = () => {
         ))}
         <Route path={APP_ROUTES.DISCOVER_SITUATIONS} element={<LazyPage><Pages.SituationNavigator /></LazyPage>} />
         <Route path={`${APP_ROUTES.DISCOVER}/:code`} element={<LazyPage><Pages.SituationDetail /></LazyPage>} />
+        <Route path={`${APP_ROUTES.DISCOVER}/:code/:scenario`} element={<LazyPage><Pages.LifeScenario /></LazyPage>} />
         <Route path={APP_ROUTES.NAVIGATOR} element={<CanonicalPublicRedirect to={APP_ROUTES.DISCOVER} />} />
         <Route path="/catalog" element={<CanonicalPublicRedirect to={APP_ROUTES.DISCOVER} />} />
         <Route path="/categories" element={<CanonicalPublicRedirect to={APP_ROUTES.DISCOVER} />} />
@@ -652,7 +627,7 @@ export const AnimatedRoutes: React.FC = () => {
         
         {/* ── Classifieds (Барахолка) ── */}
         <Route path="/classifieds" element={<LazyPage><Pages.ClassifiedsIndex /></LazyPage>} />
-        <Route path="/classifieds/sell" element={<AuthGuard><LazyPage><Pages.ClassifiedsSellPage /></LazyPage></AuthGuard>} />
+        <Route path="/classifieds/sell" element={<AuthGuard><LazyPage><Pages.SellItemPage key="classifieds-sell" /></LazyPage></AuthGuard>} />
         <Route path="/classifieds/:id" element={<LazyPage><Pages.ClassifiedDetailPage /></LazyPage>} />
         
         {/* ── Monetization Landing Pages ── */}

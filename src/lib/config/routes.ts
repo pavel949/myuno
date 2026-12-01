@@ -77,6 +77,7 @@ export const APP_ROUTES = {
 
   // ── B2B landing pages (public marketing) ──
   FOR_OWNERS: '/for-owners',
+  OWNER_ONBOARDING: '/owner/onboarding',
   FOR_MANAGEMENT_COMPANIES: '/for-management-companies',
   FOR_REAL_ESTATE_DEVELOPERS: '/for-developers',
   FOR_LOCAL_SERVICE_PROVIDERS: '/for-local-services',
@@ -93,6 +94,7 @@ export const APP_ROUTES = {
   PROPERTY: '/property',
   /** Rental discovery landing; filtered results retain PROPERTY_SEARCH. */
   PROPERTY_RENT: '/property/rent',
+  PROPERTY_BUY: '/property/buy',
   /** Catalog grid (Airbnb-style); landing lives at PROPERTY */
   PROPERTY_BROWSE: '/property/browse',
   /** Canonical short-term rent path (redirects to PROPERTY_BROWSE with tenancy=short) */
@@ -117,6 +119,7 @@ export const APP_ROUTES = {
   OFFPLAN: '/property/offplan',
   OFFPLAN_SEARCH: '/property/offplan/search',
   OFFPLAN_DETAIL: (id: string) => `/property/offplan/${id}`,
+  OFFPLAN_UNIT_DETAIL: (projectId: string, unitId: string) => `/property/offplan/${projectId}/units/${unitId}`,
   DEVELOPERS: '/property/developers',
   DEVELOPER_DETAIL: (id: string) => `/property/developers/${id}`,
 
@@ -191,6 +194,7 @@ export const APP_ROUTES = {
   // ── Resale / Secondary Market (under Property Hub) ──
   RESALE: '/property/resale',
   RESALE_DETAIL: (id: string) => `/property/resale/${id}`,
+  RESALE_OFFER: (id: string) => `/property/resale/${id}/offer`,
 
   // ── Commercial Real Estate (under Property Hub) — persona-gated (business / investor) ──
   COMMERCIAL: '/property/commercial',
@@ -742,4 +746,8 @@ export function canonicalRedirectHref(target: string, search = '', hash = ''): s
 export function getPasswordResetRedirectUrl(): string {
   if (typeof window === 'undefined') return '';
   return `${window.location.origin}${APP_ROUTES.AUTH_RESET_PASSWORD}`;
+}
+
+export function partnerOfferHref(offer: 'services' | 'experiences') {
+  return `${APP_ROUTES.BECOME_PARTNER}?offer=${offer}`;
 }

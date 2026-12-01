@@ -1,4 +1,5 @@
 // Social persistence is verified separately; these tests retain synthetic public catalogue boundaries.
+vi.mock('@/hooks/useFeatureFlag', () => ({ useFeatureFlag: () => false }));
 vi.mock('@/hooks/usePlatformSocialLinks', () => ({ usePlatformSocialLinks: () => ({ data: state.social }) }));
 import React from 'react';
 import { readFileSync } from 'node:fs';
@@ -15,8 +16,14 @@ vi.mock('@/components/seo/SEOHead', () => ({ SEOHead: () => null }));
 vi.mock('@/components/legal/LegalEntityInfo', () => ({ LegalCopyright: () => <small>Existing legal footer</small> }));
 vi.mock('@/components/concierge/ConciergeHelpSheet', () => ({ ConciergeHelpSheet: () => null }));
 vi.mock('@/components/home/HomeSearchEntry', () => ({ HomeSearchEntry: () => <button>Unified home search</button>, HomePlanLinks: () => <nav>Search shortcuts</nav> }));
-vi.mock('@/components/home/HomeDiscoveryPreview', () => ({ HomeHousingPreview: () => <section>Published housing</section>, HomeNewbuildsPreview: () => <section>Published new developments</section> }));
+vi.mock('@/components/home/HomeDiscoveryPreview', () => ({
+  HomeHousingPreview: () => <section>Published housing</section>,
+  HomeNewbuildsPreview: () => <section>Published new developments</section>,
+  HomeSalePreview: () => <section>Published sale homes</section>,
+}));
 vi.mock('@/components/home/HomePopulatedProjects', () => ({ HomePopulatedProjects: () => <section aria-label="Project gallery">Populated public projects</section> }));
+vi.mock('@/components/property/RentalCommunities', () => ({ RentalCommunities: () => <section>Vacation rental communities</section> }));
+vi.mock('@/components/home/HomeEventsPreview', () => ({ HomeEventsPreview: () => <section>Upcoming published events</section> }));
 vi.mock('@/components/home/HomeCatalogGalleries', () => ({ HomeLocationGallery: () => null, HomeExperienceGallery: () => <section>Published experiences</section>, HomeServiceGallery: () => <section>Service categories</section> }));
 vi.mock('@/hooks/useProperties', () => ({ useProperties: () => ({ data: [], isLoading: false, isError: false }) }));
 vi.mock('@/components/property/PropertyListingCard', () => ({ PropertyListingCard: () => null }));
@@ -52,14 +59,16 @@ const show = () => render(<MemoryRouter initialEntries={[APP_ROUTES.HOME]}><Rout
 beforeEach(() => { state.language = 'en'; state.user = null; state.isLoading = false; state.social = {}; authenticatedIndex.mockClear(); });
 afterEach(cleanup);
 it.each([
- ['en', 'Main navigation', ['Home', 'Homes', 'Bookings', 'Services', 'Profile']],
- ['ru', 'Основная навигация', ['Главная', 'Жильё', 'Бронирования', 'Услуги', 'Профиль']],
- ['th', 'เมนูหลัก', ['หน้าแรก', 'ที่พัก', 'การจอง', 'บริการ', 'โปรไฟล์']],
+ ['en', 'Main navigation', ['Explore', 'Requests', 'Services', 'Homes', 'Me']],
+ ['ru', 'Основная навигация', ['Поиск', 'Заявки', 'Сервисы', 'Купить', 'Профиль']],
+ ['th', 'เมนูหลัก', ['สำรวจ', 'คำขอ', 'บริการ', 'ซื้อบ้าน', 'ฉัน']],
 ] as const)('mounts the real anonymous landing and all five public tabs in %s', (language, name, labels) => {
  expect(mountedAtHome).toBe(true);
  state.language = language;
  show();
  expect(screen.getByTestId('cinematic-home')).toBeVisible();
+ expect(screen.getByTestId('cinematic-home')).toHaveAttribute('data-home-visual', 'editorial-ds21-20261130');
+ expect(screen.getByRole('heading', { level: 1, name: language === 'en' ? 'Phuket. Your way.' : language === 'ru' ? 'Пхукет. В вашем ритме.' : 'ภูเก็ต ในแบบของคุณ' })).toBeVisible();
  expect(screen.getByText('Existing public header')).toBeVisible();
  expect(screen.queryByRole('button', { name: 'Unified home search' })).toBeNull();
  expect(screen.queryByText('Search shortcuts')).toBeNull();
@@ -70,7 +79,7 @@ it.each([
  const bar = screen.getByRole('navigation', { name });
  const links = within(bar).getAllByRole('link');
  expect(links.map(link => link.getAttribute('aria-label'))).toEqual(labels);
- expect(links.map(link => link.getAttribute('href'))).toEqual(['/', '/property', '/bookings', '/discover/services', '/account']);
+ expect(links.map(link => link.getAttribute('href'))).toEqual(['/', '/bookings', '/discover/services', '/property/buy', '/account']);
  expect(links[0]).toHaveAttribute('aria-current', 'page');
  expect(bar).toHaveClass('md:hidden', 'fixed', 'bottom-0');
  expect(bar).toHaveStyle({ paddingBottom: 'env(safe-area-inset-bottom, 0px)' });
@@ -90,14 +99,19 @@ it('reserves the shared mobile bar height and safe area below the footer, with n
  expect(tokens).toMatch(/@media \(min-width: 768px\)[\s\S]*--bottom-nav-h:\s*0px/);
 });
 
-it('uses one choice layer, groups property before island services and keeps consumer out of partner block', () => {
+it('uses one choice layer, leads with events and keeps consumer out of partner block', () => {
  show();
  const main = screen.getByRole('main');
- expect(main.textContent!.indexOf('Published new developments')).toBeLessThan(main.textContent!.indexOf('Service categories'));
- expect(main.textContent!.indexOf('Published new developments')).toBeLessThan(main.textContent!.indexOf('Published experiences'));
- const partners = screen.getByRole('region', { name: 'Grow your property and services with myUNO' });
+ expect(within(main).queryByRole('link', { name: /Homes for sale.*10,000,000/ })).toBeNull();
+ const order = ['Upcoming published events', 'Published housing', 'Published experiences', 'Published sale homes', 'Published new developments', 'Service categories'];
+ const positions = order.map(label => main.textContent!.indexOf(label));
+ expect(positions.every(position => position >= 0)).toBe(true);
+ expect(positions).toEqual([...positions].sort((a, b) => a - b));
+ const partners = screen.getByRole('region', { name: 'For owners and partners' });
  expect(within(partners).queryByText('I need a home or service')).toBeNull();
- expect(within(partners).getByRole('link', { name: /I own property/ })).toHaveAttribute('href', '/for-owners');
+ expect(within(partners).getByRole('link', { name: /I own property/ })).toHaveAttribute('href', '/owner/onboarding');
+ expect(within(partners).getByRole('link', { name: /I provide local services/ })).toHaveAttribute('href', '/become-partner?offer=services');
+ expect(within(partners).getByRole('link', { name: /I organise experiences/ })).toHaveAttribute('href', '/become-partner?offer=experiences');
  expect(document.querySelector('.home-owner-prompt')).toBeNull();
 });
 

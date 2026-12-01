@@ -1,5 +1,5 @@
 """Actual isolated consumer header. All traffic intercepted; no auth/business writes."""
-import asyncio,json,sys,itertools
+import asyncio,json,sys,itertools,traceback
 from pathlib import Path
 from urllib.parse import urlparse,urlencode
 from playwright.async_api import async_playwright,expect
@@ -34,7 +34,7 @@ async def main():
      assert row['headerBox']['height']<=73,row['headerBox']
      public_label={'ru':'Открыть меню','en':'Open menu','th':'เปิดเมนู'}[lang]
      account_label={'ru':'Меню аккаунта','en':'Account menu','th':'เมนูบัญชี'}[lang]
-     service={'ru':'Услуги','en':'Services','th':'บริการ'}[lang]
+     service={'ru':'Сервисы','en':'Services','th':'บริการ'}[lang]
      cart={'ru':'Корзина','en':'Cart','th':'ตะกร้า'}[lang]
      assert sorted(t['name'] for t in row['triggers'])==sorted([public_label]+([account_label] if auth=='yes' else [])),row['triggers']
      brand=await header.get_by_role('link',name='myUNO',exact=True).bounding_box()
@@ -91,10 +91,13 @@ async def main():
      await expect(surface.get_by_role('link',name=cart,exact=True)).to_be_visible()
      prefs=surface.get_by_test_id('global-preferences-controls');await expect(prefs).to_be_visible();assert await prefs.locator('button').count()==3
      holiday=surface.locator('a[href="/property/search?mode=rent&tenancy=short"]');await expect(holiday).to_be_visible()
-     await expect(surface.locator('a[href="/property/search?mode=buy"]')).to_be_visible()
+     await expect(surface.locator('a[href="/property/buy"]')).to_be_visible()
      partners=surface.locator('details.consumer-task-partners');await expect(partners).not_to_have_attribute('open','')
      await partners.locator('summary').focus();await page.keyboard.press('Enter');await expect(partners).to_have_attribute('open','')
-     assert await partners.locator('a').count()==5
+     partner_hrefs=await partners.locator('a').evaluate_all('(as)=>as.map(a=>a.getAttribute("href"))')
+     expected_partners=['/list-with-us','/for-owners','/for-developers','/for-local-services','/become-partner?offer=experiences','/for-management-companies']
+     assert sorted(partner_hrefs)==sorted(expected_partners), {'partnerDestinations':partner_hrefs}
+     await expect(partners.locator('a[href="/list-with-us"]')).to_be_visible()
      await expect(partners.locator('a[href="/for-owners"]')).to_be_visible()
      await page.keyboard.press('Enter');await expect(partners).not_to_have_attribute('open','')
      close=surface.get_by_role('button',name={'ru':'Закрыть меню','en':'Close menu','th':'ปิดเมนู'}[lang],exact=True)
@@ -125,7 +128,7 @@ async def main():
       await header.get_by_test_id('global-preferences-controls').locator('button').nth(2).click();currency=page.get_by_role('menuitem',name='USD',exact=False);row['currencyLayer']=await currency.evaluate('(e)=>getComputedStyle(e.parentElement).zIndex');assert row['currencyLayer']=='150';await currency.click();assert 'currency:USD' in await page.evaluate('window.fixturePreferences')
     assert not errors and not blocked,(errors,blocked);assert not await page.evaluate('window.fixtureWrites');row['outcome']='PASS'
    except Exception as e:
-    row['error']=str(e);row['errors']=errors;row['blocked']=blocked;await page.screenshot(path=str(OUT/f'{prefix}-FAIL.png'))
+    row['error']=str(e);row['traceback']=traceback.format_exc();row['errors']=errors;row['blocked']=blocked;await page.screenshot(path=str(OUT/f'{prefix}-FAIL.png'))
    finally:
     rows.append(row);print(json.dumps(row,ensure_ascii=False),flush=True);await context.close();(OUT/'results.json').write_text(json.dumps(rows,ensure_ascii=False,indent=2))
   await browser.close()
