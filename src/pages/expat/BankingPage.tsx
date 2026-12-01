@@ -11,6 +11,7 @@ import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { ServiceRequestSheet } from '@/components/requests/ServiceRequestSheet';
 import { 
   Landmark, Search, Star, Globe, Smartphone, CreditCard, 
   Building, ExternalLink, Phone, CheckCircle2, Filter
@@ -29,6 +30,8 @@ const BankingPage = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedType, setSelectedType] = useState('all');
   const [selectedBank, setSelectedBank] = useState<Bank | null>(null);
+  // null = closed; '' = general request; otherwise the bank name.
+  const [requestSubject, setRequestSubject] = useState<string | null>(null);
 
   const isRussian = language === 'ru';
 
@@ -85,6 +88,9 @@ const BankingPage = () => {
                     ? 'Большинство тайских банков принимают иностранцев. Обычно требуется паспорт, виза и подтверждение адреса.'
                     : 'Most Thai banks accept foreigners. Typically requires passport, visa, and proof of address.'}
                 </p>
+                <Button size="sm" variant="outline" className="mt-3 min-h-11" onClick={() => setRequestSubject('')}>
+                  {isRussian ? 'Оставить заявку' : 'Send a request'}
+                </Button>
               </div>
             </div>
           </CardContent>
@@ -240,6 +246,10 @@ const BankingPage = () => {
                     )}
                   </div>
 
+                  <Button className="w-full min-h-11" onClick={() => { const bankName = getName(selectedBank); setSelectedBank(null); setRequestSubject(bankName); }}>
+                    {isRussian ? 'Оставить заявку по этому банку' : 'Send a request about this bank'}
+                  </Button>
+
                   {/* SWIFT */}
                   {selectedBank.swift_code && (
                     <div className="p-3 bg-muted rounded-none">
@@ -252,6 +262,10 @@ const BankingPage = () => {
             )}
           </DialogContent>
         </Dialog>
+        {requestSubject !== null && (
+          <ServiceRequestSheet topic="banking" subject={requestSubject || undefined} entryPoint="/banking"
+            metadata={requestSubject ? { bank_name: requestSubject } : undefined} onClose={() => setRequestSubject(null)} />
+        )}
       </PageContainer>
     </AppLayout>
   );

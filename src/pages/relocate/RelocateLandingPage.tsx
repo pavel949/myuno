@@ -12,6 +12,7 @@ import { tokenColor } from '@/lib/utils/hslAlpha';
 import { SEOHead } from '@/components/seo';
 import { getWhatsAppUrl } from '@/lib/config/contacts';
 import { useRelocationPlan } from '@/hooks/useRelocationPlan';
+import { ServiceRequestSheet } from '@/components/requests/ServiceRequestSheet';
 import { ConciergeHelpCTA } from '@/components/concierge/ConciergeHelpCTA';
 
 const STEPS = [
@@ -121,6 +122,8 @@ export default function RelocateLandingPage() {
   }, [budget, household, housingGoal, priorities, t, timeline]);
 
   const whatsappUrl = getWhatsAppUrl(requestSummary);
+  // null = closed; '' = general consultation; otherwise the chosen plan name.
+  const [requestSubject, setRequestSubject] = useState<string | null>(null);
 
   const faqJsonLd = useMemo(
     () => ({
@@ -184,7 +187,7 @@ export default function RelocateLandingPage() {
       title={t ? 'Переезд на Пхукет' : 'Relocate to Phuket'}
       subtitle={t ? 'Полное сопровождение переезда — от визы до школы для детей' : 'Full relocation support — from visa to school for your kids'}
       gradient="from-primary via-primary to-primary"
-      heroCta={{ label: t ? 'Бесплатная консультация' : 'Free Consultation', onClick: () => window.open(whatsappUrl, '_blank') }}
+      heroCta={{ label: t ? 'Оставить заявку' : 'Send a request', onClick: () => setRequestSubject('') }}
       whatsappUrl={whatsappUrl}
       whatsappLabel={t ? 'Написать в WhatsApp' : 'Chat on WhatsApp'}
     >
@@ -366,8 +369,8 @@ export default function RelocateLandingPage() {
                 <MessageCircle className="w-4 h-4" />
                 {t ? 'Отправить в WhatsApp' : 'Send to WhatsApp'}
               </Button>
-              <Button variant="outline" onClick={() => navigate(APP_ROUTES.LIST_WITH_US)}>
-                {t ? 'Оставить заявку в app' : 'Create in-app request'}
+              <Button variant="outline" onClick={() => setRequestSubject('')}>
+                {t ? 'Оставить заявку' : 'Send a request'}
               </Button>
             </div>
           </div>
@@ -453,8 +456,8 @@ export default function RelocateLandingPage() {
                   </li>
                 ))}
               </ul>
-              <Button onClick={() => window.open(whatsappUrl, '_blank')} variant={plan.highlight ? 'default' : 'outline'} className="w-full mt-5">
-                {t ? 'Узнать больше' : 'Learn more'}
+              <Button onClick={() => setRequestSubject(t ? plan.nameRu : plan.nameEn)} variant={plan.highlight ? 'default' : 'outline'} className="w-full mt-5">
+                {t ? 'Оставить заявку' : 'Send a request'}
               </Button>
             </div>
           ))}
@@ -479,6 +482,11 @@ export default function RelocateLandingPage() {
           <ConciergeHelpCTA topic="relocation" variant="card" />
         </div>
       </div>
+      {requestSubject !== null && (
+        <ServiceRequestSheet topic="relocation" subject={requestSubject || undefined} details={[requestSummary]} entryPoint="/relocate"
+          metadata={{ timeline, household, budget, housing_goal: housingGoal, priorities, plan: requestSubject || null }}
+          onClose={() => setRequestSubject(null)} />
+      )}
     </LandingLayout>
     </>
   );

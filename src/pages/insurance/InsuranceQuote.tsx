@@ -12,6 +12,11 @@ import { LoadingSpinner } from '@/components/uno/LoadingSpinner';
 import { useInsuranceProvider, useInsurancePlans } from '@/hooks/useInsurance';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
+import { supabase } from '@/integrations/supabase/client';
+import { consultationIntakeErrorCopy, createConsultationIntakeAttempt } from '@/lib/consultationIntake';
+import { contactIntakeSchema } from '@/lib/crm/validation';
+import { buildServiceRequestPayload } from '@/lib/requests/serviceRequest';
+import { pickLang } from '@/lib/i18n/pickLang';
 import { Shield, Calendar, User, Phone, Mail, FileText, CheckCircle2 } from 'lucide-react';
 
 export default function InsuranceQuote() {
@@ -37,6 +42,8 @@ export default function InsuranceQuote() {
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  // An uncertain outcome is never replayed: a second insert would duplicate the request.
+  const [intake] = useState(() => createConsultationIntakeAttempt({ allowUncertainRetry: false }));
 
   const selectedPlan = plans.find((p) => p.id === formData.selectedPlan);
 
@@ -46,14 +53,45 @@ export default function InsuranceQuote() {
       toast.error(language === 'ru' ? 'Заполните обязательные поля' : 'Please fill required fields');
       return;
     }
+    const contact = contactIntakeSchema.safeParse({ name: formData.fullName, phone: formData.phone, email: formData.email });
+    if (!contact.success) {
+      toast.error(language === 'ru' ? 'Проверьте телефон и email' : 'Check your phone and email');
+      return;
+    }
+    const ru = language === 'ru';
+    const providerName = provider ? (ru ? provider.name_ru : provider.name_en) : '';
+    const planName = selectedPlan ? (ru ? selectedPlan.name_ru : selectedPlan.name_en) : '';
     setIsSubmitting(true);
-
-    // Simulate API call
-    await new Promise((resolve) => setTimeout(resolve, 1500));
-
-    setIsSubmitting(false);
-    setIsSubmitted(true);
-    toast.success(language === 'ru' ? 'Заявка отправлена!' : 'Quote request submitted!');
+    try {
+      await intake.submit(supabase, buildServiceRequestPayload({
+        topic: 'insurance',
+        name: contact.data.name,
+        phone: contact.data.phone,
+        email: contact.data.email,
+        subject: [providerName, planName].filter(Boolean).join(' — '),
+        details: [
+          `Coverage: ${formData.coverageType}`,
+          formData.dateOfBirth && `Date of birth: ${formData.dateOfBirth}`,
+          formData.nationality && `Nationality: ${formData.nationality}`,
+          formData.notes,
+        ],
+        entryPoint: `/insurance/${id || ''}/quote`,
+        language,
+        metadata: {
+          provider_id: id || null,
+          plan_id: formData.selectedPlan || null,
+          coverage_type: formData.coverageType,
+          date_of_birth: formData.dateOfBirth || null,
+          nationality: formData.nationality || null,
+        },
+      }), user?.id);
+      setIsSubmitted(true);
+      toast.success(ru ? 'Заявка сохранена' : 'Request saved');
+    } catch (cause) {
+      toast.error(pickLang(language, consultationIntakeErrorCopy(cause)));
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   if (providerLoading) {
@@ -74,12 +112,12 @@ export default function InsuranceQuote() {
             <CheckCircle2 className="w-8 h-8 text-success" />
           </div>
           <h1 className="text-xl font-bold mb-2">
-            {language === 'ru' ? 'Заявка отправлена!' : 'Quote Request Submitted!'}
+            {language === 'ru' ? 'Заявка сохранена' : 'Request saved'}
           </h1>
           <p className="text-muted-foreground mb-6 max-w-sm">
             {language === 'ru'
-              ? 'Наш менеджер свяжется с вами в течение 24 часов для уточнения деталей и расчёта стоимости.'
-              : 'Our manager will contact you within 24 hours to discuss details and provide a quote.'}
+              ? 'Заявку получит команда myUNO. Это не оформление полиса и не оплата.'
+              : 'The myUNO team will review your request. This does not issue a policy or charge you.'}
           </p>
           <div className="space-y-2 w-full max-w-xs">
             <Button className="w-full" onClick={() => navigate('/insurance')}>
