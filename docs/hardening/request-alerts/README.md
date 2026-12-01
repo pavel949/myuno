@@ -50,6 +50,16 @@ Safety properties, each covered by `src/lib/__tests__/requestAlerts.postgres.tes
 2. **Secret:** in the Supabase edge function secrets, set `REQUEST_ALERTS_SCHEDULER_SECRET` to a random value of at least 32 characters. `ULTRAMSG_INSTANCE` and `ULTRAMSG_TOKEN` already exist for the other WhatsApp alerts. Do not send test messages to the real numbers.
 3. **Deploy** the `dispatch-request-alerts` function.
 4. **Schedule** a bodyless `POST` to `https://kakkwibljrjsawxgnupk.supabase.co/functions/v1/dispatch-request-alerts` every minute, with the header `x-scheduler-secret: <secret>`. Any scheduler that can send a header works. A request with a body is rejected (`400`), so the scheduler must not attach one: `pg_net`'s `http_post` always sends a body and cannot be used.
+5. **Switch it on last**, once steps 2–4 are verified. Until then, the dispatcher sends nothing even when it is called (ARCHITECTURE_V2 §13.7):
+
+```sql
+INSERT INTO public.system_settings (key, value, description)
+VALUES ('feature_flag:request_alerts', '{"enabled": true}'::jsonb,
+        'Phase 3: WhatsApp alerts + 15-minute escalation for customer requests')
+ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value;
+```
+
+Requests that arrived before the switch was turned on are not sent if they are older than 6 hours.
 
 ## Verification (read-only)
 
@@ -73,7 +83,7 @@ The dispatcher's response contains only counts (`accepted`, `uncertain`, `blocke
 
 ## Rollback
 
-1. Stop the scheduler. Nothing is sent after that; requests continue to be saved and remain visible in the Inbox.
+1. **Fastest:** set `feature_flag:request_alerts` to `{"enabled": false}`. Nothing is sent from the next dispatcher run onward, and no redeploy is needed. Alternatively, stop the scheduler. Either way, requests continue to be saved and remain visible in the Inbox.
 2. To stop queueing as well:
 
 ```sql

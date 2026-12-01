@@ -152,6 +152,17 @@ BEGIN
   UPDATE private.request_alert_outbox SET state = 'expired', updated_at = now()
   WHERE state = 'pending' AND created_at < now() - interval '6 hours';
 
+  -- Feature flag (ARCHITECTURE_V2 §13.7): nothing is escalated or sent until
+  -- feature_flag:request_alerts is {"enabled": true}. Requests keep queueing and
+  -- the 6-hour expiry above still applies, so enabling late sends no backlog.
+  IF NOT coalesce((SELECT CASE jsonb_typeof(s.value)
+      WHEN 'object' THEN (s.value->>'enabled') = 'true'
+      WHEN 'boolean' THEN s.value = 'true'::jsonb
+      ELSE false END
+    FROM public.system_settings s WHERE s.key = 'feature_flag:request_alerts'), false) THEN
+    RETURN;
+  END IF;
+
   -- 3. Escalate requests still in the Inbox "new" bucket 15 minutes after intake.
   FOR job IN
     SELECT DISTINCT n.source, n.request_id FROM private.request_alert_outbox n

@@ -29,11 +29,15 @@ beforeAll(async () => {
   CREATE TABLE consultation_requests(id uuid PRIMARY KEY DEFAULT gen_random_uuid(), status text DEFAULT 'pending', name text, phone text, email text, notes text, request_type text, created_at timestamptz DEFAULT now());
   CREATE TABLE nb_leads(id uuid PRIMARY KEY DEFAULT gen_random_uuid(), status text DEFAULT 'new', full_name text, phone text, whatsapp text, email text, message text, source text, created_at timestamptz DEFAULT now());
   CREATE TABLE help_requests(id uuid PRIMARY KEY DEFAULT gen_random_uuid(), status text NOT NULL DEFAULT 'new', subject text, message text, contact_email text, contact_phone text, created_at timestamptz DEFAULT now());
+  CREATE TABLE system_settings(key text PRIMARY KEY, value jsonb);
   GRANT INSERT, SELECT ON ALL TABLES IN SCHEMA public TO anon, authenticated;`);
   await sql.unsafe(readFileSync('supabase/migrations/20261201120000_request_alert_outbox.sql', 'utf8'));
 }, 60000);
 afterAll(async () => { if (sql) await sql.end(); if (started) run('pg_ctl', ['-D', join(directory, 'data'), '-m', 'immediate', '-w', 'stop']); if (directory) rmSync(directory, { recursive: true, force: true }); });
-beforeEach(async () => { await sql`DELETE FROM private.request_alert_outbox`; });
+beforeEach(async () => {
+  await sql`DELETE FROM private.request_alert_outbox`;
+  await sql`INSERT INTO system_settings VALUES('feature_flag:request_alerts', '{"enabled": true}') ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`;
+});
 
 type Job = { job_id: string; channel: string; token: string; lead: Record<string, string> };
 const claim = () => sql.begin(async (c) => { await c.unsafe('SET LOCAL ROLE service_role'); return c<Job[]>`SELECT * FROM claim_request_alerts()`; });
@@ -100,6 +104,19 @@ describe('request alert enqueue', () => {
 });
 
 describe('request alert dispatch', () => {
+  it.each([['absent', null], ['off', '{"enabled": false}'], ['malformed', '"yes"']])(
+    'sends nothing while feature_flag:request_alerts is %s, but keeps queueing',
+    async (_label, value) => {
+      if (value === null) await sql`DELETE FROM system_settings WHERE key = 'feature_flag:request_alerts'`;
+      else await sql`UPDATE system_settings SET value = ${value}::jsonb WHERE key = 'feature_flag:request_alerts'`;
+      await sql`INSERT INTO property_inquiries(name) VALUES('Flag off')`;
+      await age(16);
+      expect(await claim()).toHaveLength(0);
+      expect(await jobs(sql`state = 'pending' AND kind = 'new'`)).toHaveLength(2);
+      expect(await jobs(sql`kind = 'escalation'`)).toHaveLength(0);
+    },
+  );
+
   it('leases jobs once with the details the message needs', async () => {
     await sql`INSERT INTO nb_leads(full_name, whatsapp, email, message, source) VALUES('Investor', '+44 7700', 'i@example.test', '2BR, 2027', 'landing')`;
     const first = await claim();
