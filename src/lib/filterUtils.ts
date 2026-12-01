@@ -101,7 +101,8 @@ export const matchesPriceLevel = (
   };
   
   const range = priceLevelMap[priceLevel.toLowerCase()];
-  if (!range) return true;
+  // An unrecognised band is unknown, not "all": it must not widen the results.
+  if (!range) return false;
   
   return price >= range[0] && price < range[1];
 };

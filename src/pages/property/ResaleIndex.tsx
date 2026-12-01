@@ -14,7 +14,7 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { useResaleProperties, type ResaleFilters } from '@/hooks/useResaleProperties';
 import { ResalePropertyCard } from '@/components/property/ResalePropertyCard';
 import { cn } from '@/lib/utils';
-import { PHUKET_DISTRICTS } from '@/lib/taxonomies';
+import { useDistricts } from '@/hooks/useDistricts';
 import { pickLang } from '@/lib/i18n/pickLang';
 import { priceLevelToPriceRange, propertyPriceLevelDescriptions } from '@/lib/propertyCatalogServerFilters';
 import { PUBLIC_CATALOG_GRID } from '@/design-system/ecosystemLayout';
@@ -31,6 +31,7 @@ const PROPERTY_TYPES = [
 export default function ResaleIndex() {
   const { language } = useLanguage();
   const text = (ru: string, en: string, th: string) => pickLang(language, { ru, en, th });
+  const { districts } = useDistricts();
   const [params] = useSearchParams();
   const location = useLocation();
   const navigate = useNavigate();
@@ -127,9 +128,9 @@ export default function ResaleIndex() {
                     <SelectTrigger aria-label={text('Район', 'Area', 'ย่าน')}><SelectValue placeholder={text('Все районы', 'All areas', 'ทุกย่าน')} /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="__all">{text('Все районы', 'All areas', 'ทุกย่าน')}</SelectItem>
-                      {zone && !PHUKET_DISTRICTS.some(item => item.labelEn === zone) && <SelectItem value={zone}>{zone}</SelectItem>}
-                      {PHUKET_DISTRICTS.map((d) => (
-                        <SelectItem key={d.id} value={d.labelEn}>
+                      {zone && !districts.some(item => item.labelEn === zone) && <SelectItem value={zone}>{zone}</SelectItem>}
+                      {districts.map((d) => (
+                        <SelectItem key={d.key} value={d.labelEn}>
                           {text(d.labelRu, d.labelEn, d.labelEn)}
                         </SelectItem>
                       ))}

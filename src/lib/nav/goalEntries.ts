@@ -80,7 +80,7 @@ export const GOAL_ENTRIES: Record<GoalId, GoalEntry> = {
     primary: [
       L(APP_ROUTES.RELOCATE, Plane, 'Relocation', 'Переезд', 'การย้ายถิ่น',
         'A step-by-step moving plan', 'Пошаговый план переезда', 'แผนการย้ายทีละขั้น'),
-      L(APP_ROUTES.LIVE_CLUSTER, Home, 'Everyday life', 'Жизнь на острове', 'ชีวิตประจำวัน',
+      L(APP_ROUTES.DISCOVER_SITUATIONS, Home, 'Everyday life', 'Жизнь на острове', 'ชีวิตประจำวัน',
         'Home, family, health, leisure', 'Дом, семья, здоровье, досуг', 'บ้าน ครอบครัว สุขภาพ'),
       L(`${APP_ROUTES.PROPERTY_SEARCH}?mode=rent&tenancy=long`, KeyRound, 'Find a home', 'Найти жильё', 'หาบ้าน',
         'Long-term rentals', 'Долгосрочная аренда', 'เช่าระยะยาว'),

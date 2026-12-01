@@ -43,6 +43,8 @@ import {
   type OffplanSortKey,
 } from '@/lib/offplan/types';
 import { BUDGET_OPTIONS, SORT_OPTIONS, filterByBudget } from '@/lib/offplan/catalogFacets';
+import { useDistricts } from '@/hooks/useDistricts';
+import { districtLabel, sortByDistrictOrder } from '@/lib/taxonomies/districts';
 import { parseOffplanMapViewport, serializeOffplanMapViewport } from '@/lib/offplan/mapState';
 
 const OffplanProjectMap = lazy(() => import('@/components/property/OffplanProjectMap'));
@@ -112,7 +114,10 @@ export default function OffplanIndex() {
     developerId: selectedDeveloper || undefined,
   });
   const projects = useMemo(() => sourceProjects?.map(publicNewbuildPresentation), [sourceProjects]);
-  const { data: districts } = useProjectDistricts();
+  // Districts that have projects, named and ordered by the shared district list.
+  const { data: projectDistricts } = useProjectDistricts();
+  const { districts: sharedDistricts } = useDistricts();
+  const districts = useMemo(() => projectDistricts ? sortByDistrictOrder(projectDistricts, sharedDistricts) : undefined, [projectDistricts, sharedDistricts]);
   const { data: developers } = useDevelopers();
 
 
@@ -183,7 +188,7 @@ export default function OffplanIndex() {
                 <SelectContent>
                   <SelectItem value="_all">{pickLang(language, { ru: 'Все районы', en: 'All districts', th: 'ทุกย่าน' })}</SelectItem>
                   {panel.values.get('district') && !districts?.includes(panel.values.get('district')!) && <SelectItem value={panel.values.get('district')!}>{panel.values.get('district')}</SelectItem>}
-                  {districts?.map(d => <SelectItem key={d} value={d}>{d}</SelectItem>)}
+                  {districts?.map(d => <SelectItem key={d} value={d}>{districtLabel(d, sharedDistricts, language)}</SelectItem>)}
                 </SelectContent>
               </Select>
             </div>

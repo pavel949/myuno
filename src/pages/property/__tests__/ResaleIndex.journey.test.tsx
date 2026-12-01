@@ -11,6 +11,7 @@ const state = vi.hoisted(() => ({
   filters: {} as Record<string, unknown>, retry: vi.fn(), rpc: vi.fn(),
   properties: [] as Record<string, unknown>[],
 }));
+vi.mock('@/hooks/useDistricts', () => ({ useDistricts: () => ({ districts: [{ key: 'rawai', labelEn: 'Rawai', labelRu: 'Равай' }, { key: 'bang-tao', labelEn: 'Bang Tao', labelRu: 'Банг Тао' }], isLoading: false, isError: false }) }));
 vi.mock('@/contexts/LanguageContext', () => ({ useLanguage: () => ({ language: state.language }) }));
 vi.mock('@/contexts/CurrencyContext', () => ({ useCurrency: () => ({ formatPrice: (amount: number) => `THB ${amount}` }) }));
 vi.mock('@/contexts/LocationContext', () => ({ useLocation: () => ({ currentCity: { default_currency: 'THB' } }) }));

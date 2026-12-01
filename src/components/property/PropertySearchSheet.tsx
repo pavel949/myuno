@@ -35,14 +35,15 @@ import { cn } from '@/lib/utils';
 import type { SearchParams } from './AirbnbSearchBar';
 
 // ── Suggested destinations (Phuket-tuned) ──
-const SUGGESTED_BEACHES = [
-  { id: 'patong', icon: Waves, en: 'Patong', ru: 'Патонг', subEn: 'Nightlife & beach', subRu: 'Ночная жизнь и пляж' },
-  { id: 'bangtao', icon: Waves, en: 'Bangtao', ru: 'Бангтао', subEn: 'Long beach, family', subRu: 'Длинный пляж, семьи' },
-  { id: 'kata', icon: Waves, en: 'Kata', ru: 'Ката', subEn: 'Surfing & sunsets', subRu: 'Сёрфинг и закаты' },
-  { id: 'karon', icon: Waves, en: 'Karon', ru: 'Карон', subEn: 'Quiet wide beach', subRu: 'Тихий широкий пляж' },
-  { id: 'rawai', icon: Waves, en: 'Rawai', subEn: 'Local & expat hub', subRu: 'Локалы и экспаты' },
-  { id: 'phuket-town', icon: Building2, en: 'Phuket Town', ru: 'Пхукет-таун', subEn: 'Old town, cafés', subRu: 'Старый город, кафе' },
-];
+// Editorial one-liners only; names and keys come from the shared district list.
+const SUGGESTED_AREA_NOTES: Record<string, { subEn: string; subRu: string }> = {
+  patong: { subEn: 'Nightlife & beach', subRu: 'Ночная жизнь и пляж' },
+  'bang-tao': { subEn: 'Long beach, family', subRu: 'Длинный пляж, семьи' },
+  kata: { subEn: 'Surfing & sunsets', subRu: 'Сёрфинг и закаты' },
+  karon: { subEn: 'Quiet wide beach', subRu: 'Тихий широкий пляж' },
+  rawai: { subEn: 'Local & expat hub', subRu: 'Локалы и экспаты' },
+  'phuket-town': { subEn: 'Old town, cafés', subRu: 'Старый город, кафе' },
+};
 
 type WhenMode = 'dates' | 'months' | 'flexible';
 type Section = 'where' | 'when' | 'who';
@@ -58,6 +59,12 @@ export function PropertySearchSheet({ open, onOpenChange, initial, onSearch }: P
   const { language } = useLanguage();
   const isRu = language === 'ru';
   const { districts: dbDistricts } = usePropertyQuickFilters();
+  const suggestedAreas = useMemo(
+    () => dbDistricts
+      .filter(d => SUGGESTED_AREA_NOTES[d.valueKey])
+      .map(d => ({ id: d.valueKey, en: d.labelEn, ru: d.labelRu || d.labelEn, ...SUGGESTED_AREA_NOTES[d.valueKey] })),
+    [dbDistricts],
+  );
   const geo = useGeolocation();
 
   // ── Draft state ──
@@ -336,8 +343,8 @@ export function PropertySearchSheet({ open, onOpenChange, initial, onSearch }: P
                     </button>
 
                     <div className="grid grid-cols-2 gap-2">
-                      {SUGGESTED_BEACHES.map(b => {
-                        const Icon = b.icon;
+                      {suggestedAreas.map(b => {
+                        const Icon = b.id === 'phuket-town' ? Building2 : Waves;
                         const active = selectedLocations.includes(b.id);
                         return (
                           <button

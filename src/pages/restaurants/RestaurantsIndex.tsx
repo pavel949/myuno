@@ -11,6 +11,8 @@ import { MiniAppLayout, CatalogCard } from '@/components/miniapp';
 import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState } from '@/components/uno/EmptyState';
 import { useRestaurants } from '@/hooks/useRestaurants';
+import { useDistricts } from '@/hooks/useDistricts';
+import { matchesDistrict, resolveDistrictKey } from '@/lib/taxonomies/districts';
 import { CrossSellSection } from '@/components/crosssell';
 import { mapRestaurantToCatalogCard } from '@/lib/adapters/catalogCardAdapters';
 import { restaurantFilterConfig } from '@/lib/filterRegistry';
@@ -35,13 +37,6 @@ const CUISINES = [
   { id: 'international', labelEn: 'International', labelRu: 'Международная' },
 ];
 
-const AREAS = [
-  { id: 'Patong', label: 'Patong' },
-  { id: 'Kata', label: 'Kata' },
-  { id: 'Kamala', label: 'Kamala' },
-  { id: 'Cherngtalay', label: 'Bang Tao' },
-  { id: 'Phuket Town', label: 'Phuket Town' },
-];
 
 const SORT_OPTIONS = [
   { id: 'recommended', labelEn: 'Recommended', labelRu: 'Рекомендуемые' },
@@ -65,8 +60,15 @@ export default function RestaurantsIndex() {
 
   const { restaurants, isLoading, error, refetch } = useRestaurants({
     cuisine: selectedCuisine === 'all' ? undefined : selectedCuisine,
-    district: selectedArea || undefined,
   });
+
+  // Area chips come from the shared district list, limited to districts that have restaurants.
+  // Stored spellings ("Cherng Talay" / "Cherngtalay") resolve to one shared key.
+  const { districts } = useDistricts();
+  const areas = useMemo(() => {
+    const present = new Set(restaurants.map(r => resolveDistrictKey(r.district, districts)).filter(Boolean));
+    return districts.filter(d => present.has(d.key));
+  }, [restaurants, districts]);
 
   const filterActiveCount = useMemo(() => {
     return Object.values(filterValues).filter(v =>
@@ -76,6 +78,10 @@ export default function RestaurantsIndex() {
 
   const filteredAndSorted = useMemo(() => {
     let result = [...restaurants];
+
+    if (selectedArea) {
+      result = result.filter(r => matchesDistrict(r.district, selectedArea, districts));
+    }
 
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase();
@@ -162,19 +168,21 @@ export default function RestaurantsIndex() {
       resultsLabel={isRu ? 'Рестораны' : 'Restaurants'}
       stickySubHeader={
         <div className="py-2 flex items-center gap-2 overflow-x-auto scrollbar-hide">
-          {AREAS.map(a => (
+          {areas.map(a => (
             <button
-              key={a.id}
-              onClick={() => setSelectedArea(selectedArea === a.id ? null : a.id)}
+              key={a.key}
+              type="button"
+              aria-pressed={selectedArea === a.key}
+              onClick={() => setSelectedArea(selectedArea === a.key ? null : a.key)}
               className={cn(
                 "flex-shrink-0 flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[11px] font-medium border transition-colors whitespace-nowrap",
-                selectedArea === a.id
+                selectedArea === a.key
                   ? "bg-primary/10 text-primary border-primary/30"
                   : "bg-secondary text-foreground border-border hover:border-foreground/30"
               )}
             >
               <MapPin className="w-3 h-3" />
-              {a.label}
+              {isRu ? a.labelRu : a.labelEn}
             </button>
           ))}
           <div className="w-px h-5 bg-border/60 flex-shrink-0 mx-1" />

@@ -5,6 +5,7 @@ import { MemoryRouter, Route, Routes, Link, useLocation, useNavigate } from 'rea
 import type { MapLibreMapProps } from '@/components/map/MapLibreMap';
 import OffplanIndex from '../OffplanIndex';
 const state = vi.hoisted(() => ({ language: 'en', filters: vi.fn(), isLoading: false, isError: false, projects: [] as Array<{ id: string; nameEn: string; nameRu: string; district: string; lat?: number; lng?: number }> }));
+vi.mock('@/hooks/useDistricts', () => ({ useDistricts: () => ({ districts: [{ key: 'rawai', labelEn: 'Rawai', labelRu: 'Равай' }, { key: 'bang-tao', labelEn: 'Bang Tao', labelRu: 'Банг Тао' }], isLoading: false, isError: false }) }));
 vi.mock('@/contexts/LanguageContext', () => ({ useLanguage: () => ({ language: state.language }) }));
 vi.mock('@/hooks/useOffplanProjects', () => ({ useOffplanProjects: (filters: unknown) => { state.filters(filters); return { data: state.projects, isLoading: state.isLoading, isError: state.isError, refetch: vi.fn() }; }, useProjectDistricts: () => ({ data: [] }) }));
 vi.mock('@/hooks/useDevelopers', () => ({ useDevelopers: () => ({ data: [] }) }));
