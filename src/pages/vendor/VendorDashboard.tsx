@@ -18,7 +18,6 @@ import {
   Clock,
   Building2,
   ShoppingBag,
-  Eye,
   MoreHorizontal
 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -335,31 +334,26 @@ const VendorDashboard = () => {
                   <span className="whitespace-nowrap text-sm font-medium">{formatCurrency(order.total_amount)}</span>
                   {getStatusBadge(order.status)}
                   
-                  {/* Inline Actions */}
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        aria-label={isRu ? 'Действия' : 'Actions'}
-                        className="min-h-[44px] min-w-[44px] md:opacity-0 md:group-hover:opacity-100 transition-opacity"
-                      >
-                        <MoreHorizontal className="h-4 w-4" />
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      <DropdownMenuItem onClick={() => navigate(`/vendor/bookings/${order.id}`)}>
-                        <Eye className="h-4 w-4 mr-2" />
-                        {isRu ? 'Просмотр' : 'View'}
-                      </DropdownMenuItem>
-                      {order.status === 'pending' && (
+                  {order.status === 'pending' && (
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          aria-label={isRu ? 'Действия' : 'Actions'}
+                          className="min-h-[44px] min-w-[44px] md:opacity-0 md:group-hover:opacity-100 transition-opacity"
+                        >
+                          <MoreHorizontal className="h-4 w-4" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
                         <DropdownMenuItem onClick={() => updateStatus({ orderId: order.id, status: 'confirmed' })}>
                           <CheckCircle className="h-4 w-4 mr-2" />
                           {isRu ? 'Подтвердить' : 'Confirm'}
                         </DropdownMenuItem>
-                      )}
-                    </DropdownMenuContent>
-                  </DropdownMenu>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  )}
                 </div>
               </div>
             ))

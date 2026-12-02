@@ -1,16 +1,15 @@
 import React from 'react';
 import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/contexts/LanguageContext';
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { CheckCircle2, ArrowRight, Plus } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 interface SellSuccessStepProps {
-  listingId: string | null;
+  onStartAnother: () => void;
 }
 
-export function SellSuccessStep({ listingId }: SellSuccessStepProps) {
-  const navigate = useNavigate();
+export function SellSuccessStep({ onStartAnother }: SellSuccessStepProps) {
   const { language } = useLanguage();
   const isRu = language === 'ru';
   
@@ -44,17 +43,8 @@ export function SellSuccessStep({ listingId }: SellSuccessStepProps) {
         
         <div className="space-y-3">
           <Button 
-            onClick={() => navigate('/profile/listings')} 
-            className="w-full"
-            size="lg"
-          >
-            {isRu ? 'Мои объявления' : 'My Listings'}
-            <ArrowRight className="h-4 w-4 ml-2" />
-          </Button>
-          
-          <Button 
-            onClick={() => navigate('/sell')} 
-            variant="outline"
+            type="button"
+            onClick={onStartAnother}
             className="w-full"
             size="lg"
           >
@@ -63,11 +53,14 @@ export function SellSuccessStep({ listingId }: SellSuccessStepProps) {
           </Button>
           
           <Button 
-            onClick={() => navigate('/market')} 
+            asChild
             variant="ghost"
             className="w-full"
           >
-            {isRu ? 'Вернуться в маркет' : 'Back to Market'}
+            <Link to="/classifieds">
+              {isRu ? 'К объявлениям' : 'Browse classifieds'}
+              <ArrowRight className="size-4" aria-hidden="true" />
+            </Link>
           </Button>
         </div>
       </motion.div>

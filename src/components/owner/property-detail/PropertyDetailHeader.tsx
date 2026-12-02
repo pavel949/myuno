@@ -1,4 +1,3 @@
-import { useNavigate } from 'react-router-dom';
 import { Badge } from '@/components/ui/badge';
 import { Home, MapPin, Clock } from 'lucide-react';
 import { ClearViewBadge } from '@/components/clearview/ClearViewBadge';
@@ -22,8 +21,6 @@ interface PropertyDetailHeaderProps {
 }
 
 export function PropertyDetailHeader({ property, isRu }: PropertyDetailHeaderProps) {
-  const navigate = useNavigate();
-
   const getStatusBadge = (approvalStatus?: string | null, isActive?: boolean) => {
     // Derive display state from approval_status + is_active (single source of truth)
     if (approvalStatus === 'rejected') {
@@ -70,7 +67,6 @@ export function PropertyDetailHeader({ property, isRu }: PropertyDetailHeaderPro
               grade={property.clearview_badge}
               score={property.clearview_score}
               isRu={isRu}
-              onClick={property.project_id ? () => navigate(`/newbuilds/${property.project_id}#clearview`) : undefined}
             />
           )}
         </div>

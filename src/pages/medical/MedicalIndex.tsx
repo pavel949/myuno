@@ -1,3 +1,4 @@
+import { APP_ROUTES } from '@/lib/config/routes';
 /**
  * MedicalIndex — Canonical consumer app: MiniAppLayout + CatalogCard
  * Search, filters, sort, results count all wired. Emergency banner preserved.
@@ -142,7 +143,7 @@ export default function MedicalIndex() {
       onFilterChange={handleFilterChange}
       filterActiveCount={filterActiveCount}
       mapMarkers={vertRowsToMarkers(filteredAndSorted)}
-      onMapMarkerSelect={(id) => navigate(`/clinics/${id}`)}
+      onMapMarkerSelect={(id) => navigate(APP_ROUTES.MEDICAL_CLINIC(encodeURIComponent(id)))}
       mapIconChar="✚"
       resultsCount={filteredAndSorted.length}
       resultsLabel={isRu ? 'Клиники' : 'Clinics'}

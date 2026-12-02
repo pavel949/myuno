@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -25,7 +25,6 @@ interface GuestStayBlockProps {
 }
 
 export function GuestStayBlock({ booking, loading }: GuestStayBlockProps) {
-  const navigate = useNavigate();
   const { language } = useLanguage();
   const isRu = language === 'ru';
   const locale = isRu ? ru : enUS;
@@ -51,28 +50,27 @@ export function GuestStayBlock({ booking, loading }: GuestStayBlockProps) {
 
   if (!booking) {
     return (
-      <Card 
-        className="p-3 cursor-pointer hover:bg-muted/50 transition-colors border-dashed"
-        onClick={() => navigate('/discover')}
-      >
-        <div className="flex items-center justify-between mb-1">
-          <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-            {isRu ? 'Проживание' : 'Stay'}
-          </span>
-          <ChevronRight className="h-4 w-4 text-muted-foreground" />
-        </div>
-        <div className="flex items-center gap-3 py-3">
-          <div className="p-3 rounded-none bg-muted">
-            <Home className="h-6 w-6 text-muted-foreground" />
+      <Link to={APP_ROUTES.DISCOVER} className="block rounded-md ds-focus">
+        <Card className="p-3 hover:bg-muted/50 transition-colors border-dashed">
+          <div className="flex items-center justify-between mb-1">
+            <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+              {isRu ? 'Проживание' : 'Stay'}
+            </span>
+            <ChevronRight className="h-4 w-4 text-muted-foreground" />
           </div>
-          <div>
-            <p className="font-medium">{isRu ? 'Нет активного проживания' : 'No active stay'}</p>
-            <p className="text-xs text-muted-foreground">
-              {isRu ? 'Забронируйте жильё' : 'Book a property'}
-            </p>
+          <div className="flex items-center gap-3 py-3">
+            <div className="p-3 rounded-none bg-muted">
+              <Home className="h-6 w-6 text-muted-foreground" />
+            </div>
+            <div>
+              <p className="font-medium">{isRu ? 'Нет активного проживания' : 'No active stay'}</p>
+              <p className="text-xs text-muted-foreground">
+                {isRu ? 'Забронируйте жильё' : 'Book a property'}
+              </p>
+            </div>
           </div>
-        </div>
-      </Card>
+        </Card>
+      </Link>
     );
   }
 
@@ -94,21 +92,20 @@ export function GuestStayBlock({ booking, loading }: GuestStayBlockProps) {
   return (
     <Card 
       className={cn(
-        "p-3 cursor-pointer transition-colors hover:bg-muted/50",
+        "p-3",
         daysRemaining <= 1 && "border-warning/30"
       )}
-      onClick={() => navigate(APP_ROUTES.PROPERTY_DETAIL(booking.property_id))}
     >
       {/* Header */}
-      <div className="flex items-center justify-between mb-2">
+      <Link to={APP_ROUTES.PROPERTY_DETAIL(encodeURIComponent(booking.property_id))} className="mb-2 flex min-h-11 items-center justify-between ds-focus">
         <div className="flex items-center gap-1.5">
           <Home className="h-4 w-4 text-muted-foreground" />
           <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
             {isRu ? 'Проживание' : 'Stay'}
           </span>
         </div>
-        <ChevronRight className="h-4 w-4 text-muted-foreground" />
-      </div>
+        <ChevronRight className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+      </Link>
 
       {/* Property info */}
       <div className="flex gap-3 mb-3">
@@ -159,16 +156,13 @@ export function GuestStayBlock({ booking, loading }: GuestStayBlockProps) {
       </div>
 
       {/* Quick action */}
-      <div 
-        className="mt-2 pt-2 border-t flex items-center gap-2 text-xs text-primary"
-        onClick={(e) => {
-          e.stopPropagation();
-          navigate(`/guest/guide/${booking.property_id}`);
-        }}
+      <Link
+        to={APP_ROUTES.GUEST_GUIDEBOOK(encodeURIComponent(booking.property_id))}
+        className="mt-2 flex min-h-11 items-center gap-2 border-t text-xs text-primary ds-focus"
       >
-        <BookOpen className="h-3.5 w-3.5" />
+        <BookOpen className="size-3.5" aria-hidden="true" />
         <span>{isRu ? 'Открыть гайдбук' : 'Open guidebook'}</span>
-      </div>
+      </Link>
     </Card>
   );
 }

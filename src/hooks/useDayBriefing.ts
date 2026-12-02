@@ -1,3 +1,4 @@
+import { propertyCalendarHref } from '@/lib/owner/propertyNavigation';
 /**
  * @module useDayBriefing
  * Universal "Your Day" data aggregator — role-aware.
@@ -361,13 +362,13 @@ export function useDayBriefing(options?: UseDayBriefingOptions) {
             items.push({
               id: `ci-${b.id}`, type: 'check_in', sectionOrder: ORDER.schedule,
               title: b.guest_name || 'Guest', subtitle: pName,
-              href: `/mc/bookings/${b.id}`, meta: { propertyName: pName },
+              href: propertyCalendarHref(b.property_id, b.check_in), meta: { propertyName: pName },
             });
           } else if (isTomorrow(ci)) {
             items.push({
               id: `ci-tm-${b.id}`, type: 'check_in_tomorrow', sectionOrder: ORDER.tomorrow,
               title: b.guest_name || 'Guest', subtitle: pName,
-              href: `/mc/bookings/${b.id}`, meta: { propertyName: pName },
+              href: propertyCalendarHref(b.property_id, b.check_in), meta: { propertyName: pName },
             });
           }
 
@@ -375,13 +376,13 @@ export function useDayBriefing(options?: UseDayBriefingOptions) {
             items.push({
               id: `co-${b.id}`, type: 'check_out', sectionOrder: ORDER.schedule,
               title: b.guest_name || 'Guest', subtitle: pName,
-              href: `/mc/bookings/${b.id}`, meta: { propertyName: pName },
+              href: propertyCalendarHref(b.property_id, b.check_out), meta: { propertyName: pName },
             });
           } else if (isTomorrow(co)) {
             items.push({
               id: `co-tm-${b.id}`, type: 'check_out_tomorrow', sectionOrder: ORDER.tomorrow,
               title: b.guest_name || 'Guest', subtitle: pName,
-              href: `/mc/bookings/${b.id}`, meta: { propertyName: pName },
+              href: propertyCalendarHref(b.property_id, b.check_out), meta: { propertyName: pName },
             });
           }
         }

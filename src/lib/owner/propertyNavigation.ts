@@ -1,3 +1,6 @@
+import { APP_ROUTES } from '@/lib/config/routes';
+import { toBangkokDateKey } from '@/lib/hotelDates';
+
 /** URL context selects only from the current accessible list; it never grants access. */
 export function accessiblePropertySelection(
   requested: string | null,
@@ -42,4 +45,15 @@ export function propertyRequestReturnPath(
 ): string {
   const selected = accessiblePropertySelection(propertyId, properties, loading, 'first');
   return selected ? `/mc/properties/${encodeURIComponent(selected)}` : '/mc';
+}
+
+/** A contextual calendar handoff uses the existing property and Bangkok day view. */
+export function propertyCalendarHref(propertyId: string, date?: string): string {
+  const query = new URLSearchParams({ property: propertyId });
+  const day = toBangkokDateKey(date);
+  if (day) {
+    query.set('date', day);
+    query.set('show', 'day');
+  }
+  return `${APP_ROUTES.MC_CALENDAR}?${query}`;
 }
