@@ -67,6 +67,36 @@ jobs:
           fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,
             'Enquiry retry/receipt client boundaries: 79 passed; no skipped cases. Server activation and actual delivery remain unverified.\n');
           NODE
+      - name: Verify public listing entry security boundaries
+        env:
+          NODE_OPTIONS: --require ./scripts/qa/local-network-only.cjs
+          SOURCE_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          mkdir -p /tmp/public-listing-entry-security
+          npx --no-install vitest run src/hooks/useListingApplication.entry.test.tsx --maxWorkers=1 --reporter=default --reporter=json --outputFile=/tmp/public-listing-entry-security/results.json
+          node <<'NODE'
+          const fs = require('node:fs');
+          const report = JSON.parse(fs.readFileSync('/tmp/public-listing-entry-security/results.json', 'utf8'));
+          if (report.success !== true || report.numTotalTests !== 8 || report.numPassedTests !== 8
+            || report.numFailedTests !== 0 || report.numPendingTests !== 0 || (report.numTodoTests ?? 0) !== 0) {
+            throw new Error('Public listing entry security evidence is missing, failed or skipped');
+          }
+          if (!/^[a-f0-9]{40}$/.test(process.env.SOURCE_HEAD || '')) throw new Error('Missing source identity');
+          fs.writeFileSync('/tmp/public-listing-entry-security/scope.json', JSON.stringify({
+            head: process.env.SOURCE_HEAD, passed: report.numPassedTests,
+            scope: 'Synthetic public listing entry, admitted offer parsing, saved-draft continuation and anonymous write admission; no backend capability, server RLS or delivery certification',
+          }, null, 2));
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,
+            'Public listing entry client security boundaries: 8 passed; no skipped cases. No server authorization or real persistence certification.\n');
+          NODE
+      - name: Retain public listing entry security evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: public-listing-entry-security-evidence
+          path: /tmp/public-listing-entry-security/
+          if-no-files-found: error
+          retention-days: 14
       - name: Retain enquiry security evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
