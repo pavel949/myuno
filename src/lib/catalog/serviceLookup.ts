@@ -3,6 +3,7 @@
  * Used by cluster landing grids for icon + availability resolution.
  */
 import { serviceDiscoveryCategories } from '@/lib/services/serviceDiscoveryProjection';
+import { isFocusModeActive } from '@/lib/focus/focusMode';
 import { buildServiceCategoryUrl } from '@/lib/services/serviceDiscoveryQuery';
 import { isHomeServiceCategoryId } from '@/lib/services/publicServiceCategories';
 import type { LucideIcon } from 'lucide-react';
@@ -45,15 +46,16 @@ export function catalogServicePath(parentId: string, serviceId: string, appPath:
 }
 
 /** Project an existing category; the public hub now consumes its canonical ID. */
-export function projectCatalogCategory(categoryId: string) {
+export function projectCatalogCategory(categoryId: string, focusMode = isFocusModeActive()) {
   const category = CATEGORIES.find(entry => entry.id === categoryId);
   if (!category) return { status: 'unavailable' as const, reason: 'unknown-category' as const, services: [] };
-  if (!serviceDiscoveryCategories([category]).length) {
+  const [visibleCategory] = serviceDiscoveryCategories([category], focusMode);
+  if (!visibleCategory) {
     return { status: 'unavailable' as const, reason: 'category-not-public' as const, services: [] };
   }
   return {
     status: 'resolved' as const,
     href: buildServiceCategoryUrl(category.id),
-    services: category.services.filter(service => resolveCatalogServiceDestination(service.id).status === 'resolved'),
+    services: visibleCategory.services.filter(service => resolveCatalogServiceDestination(service.id).status === 'resolved'),
   };
 }

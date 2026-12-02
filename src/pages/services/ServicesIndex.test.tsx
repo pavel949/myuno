@@ -1,11 +1,12 @@
 // URL/reader contract tests render filter contents inline; real sheet behavior is covered separately.
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import type { ReactNode } from 'react';
 import ServicesIndex from './ServicesIndex';
 import { isKnownRoute } from '@/lib/nav/routeRegistry';
 import { serviceCatalogueReturnTo } from '@/lib/services/serviceNavigation';
+import { isFocusHiddenPath, setFocusModeActive } from '@/lib/focus/focusMode';
 import { CATEGORIES, LIFE_SITUATIONS, type CategoryEntry } from '@/lib/catalog/taxonomy';
 const state = vi.hoisted(() => ({ loading: false, error: false, fallback: false, providerOnly: false, legacyHome: false, homeShape: '' }));
 vi.mock('@/lib/catalog/useCatalogFromDB', () => ({ useCatalogFromDB: () => {
@@ -26,7 +27,8 @@ vi.mock('@/components/concierge/ConciergeHelpSheet', () => ({ ConciergeHelpSheet
 vi.mock('@/components/services', () => ({ ServiceFunctionCard: ({ fn, onClick }: { fn: { name: string }; onClick: () => void }) => <button onClick={onClick}>{fn.name}</button> }));
 function Location() { const l = useLocation(); const navigate = useNavigate(); return <><output data-testid="location">{l.pathname}{l.search}{l.hash}|{JSON.stringify(l.state)}</output><button onClick={() => navigate(-1)}>Back fixture</button><button onClick={() => navigate(1)}>Forward fixture</button></>; }
 function mount(path = '/discover/services') { return render(<MemoryRouter initialEntries={[{ pathname: path.split('?')[0], search: path.includes('?') ? '?'+path.split('?')[1] : '', state: { from: 'trip' } }]}><Routes><Route path="/discover/services" element={<ServicesIndex />} /><Route path="/services/order/:id" element={<div>Request details</div>} /></Routes><Location /></MemoryRouter>); }
-beforeEach(() => { state.loading = false; state.error = false; state.fallback = false; state.providerOnly = false; state.legacyHome = false; state.homeShape = ''; Element.prototype.scrollIntoView = vi.fn(); Element.prototype.hasPointerCapture = vi.fn(() => false); });
+afterEach(() => { cleanup(); setFocusModeActive(true); });
+beforeEach(() => { setFocusModeActive(false); state.loading = false; state.error = false; state.fallback = false; state.providerOnly = false; state.legacyHome = false; state.homeShape = ''; Element.prototype.scrollIntoView = vi.fn(); Element.prototype.hasPointerCapture = vi.fn(() => false); });
 const select = (name: string, option: string) => { fireEvent.keyDown(screen.getByRole('combobox', { name }), { key: 'Enter' }); fireEvent.click(screen.getByRole('option', { name: option })); };
 describe('canonical services hub', () => {
   it('labels offer filters inactive for templates then preserves them on provider handoff', () => {
@@ -278,5 +280,43 @@ describe('canonical services hub', () => {
     state.loading = phase === 'loading'; state.error = phase === 'error'; state.fallback = phase === 'fallback'; mount();
     expect(screen.queryByTestId('service-catalogue-results')).toBeNull();
     expect(phase === 'loading' ? screen.getByText('Loading catalogue…') : screen.getByRole('alert')).toBeVisible();
+  });
+});
+
+
+describe('focused services catalogue', () => {
+  it('updates mounted categories immediately when focus mode changes and preserves the selected URL', () => {
+    setFocusModeActive(true);
+    mount('/discover/services?ref=focus');
+    expect(screen.queryByRole('button', { name: 'Health & Wellness' })).toBeNull();
+    act(() => setFocusModeActive(false));
+    fireEvent.click(screen.getByRole('button', { name: 'Health & Wellness' }));
+    const target = screen.getByTestId('location').textContent;
+    expect(target).toContain('category=cat-health-wellness');
+    act(() => setFocusModeActive(true));
+    expect(screen.getByText('No services found')).toBeVisible();
+    expect(screen.queryByTestId('service-catalogue-results')).toBeNull();
+    expect(screen.getByTestId('location').textContent).toBe(target);
+    act(() => setFocusModeActive(false));
+    expect(screen.getByTestId('service-catalogue-results')).toBeVisible();
+    expect(screen.getByTestId('location').textContent).toBe(target);
+  });
+
+  it.each(CATEGORIES.filter(parent => !['cat-real-estate', 'cat-partner-portal'].includes(parent.id) && (!parent.status || ['available', 'info'].includes(parent.status))).map(parent => [parent.id]))('never renders hidden destinations for focused category %s', id => {
+    setFocusModeActive(true);
+    mount('/discover/services?category='+id);
+    while (screen.queryByRole('button', { name: 'Show more' })) fireEvent.click(screen.getByRole('button', { name: 'Show more' }));
+    const grid = screen.queryByTestId('service-catalogue-results');
+    const parent = CATEGORIES.find(item => item.id === id)!;
+    const expected = parent.services.filter(item => (!item.status || ['available', 'info'].includes(item.status)) && !isFocusHiddenPath(item.path));
+    if (expected.length) {
+      expect(grid).not.toBeNull();
+      const links = within(grid!).getAllByRole('link');
+      expect(links.every(link => !isFocusHiddenPath(link.getAttribute('href')) && isKnownRoute(link.getAttribute('href')!))).toBe(true);
+      expect(links).toHaveLength(new Set(expected.map(item => item.id)).size);
+    } else {
+      expect(grid).toBeNull();
+      if (id !== 'cat-home-services') expect(screen.getByText('No services found')).toBeVisible();
+    }
   });
 });

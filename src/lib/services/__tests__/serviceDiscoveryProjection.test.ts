@@ -1,11 +1,12 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { CATEGORIES, LIFE_SITUATIONS, type CategoryEntry } from '@/lib/catalog/taxonomy';
 import { filterMarketplaceServices, matchesServiceQuery, projectServiceDiscovery, resolveHomeServiceCategory, serviceDiscoveryCategories, serviceDiscoveryMenu, serviceDiscoverySituations } from '../serviceDiscoveryProjection';
 import { buildServiceCategoryUrl, clearServiceDiscoveryQuery, readServiceDiscoveryQuery, updateServiceDiscoveryQuery } from '../serviceDiscoveryQuery';
 import { isFocusHiddenPath, setFocusModeActive } from '@/lib/focus/focusMode';
 // The projection contract below describes the full surface; focus mode narrows it (last suite).
-setFocusModeActive(false);
-const categories = serviceDiscoveryCategories(CATEGORIES);
+beforeEach(() => setFocusModeActive(false));
+afterEach(() => setFocusModeActive(true));
+const categories = serviceDiscoveryCategories(CATEGORIES, false);
 const blank = { query: '', category: '', situation: '' };
 describe('canonical service projections and URL state', () => {
   it('keeps literal search words separate from category reset tokens', () => {
@@ -138,4 +139,12 @@ describe('focus mode narrows the service catalogue', () => {
       expect(narrowed.length).toBeLessThanOrEqual(categories.length);
     } finally { setFocusModeActive(false); }
   });
+});
+
+
+it('projects an explicit focus snapshot without changing shared mode state', () => {
+  setFocusModeActive(false);
+  expect(serviceDiscoveryCategories(CATEGORIES, true).flatMap(category => category.services).some(service => isFocusHiddenPath(service.path))).toBe(false);
+  setFocusModeActive(true);
+  expect(serviceDiscoveryCategories(CATEGORIES, false).flatMap(category => category.services).some(service => isFocusHiddenPath(service.path))).toBe(true);
 });

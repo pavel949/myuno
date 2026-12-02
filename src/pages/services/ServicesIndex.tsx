@@ -16,6 +16,7 @@ import { MarketplaceDiscoveryMenu } from '@/components/services/MarketplaceDisco
 import { MarketplaceFilterSheet } from '@/components/services/MarketplaceFilterSheet';
 import { ServiceFunctionCard } from '@/components/services';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { useFocusMode } from '@/hooks/useFocusMode';
 import { pickLang } from '@/lib/i18n/pickLang';
 import { useCatalogFromDB } from '@/lib/catalog/useCatalogFromDB';
 import { useMarketplaceServices } from '@/hooks/useServiceMarketplace';
@@ -51,12 +52,13 @@ export default function ServicesIndex({ embedded = false }: { embedded?: boolean
   if (pendingQuery.current.key !== location.key) pendingQuery.current = { key: location.key, params };
   const filters = readServiceDiscoveryQuery(params);
   const catalog = useCatalogFromDB();
+  const focusMode = useFocusMode();
   const { functions } = useServiceFunctions();
   const [helpOpen, setHelpOpen] = useState(false);
   const [limit, setLimit] = useState(12);
   const [showAllRequests, setShowAllRequests] = useState(false);
   const returnedCategories = catalog.isFromDB ? catalog.categories : [];
-  const categories = serviceDiscoveryCategories(returnedCategories);
+  const categories = serviceDiscoveryCategories(returnedCategories, focusMode);
   const situations = serviceDiscoverySituations(categories, catalog.lifeSituations ?? []);
   const menu = serviceDiscoveryMenu(categories);
   const overview = !filters.query.trim() && !filters.category && !filters.situation;
