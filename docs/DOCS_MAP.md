@@ -23,7 +23,7 @@
 
 From the Lovable documentation audit of 2026-11-27 (structure-level review, not a line-by-line check):
 
-- Design: `docs/DESIGN_BIBLE.md` (v2.1), `docs/DESIGN_TOKENS.md`, `docs/canonical/05-visual-design-system.md` (v1.1), `docs/design-system/` — history. Norm: `/DESIGN.md`.
+- Design: `docs/DESIGN_BIBLE.md` (v2.1; removed from the checkout on 2026-12-02, kept in `myuno-cleanup-backup-2026-12-02-part2.zip` in project Files and in Git history), `docs/DESIGN_TOKENS.md`, `docs/canonical/05-visual-design-system.md` (v1.1), `docs/design-system/` — history. Norm: `/DESIGN.md`.
 - `docs/PROJECT_BIBLE.md` duplicates `/PROJECT.md` — follow PROJECT.md.
 - Navigation: `docs/NAVIGATION.md`, `docs/NAVIGATION_MAP.md`, `docs/HEADER_ROUTE_INVENTORY.md`, `docs/INFO_ARCHITECTURE.md` — follow `docs/canonical/07` and current routes in `src/lib/config/routes.ts`.
 - `docs/ADMIN_VS_MC_AND_EDGE_AUTH.md`, `docs/MULTI_ROLE_*.md` may predate the merged admin (D1–D13) and the ban on self-assigning the management-company role; verify against code before use.
@@ -40,3 +40,4 @@ Production is Lovable Cloud project `kakkwibljrjsawxgnupk`. Supabase MCP session
 ## 6. Known open item (from archive/2026-12-02-root-notes/TODO.md)
 
 Provider supply: 33 active/approved service rows linked to 14 provider IDs, but `public_provider_catalog` returned no matching public profile. Needs a publication/moderation/visibility check in Lovable Cloud without weakening RLS. `TODO.md` is NOT finished and must not be archived until this is tracked in `docs/STATUS.md`.
+- Archived 2026-12-02 (same backup): `docs/ux/`, older `docs/qa/` reports, `docs/newbuilds/screenshots/`, `docs/UX_CONTRACT.md`, `docs/LAYOUT_MIGRATION.md`. See `docs/cleanup/2026-12-02-docs-and-media-archive.md`.

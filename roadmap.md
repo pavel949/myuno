@@ -75,3 +75,6 @@
 - [x] Phase 2: delete confirmed dead components/hooks, drop their test mocks
 - [x] Phase 3: remove unmounted pages from pageRegistry, drop unused workbox packages (verify with build)
 - Kept on recorded decisions (docs/cleanup/2026-10-25-*): `useAdminAnalytics`, PWA `InstallBanner`/`MobileInstallSheet`, `readOperationalScope`; unrouted but test/QA-covered `PropertyIndex`, `AdminControlCenter` (registry export removed only)
+- [x] Second pass: archived outdated UX/QA/design documents (106 files) and recompressed catalogue, yacht and experience photos; report `docs/cleanup/2026-12-02-docs-and-media-archive.md`
+- [ ] Deployed copies of the archived backend functions are untouched (waits on: invocation audit and owner approval)
+- [ ] `public/design-bible.html` (old design bible page, publicly reachable) kept (waits on: owner decision to retire the page)
