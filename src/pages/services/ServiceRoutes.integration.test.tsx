@@ -1,10 +1,11 @@
 import { Suspense, type ReactNode } from 'react';
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes, useLocation, useSearchParams } from 'react-router-dom';
 import { Discover, GoalEntryPage, MeServices, ServicesIndex, SituationNavigator } from '@/components/layout/pageRegistry';
 import { BackButton } from '@/components/uno/BackButton';
 import { CATEGORIES, LIFE_SITUATIONS } from '@/lib/catalog/taxonomy';
+import { setFocusModeActive } from '@/lib/focus/focusMode';
 import { serviceCatalogueReturnTo } from '@/lib/services/serviceNavigation';
 
 vi.mock('@/lib/catalog/useCatalogFromDB', () => ({ useCatalogFromDB: () => ({ categories: CATEGORIES, lifeSituations: LIFE_SITUATIONS, isFromDB: true, isLoading: false, error: null }) }));
@@ -33,8 +34,21 @@ function mount(path: string) {
     <Route path="/services/provider/:id" element={<Detail />} />
   </Routes></Suspense><Location /></MemoryRouter>);
 }
-beforeAll(() => { Element.prototype.scrollIntoView = vi.fn(); Element.prototype.hasPointerCapture = vi.fn(() => false); });
-afterEach(cleanup);
+beforeAll(async () => {
+  Element.prototype.scrollIntoView = vi.fn();
+  Element.prototype.hasPointerCapture = vi.fn(() => false);
+  // Resolve actual lazy module compilation before interaction timing begins.
+  // The registry, Suspense, Router and every page/behaviour assertion remain real.
+  await Promise.all([
+    import('@/pages/discover/DiscoveryHubPage'),
+    import('@/pages/discover/GoalEntryPage'),
+    import('@/pages/services/ServicesIndex'),
+    import('@/pages/me/MeServices'),
+    import('@/components/navigation/v3/NavigatorPageV3'),
+  ]);
+});
+beforeEach(() => setFocusModeActive(false));
+afterEach(() => { cleanup(); setFocusModeActive(true); });
 
 describe('integrated direct service route ownership', () => {
   it('opens dedicated journeys through categories and search without a duplicate highlight wall', async () => {
@@ -105,4 +119,14 @@ describe('integrated direct service route ownership', () => {
   });
   it.each(['/discover?q=cleaning', '/me/services?category=ac'])('allows exact catalog destination %s', path => expect(serviceCatalogueReturnTo(path)).toBe(path));
   it.each(['/discoverevil?q=x', '/discover/situations', '/me/services/private', '//evil.test', 'https://evil.test', '/discover#outside'])('rejects non-catalog destination %s', path => expect(serviceCatalogueReturnTo(path)).toBe('/discover/services'));
+});
+
+
+it('keeps the focused transport catalogue while hiding the retired Fast Track tile', async () => {
+  setFocusModeActive(true);
+  mount('/discover/services?category=cat-transport&ref=focused');
+  await act(async () => { await vi.dynamicImportSettled(); });
+  expect(document.querySelector('a[href="/transport/airport-transfer"]')).toBeVisible();
+  expect(document.querySelector('a[href="/transport/fast-track"]')).toBeNull();
+  expect(screen.getByTestId('location')).toHaveTextContent('category=cat-transport&ref=focused');
 });

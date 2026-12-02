@@ -95,7 +95,7 @@ async def main():
      partners=surface.locator('details.consumer-task-partners');await expect(partners).not_to_have_attribute('open','')
      await partners.locator('summary').focus();await page.keyboard.press('Enter');await expect(partners).to_have_attribute('open','')
      partner_hrefs=await partners.locator('a').evaluate_all('(as)=>as.map(a=>a.getAttribute("href"))')
-     expected_partners=['/list-with-us','/for-owners','/for-developers','/for-local-services','/become-partner?offer=experiences','/for-management-companies']
+     expected_partners=['/list-with-us','/for-owners','/for-developers','/for-local-services','/list-with-us?offer=experience','/for-management-companies']
      assert sorted(partner_hrefs)==sorted(expected_partners), {'partnerDestinations':partner_hrefs}
      await expect(partners.locator('a[href="/list-with-us"]')).to_be_visible()
      await expect(partners.locator('a[href="/for-owners"]')).to_be_visible()

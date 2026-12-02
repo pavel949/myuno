@@ -9,6 +9,8 @@ import { OffplanProjectCard } from '@/components/property/OffplanProjectCard';
 import { HomeNewbuildsPreview } from '@/components/home/HomeDiscoveryPreview';
 import { useOffplanProjects } from '@/hooks/useOffplanProjects';
 const state = vi.hoisted(() => ({ row: {} as Record<string, unknown>, writes: [] as Array<Record<string, unknown>>, suppressWrite: false, success: vi.fn(), error: vi.fn() }));
+// Telemetry is outside this isolated CMS write/read contract.
+vi.mock('@/lib/analytics/track', () => ({ trackEvent: vi.fn() }));
 vi.mock('sonner', () => ({ toast: { success: state.success, error: state.error } }));
 vi.mock('@/contexts/LanguageContext', () => ({ useLanguage: () => ({ language: 'ru' }) }));
 vi.mock('@/contexts/CurrencyContext', () => ({ useCurrency: () => ({ formatPrice: () => 'UNEXPECTED CONVERSION', currency: 'USD' }) }));

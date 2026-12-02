@@ -43,7 +43,7 @@ async def main():
                     title = ('Яхты и морские прогулки' if lang == 'ru' else 'Yachts & sea trips') if kind == 'yachts' else ('Доставка цветов' if lang == 'ru' else 'Flower delivery')
                     row = {'language': lang, 'width': width, 'route': kind, 'outcome': 'FAIL', 'checks': []}
                     prefix = f'{kind}-{lang}-{width}'
-                    cards = page.locator('.public-commerce-catalog-card')
+                    cards = page.locator('main a[href^="/yachts/"]' if kind == 'yachts' else 'main a[href^="/flowers/bouquet/"]')
                     async def goto(query='', mode=None):
                         values = {'lang': lang, 'entry': '/' + kind + '?ref=synthetic' + query}
                         if mode:
@@ -66,10 +66,11 @@ async def main():
                         await expect(cards).to_have_count(3)
                         await screenshot('overview')
                         boxes = [await cards.nth(i).bounding_box() for i in range(3)]
-                        if width < 420:
-                            assert boxes[1]['y'] > boxes[0]['y'] + boxes[0]['height'] - 1, 'Narrow cards must stack'
-                        else:
-                            assert abs(boxes[0]['y'] - boxes[1]['y']) < 2, 'Wide cards must share a row'
+                        # The accepted MARKETPLACE_CARD_GRID has two narrow and four lg columns.
+                        assert abs(boxes[0]['y'] - boxes[1]['y']) < 2, 'Cards must share the canonical first row'
+                        columns = await cards.first.evaluate('(card) => getComputedStyle(card.parentElement).gridTemplateColumns.split(" ").length')
+                        assert columns == (2 if width < 640 else 3 if width < 1024 else 4), ('Canonical card columns', columns, width)
+                        assert boxes[1]['x'] >= boxes[0]['x'] + boxes[0]['width'], 'Card columns overlap'
                         intro = page.locator('section').filter(has=page.get_by_role('heading', level=2, name=('Ваш день на море' if lang == 'ru' else 'Your day at sea') if kind == 'yachts' else ('Цветы для особенного момента' if lang == 'ru' else 'Flowers for a special moment')))
                         assert await intro.count() == 1
                         # Content must begin after the actual stacked header, not behind it.

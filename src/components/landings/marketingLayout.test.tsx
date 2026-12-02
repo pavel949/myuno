@@ -6,6 +6,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { afterEach, expect, it, vi } from 'vitest';
 import { LandingContainer } from './LandingPrimitives';
 import { LandingChrome } from './LandingChrome';
+import { listingOfferHref } from '@/lib/config/routes';
 import { PUBLIC_CONTENT_LAYOUT } from '@/design-system/ecosystemLayout';
 
 vi.mock('@/components/uno/BrandWordmark', () => ({ BrandWordmark: () => <span>myUNO</span> }));
@@ -70,8 +71,10 @@ it('retains developer and provider destinations and existing commercial copy', (
   const providers = source('ForLocalServices');
   expect(providers).toContain('grid grid-cols-1 sm:grid-cols-2');
   expect(providers).toContain('flex flex-col sm:flex-row');
-  for (const route of ['VENDOR_JOIN', 'FOR_BUSINESS', 'BECOME_PARTNER', 'LIST_WITH_US']) {
+  for (const route of ['VENDOR_JOIN', 'FOR_BUSINESS', 'BECOME_PARTNER']) {
     expect(providers).toContain(`navigate(APP_ROUTES.${route})`);
   }
+  expect(providers).toContain("navigate(listingOfferHref('service'))");
+  expect(listingOfferHref('service')).toBe('/list-with-us?offer=service');
   expect(providers).toContain('Residents, tourists, and concierge route requests to verified partners.');
 });
