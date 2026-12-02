@@ -1,5 +1,10 @@
 # Roadmap
 
+## Non-functional size reduction (2026-12-02)
+- [x] Preserve checksum-verified external backup; remove 736 files of development-plugin payload and unreferenced historical evidence; keep original instructions
+- [x] Compress 27 existing catalogue images without changing URLs, formats or dimensions (−1,304,544 bytes)
+- [x] Verify archive integrity, 95 tests, retained design checks, mobile home and all changed image URLs; no publication (report: docs/cleanup/2026-12-02-nonfunctional-size-reduction.md)
+
 - [x] Exposed test administrator contained: admin role removed and re-grant denied (migration 0046); account itself not suspended, password unchanged.
 - [x] `intake-listing-agent` deployed with the approved-site scrape allowlist (unit tests pass; no live admin import run, to avoid production writes).
 
