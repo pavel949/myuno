@@ -39,6 +39,8 @@ const SOURCE_META: Record<InboxSource, { labelRu: string; labelEn: string; icon:
   consultation_requests: { labelRu: 'Консультации', labelEn: 'Consults',     icon: MessageSquare, color: 'hsl(var(--cluster-legal))' },
   nb_leads:              { labelRu: 'Новостройки',  labelEn: 'Newbuilds',    icon: Sparkles,      color: 'hsl(var(--cluster-invest))' },
   service_orders:        { labelRu: 'Услуги',       labelEn: 'Services',     icon: Briefcase,    color: 'hsl(var(--cluster-build))' },
+  property_management_requests: { labelRu: 'Управление', labelEn: 'Management', icon: Home, color: 'hsl(var(--cluster-manage))' },
+  lead_magnet_submissions: { labelRu: 'Лид-магниты', labelEn: 'Lead magnets', icon: Sparkles, color: 'hsl(var(--cluster-invest))' },
   property_inquiries:    { labelRu: 'Property',     labelEn: 'Property',     icon: Home,          color: 'hsl(var(--cluster-live))' },
 };
 
@@ -56,6 +58,8 @@ const SEARCH_HINTS: Record<InboxSource, [string, string]> = {
   consultation_requests: ['Name, email, request type, vertical', 'Имя, email, тип запроса, направление'],
   nb_leads: ['Name, email, phone', 'Имя, email, телефон'],
   service_orders: ['Reference or service name', 'Номер или название услуги'],
+  property_management_requests: ['Reference, recipient email, message', 'Номер, email получателя, сообщение'],
+  lead_magnet_submissions: ['Name, contact or magnet', 'Имя, контакт или лид-магнит'],
   property_inquiries: ['Name, email, phone, message', 'Имя, email, телефон, сообщение'],
 };
 

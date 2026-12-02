@@ -22,12 +22,14 @@ An inventory of public intake on 2026-12-01 found that five request types notifi
 | `nb_leads` (non-PEYLAA) | both numbers | Pavel |
 | `nb_leads` PEYLAA (`source LIKE 'peylaa%'`) | — (`peylaa-lead-notify` already alerts) | Pavel |
 | `help_requests` (concierge) | — (concierge outbox / legacy sender) | Pavel |
+| `property_management_requests` (`request_management` only) | both numbers | Pavel |
+| `lead_magnet_submissions` (unlinked only) | both numbers | Pavel |
 
 "Picked up" means the request left the admin Inbox **New** bucket (`src/lib/adminInbox.ts`). The SQL predicate `private.request_alert_open` mirrors it exactly. To acknowledge a request, an operator changes its status in `/admin/inbox`, for example to In progress or Contacted.
 
 The message has English labels, the customer's name, phone, email and request text, and a deep link to the request in the Inbox.
 
-Management requests and lead-magnet submissions are not in the Inbox yet, so they are out of scope until they are. An alert should always link to somewhere an operator can act.
+The extension migration adds customer management requests and unmirrored lead-magnet submissions to Inbox. Private invitations, transfers and delegate onboarding remain outside operator intake. Management acknowledgement uses a separate timestamp, never accepts a delegation. A project magnet with a successfully committed mirror uses `nb_leads` as its sole Inbox and alert source; a failed or missing mirror leaves the original submission actionable. The direct B2B form is covered by the database trigger. Telegram notification in `magnet-submit` is replaced by the durable WhatsApp path. No historical backfill.
 
 ## Design
 
@@ -45,6 +47,9 @@ Safety properties, each covered by `src/lib/__tests__/requestAlerts.postgres.tes
 - **Tight permissions.** `anon` and `authenticated` can neither read the queue nor call its functions.
 
 ## Activation (owner)
+
+**Extension rollout gate:** `feature_flag:request_alerts_extended` defaults off, so new-source jobs cannot reach an old dispatcher. Existing sources continue under their original flag; no flag is changed by this patch. Deploy the extension migration, `magnet-submit`, Inbox UI and dispatcher, then verify the atomic RPC and drain old in-flight submissions. Review pending linked jobs before turning on the extension. The old edge path sent Telegram; stop the previous function's traffic / dispatcher during cutover if necessary to avoid overlapping legacy notifications. The legacy `trg_nb_lead_notify` function excludes `magnet:%` while retaining its existing trigger enabled/disabled state. Turn the extension on last with `INSERT INTO public.system_settings (key,value) VALUES ('feature_flag:request_alerts_extended','{"enabled":true}'::jsonb) ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value;` Verify synthetic submissions in staging only. The requester/recipient RLS is preserved; platform admin access uses the existing `has_role(..., 'admin')` predicate. `uno_team` is not granted access implicitly.
+
 
 1. **Migration:** it is applied by Lovable Cloud with the rest of `supabase/migrations`. Once applied, it starts queueing immediately, but nothing is sent until step 4.
 2. **Secret:** in the Supabase edge function secrets, set `REQUEST_ALERTS_SCHEDULER_SECRET` to a random value of at least 32 characters. `ULTRAMSG_INSTANCE` and `ULTRAMSG_TOKEN` already exist for the other WhatsApp alerts. Do not send test messages to the real numbers.
@@ -94,6 +99,8 @@ DROP TRIGGER IF EXISTS request_alert_partner_applications ON public.partner_appl
 DROP TRIGGER IF EXISTS request_alert_consultation_requests ON public.consultation_requests;
 DROP TRIGGER IF EXISTS request_alert_nb_leads ON public.nb_leads;
 DROP TRIGGER IF EXISTS request_alert_help_requests ON public.help_requests;
+DROP TRIGGER IF EXISTS request_alert_property_management_requests ON public.property_management_requests;
+DROP TRIGGER IF EXISTS request_alert_lead_magnet_submissions ON public.lead_magnet_submissions;
 REVOKE EXECUTE ON FUNCTION public.claim_request_alerts() FROM service_role;
 REVOKE EXECUTE ON FUNCTION public.finish_request_alert(uuid, uuid, text, text) FROM service_role;
 ```

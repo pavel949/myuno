@@ -1,5 +1,5 @@
-// Edge function: receive lead-magnet submissions, persist, optionally mirror to nb_leads,
-// and notify staff (Telegram if configured). Public endpoint (no JWT required); if a valid
+// Edge function: persist the submission and optional nb_leads mirror atomically.
+// Staff notifications are owned by the request-alert outbox. Public endpoint (no JWT required); if a valid
 // JWT is provided the verified user.id is recorded.
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
@@ -85,9 +85,8 @@ Deno.serve(async (req) => {
 
   const utm = body.utm ?? {};
 
-  const { data: submission, error: insertError } = await supabase
-    .from('lead_magnet_submissions')
-    .insert({
+  const { data: submissionId, error: insertError } = await supabase
+    .rpc('submit_magnet_with_mirror', { p_submission: {
       magnet_id: magnet.id,
       magnet_slug: body.magnet_slug,
       context_type: body.context_type ?? 'global',
@@ -110,75 +109,17 @@ Deno.serve(async (req) => {
       user_id: verifiedUserId,
       score: magnet.default_score ?? 20,
       status: 'new',
-    })
-    .select('id')
-    .single();
+    } });
 
-  if (insertError || !submission) {
+  if (insertError || typeof submissionId !== 'string') {
     console.error('insert failed', insertError);
     return bad('Failed to save submission', 500);
-  }
-
-  // Mirror viewing/clearview/calculator submissions tied to a project into nb_leads
-  if (body.context_type === 'project' && body.context_slug) {
-    try {
-      const { data: project } = await supabase
-        .from('property_projects')
-        .select('id, developer_id')
-        .eq('slug', body.context_slug)
-        .maybeSingle();
-      if (project) {
-        const { data: nbLead } = await supabase
-          .from('nb_leads')
-          .insert({
-            project_id: project.id,
-            developer_id: project.developer_id ?? null,
-            full_name: body.full_name ?? null,
-            email: body.email ?? null,
-            phone: body.phone ?? null,
-            whatsapp: body.whatsapp ?? null,
-            message: `Magnet: ${magnet.title_en} (${body.magnet_slug})`,
-            source: `magnet:${body.magnet_slug}`,
-            score: magnet.default_score ?? 20,
-            user_id: verifiedUserId,
-          })
-          .select('id')
-          .single();
-        if (nbLead?.id) {
-          await supabase
-            .from('lead_magnet_submissions')
-            .update({ nb_lead_id: nbLead.id })
-            .eq('id', submission.id);
-        }
-      }
-    } catch (e) {
-      console.error('nb_leads mirror failed', e);
-    }
-  }
-
-  // Optional Telegram notification (best-effort)
-  const tgToken = Deno.env.get('TELEGRAM_BOT_TOKEN');
-  const tgChat = Deno.env.get('TELEGRAM_ADMIN_CHAT_ID');
-  if (tgToken && tgChat) {
-    const text =
-      `🧲 New magnet lead\n` +
-      `• Magnet: ${magnet.title_en} (${body.magnet_slug})\n` +
-      `• Context: ${body.context_type ?? '-'}/${body.context_slug ?? '-'}\n` +
-      `• Name: ${body.full_name ?? '-'}\n` +
-      `• Email: ${body.email ?? '-'}\n` +
-      `• WhatsApp: ${body.whatsapp ?? '-'}\n` +
-      `• Score: ${magnet.default_score ?? 20}`;
-    fetch(`https://api.telegram.org/bot${tgToken}/sendMessage`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ chat_id: tgChat, text }),
-    }).catch((e) => console.error('telegram notify failed', e));
   }
 
   return new Response(
     JSON.stringify({
       success: true,
-      submission_id: submission.id,
+      submission_id: submissionId,
       asset_url: magnet.asset_url ?? null,
     }),
     { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }

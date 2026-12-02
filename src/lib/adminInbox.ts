@@ -1,16 +1,16 @@
 import { supabase } from '@/integrations/supabase/client';
-import { typedFrom } from '@/lib/untypedTables';
+import { typedFrom, untypedRpc } from '@/lib/untypedTables';
 import { LEAD_STATUS_BUCKETS, LEAD_STATUS_NEW, type InboxStatusBucket } from '@/config/leadStatus';
 import { APP_ROUTES } from '@/lib/config/routes';
 import { listingApplicationSummary } from '@/lib/listing/listingApplicationPayload';
 
-export type InboxSource = 'partner_applications' | 'listing_applications' | 'consultation_requests' | 'nb_leads' | 'property_inquiries' | 'help_requests' | 'service_orders';
+export type InboxSource = 'partner_applications' | 'listing_applications' | 'consultation_requests' | 'nb_leads' | 'property_inquiries' | 'help_requests' | 'service_orders' | 'property_management_requests' | 'lead_magnet_submissions';
 
 export type InboxStatus = InboxStatusBucket;
 
 const MARKETPLACE_SERVICE_TYPE = 'marketplace';
 
-export const INBOX_SOURCES: readonly InboxSource[] = ['partner_applications', 'listing_applications', 'consultation_requests', 'nb_leads', 'property_inquiries', 'help_requests', 'service_orders'];
+export const INBOX_SOURCES: readonly InboxSource[] = ['partner_applications', 'listing_applications', 'consultation_requests', 'nb_leads', 'property_inquiries', 'help_requests', 'service_orders', 'property_management_requests', 'lead_magnet_submissions'];
 export function isInboxSource(value: string | null): value is InboxSource {
   return INBOX_SOURCES.some(source => source === value);
 }
@@ -30,6 +30,8 @@ export const INBOX_DETAIL_FIELDS: Record<InboxSource, readonly (readonly [string
   nb_leads: [['full_name', 'Name', 'Имя'], ['email', 'Email', 'Email'], ['phone', 'Phone', 'Телефон'], ['project_id', 'Project ID', 'ID проекта'], ['source', 'Source', 'Источник'], ['message', 'Message', 'Сообщение']],
   help_requests: [['subject', 'Subject', 'Тема'], ['topic', 'Category', 'Категория'], ['urgency', 'Urgency', 'Срочность'], ['message', 'Message', 'Сообщение'], ['contact_email', 'Customer email', 'Email клиента'], ['contact_phone', 'Customer phone', 'Телефон клиента'], ['preferred_channel', 'Preferred channel', 'Канал связи'], ['language', 'Language', 'Язык'], ['source_page', 'Source page', 'Страница'], ['source_route', 'Source route', 'Маршрут']],
   service_orders: [['order_number', 'Reference', 'Номер'], ['service_name', 'Service', 'Услуга'], ['scheduled_at', 'Requested time', 'Запрошенное время'], ['guest_name', 'Customer', 'Клиент'], ['guest_phone', 'Customer phone', 'Телефон клиента'], ['notes', 'Request details', 'Детали заявки']],
+  property_management_requests: [['requester_id', 'Requester ID', 'ID заявителя'], ['requester_email', 'Requester email', 'Email заявителя'], ['requester_type', 'Requester type', 'Тип заявителя'], ['target_email', 'Recipient email', 'Email получателя'], ['property_id', 'Property ID', 'ID объекта'], ['message', 'Request', 'Запрос'], ['workflow_status', 'Invitation status', 'Статус приглашения']],
+  lead_magnet_submissions: [['full_name', 'Name', 'Имя'], ['email', 'Email', 'Email'], ['phone', 'Phone', 'Телефон'], ['whatsapp', 'WhatsApp', 'WhatsApp'], ['magnet_slug', 'Magnet', 'Лид-магнит'], ['context_type', 'Context', 'Контекст'], ['context_slug', 'Context reference', 'Контекст'], ['business_name', 'Business', 'Компания'], ['business_type', 'Business type', 'Тип компании'], ['services_requested', 'Requested services', 'Услуги'], ['business_note', 'Request details', 'Детали заявки'], ['notes', 'Notes', 'Заметки']],
   property_inquiries: [['name', 'Name', 'Имя'], ['email', 'Email', 'Email'], ['phone', 'Phone', 'Телефон'], ['property_id', 'Property ID', 'ID объекта'], ['check_in', 'Check-in', 'Заезд'], ['check_out', 'Check-out', 'Выезд'], ['guests', 'Guests', 'Гости'], ['message', 'Message', 'Сообщение']],
 };
 const DRAFT_FIELD_PREFIX = 'draft:';
@@ -37,13 +39,23 @@ export async function fetchInboxRequest(source: InboxSource, id: string): Promis
   if (!isInboxSource(source) || !isInboxRequestId(id)) throw new Error('Invalid request selection');
   // `draft:*` entries are answers read from the saved application, not columns.
   const fields = ['id', 'status', 'created_at', ...INBOX_DETAIL_FIELDS[source].map(([field]) => field).filter(field => !field.startsWith(DRAFT_FIELD_PREFIX))];
+  if (source === 'property_management_requests') {
+    for (const key of ['workflow_status', 'requester_email']) fields.splice(fields.indexOf(key), 1);
+    fields.push('inbox_acknowledged_at', 'request_type');
+  }
+  if (source === 'lead_magnet_submissions') {
+    for (const key of ['business_name', 'business_type', 'services_requested', 'business_note']) fields.splice(fields.indexOf(key), 1);
+    fields.push('context_payload', 'nb_lead_id');
+  }
   if (source === 'listing_applications') fields.push('draft_data');
   if (source === 'consultation_requests') fields.push('vertical_metadata');
   if (source === 'service_orders') fields.push('service_type');
-  const query = source === 'help_requests'
+  const query = source === 'help_requests' || source === 'property_management_requests' || source === 'lead_magnet_submissions'
     ? typedFrom('help_requests').select(fields.join(','))
     : supabase.from(source).select(fields.join(','));
-  const exact = query.eq('id', id);
+  let exact = query.eq('id', id);
+  if (source === 'property_management_requests') exact = exact.eq('request_type', 'request_management');
+  if (source === 'lead_magnet_submissions') exact = exact.is('nb_lead_id', null);
   const { data, error } = await (source === 'service_orders' ? exact.eq('service_type', MARKETPLACE_SERVICE_TYPE) : exact).maybeSingle();
   if (error) throw error;
   const record: unknown = data;
@@ -51,6 +63,20 @@ export async function fetchInboxRequest(source: InboxSource, id: string): Promis
   if (typeof record !== 'object' || Array.isArray(record) || !('id' in record) || record.id !== id) throw new Error('Request identity mismatch');
   if (source === 'service_orders' && (!('service_type' in record) || record.service_type !== MARKETPLACE_SERVICE_TYPE)) throw new Error('Request type mismatch');
   const row = record as Record<string, unknown>;
+  if (source === 'property_management_requests') {
+    if (row.request_type !== 'request_management') return null;
+    const contact = await untypedRpc('admin_management_request_email', { p_id: id });
+    if (contact.error) throw contact.error;
+    return { ...row, requester_email: contact.data, workflow_status: row.status, status: row.status === 'pending' && row.inbox_acknowledged_at ? 'in_progress' : row.status };
+  }
+  if (source === 'lead_magnet_submissions') {
+    if (row.nb_lead_id != null) return null;
+    const { context_payload: payload, ...columns } = row;
+    const context = payload && typeof payload === 'object' && !Array.isArray(payload) ? payload as Record<string, unknown> : {};
+    return { ...columns, business_name: context.business_name, business_type: context.business_type,
+      services_requested: Array.isArray(context.services_requested) ? context.services_requested.filter(v => typeof v === 'string').join(', ') : null,
+      business_note: context.note };
+  }
   if (source !== 'listing_applications') return row;
   const { draft_data: draftData, ...columns } = row;
   const answers = Object.fromEntries(Object.entries(listingApplicationSummary(draftData)).map(([key, value]) => [DRAFT_FIELD_PREFIX + key, value]));
@@ -77,7 +103,11 @@ const HELP_STATUSES: Record<InboxStatus, string[]> = {
 const SERVICE_STATUSES: Record<InboxStatus, string[]> = {
   new: ['pending'], in_progress: ['assigned', 'in_progress'], closed: ['completed', 'cancelled'], escalated: [],
 };
+const MANAGEMENT_STATUSES: Record<InboxStatus, string[]> = { new: ['pending'], in_progress: ['in_progress'], closed: ['accepted', 'declined', 'expired', 'cancelled'], escalated: [] };
+const MAGNET_STATUSES: Record<InboxStatus, string[]> = { new: ['new'], in_progress: ['enriched', 'contacted', 'qualified'], closed: ['converted', 'spam', 'archived'], escalated: [] };
 function storedStatuses(source: InboxSource, bucket: InboxStatus) {
+  if (source === 'property_management_requests') return MANAGEMENT_STATUSES[bucket];
+  if (source === 'lead_magnet_submissions') return MAGNET_STATUSES[bucket];
   if (source === 'help_requests') return HELP_STATUSES[bucket];
   if (source === 'service_orders') return SERVICE_STATUSES[bucket];
   const statuses = bucket === 'new' ? LEAD_STATUS_NEW : LEAD_STATUS_BUCKETS[bucket];
@@ -86,7 +116,7 @@ function storedStatuses(source: InboxSource, bucket: InboxStatus) {
 export function inboxStatusForStoredValue(source: InboxSource, raw: string | null): InboxStatus | 'other' {
   // Match the server predicates exactly. Domain-specific, padded and differently
   // cased statuses remain visible under All instead of being relabelled New.
-  if (raw === null && !['listing_applications', 'help_requests', 'service_orders'].includes(source)) return 'new';
+  if (raw === null && !['listing_applications', 'help_requests', 'service_orders', 'property_management_requests', 'lead_magnet_submissions'].includes(source)) return 'new';
   for (const bucket of ['new', 'closed', 'escalated', 'in_progress'] as const) {
     if (raw !== null && storedStatuses(source, bucket).includes(raw)) return bucket;
   }
@@ -99,19 +129,46 @@ export async function fetchInbox(source: InboxSource, page: number, status: Inbo
     service_orders: ['order_number', 'service_name', 'service_name_ru'],
     partner_applications: ['business_name', 'contact_name', 'contact_email', 'business_category'], listing_applications: ['applicant_name', 'applicant_email', 'service_category', 'product_category', 'property_type'],
     consultation_requests: ['name', 'email', 'request_type', 'vertical_id'], nb_leads: ['full_name', 'email', 'phone'], property_inquiries: ['name', 'email', 'phone', 'message'],
+    property_management_requests: ['target_email', 'requester_type', 'message'], lead_magnet_submissions: ['full_name', 'email', 'phone', 'whatsapp', 'magnet_slug', 'context_slug'],
   };
   const term = search.trim().replace(/[,%()_*\\"]/g, ' ').trim().slice(0, 120);
   const searchClauses = fields[source].map(field => field + '.ilike.%' + term + '%');
-  if ((source === 'help_requests' || source === 'service_orders') && isInboxRequestId(term)) searchClauses.unshift('id.eq.' + term.toLowerCase());
+  if ((['help_requests', 'service_orders', 'property_management_requests', 'lead_magnet_submissions'].includes(source)) && isInboxRequestId(term)) searchClauses.unshift('id.eq.' + term.toLowerCase());
   if (source === 'listing_applications' && ['property', 'service', 'product'].includes(term)) searchClauses.push('listing_type.eq.' + term);
   const text = term ? 'or(' + searchClauses.join(',') + ')' : '';
   const statuses = status === 'all' ? [] : storedStatuses(source, status).filter(Boolean);
-  const hasExplicitStatuses = ['listing_applications', 'help_requests', 'service_orders'].includes(source);
+  const hasExplicitStatuses = ['listing_applications', 'help_requests', 'service_orders', 'property_management_requests', 'lead_magnet_submissions'].includes(source);
   if (status !== 'all' && hasExplicitStatuses && statuses.length === 0) return { items: [] as InboxItem[], total: 0 };
   const state = status === 'all' ? '' : 'or(status.in.(' + statuses.join(',') + ')' + (status === 'new' && !hasExplicitStatuses ? ',status.is.null,status.eq.""' : '') + ')';
   const expression = state && text ? 'and(' + state + ',' + text + ')' : state || text;
   const filter = <T,>(apply: (expression: string) => T, all: () => T) => expression ? apply(expression) : all();
   const start = Math.max(0, page) * 50;
+  if (source === 'property_management_requests' || source === 'lead_magnet_submissions') {
+    const management = source === 'property_management_requests';
+    const projection = management
+      ? 'id,status,created_at,request_type,requester_type,target_email,message,inbox_acknowledged_at'
+      : 'id,status,created_at,full_name,email,phone,whatsapp,magnet_slug,context_slug,nb_lead_id';
+    let query = typedFrom(source).select(projection, { count: 'exact' });
+    query = management ? query.eq('request_type', 'request_management') : query.is('nb_lead_id', null);
+    // Pending is a business state; acknowledging it in Inbox never accepts the invitation.
+    if (management && (status === 'new' || status === 'in_progress')) {
+      query = query.eq('status', 'pending');
+      query = status === 'new' ? query.is('inbox_acknowledged_at', null) : query.not('inbox_acknowledged_at', 'is', null);
+      if (text) query = query.or(text);
+    } else if (expression) query = query.or(expression);
+    type Row = { id: string; status: string; created_at: string; request_type?: string; requester_type?: string; target_email?: string; message?: string; inbox_acknowledged_at?: string | null; full_name?: string; email?: string; phone?: string; whatsapp?: string; magnet_slug?: string; context_slug?: string; nb_lead_id?: string | null };
+    const { data, count, error } = await query.order('created_at', { ascending: false }).order('id', { ascending: false }).range(start, start + 49) as { data: Row[] | null; count: number | null; error: unknown };
+    if (error) throw error;
+    if (count === null) throw new Error('Application count unavailable');
+    if (data?.some(row => management ? row.request_type !== 'request_management' : row.nb_lead_id != null)) throw new Error('Request type mismatch');
+    return { total: count, items: (data ?? []).map((row): InboxItem => {
+      const raw = management && row.status === 'pending' && row.inbox_acknowledged_at ? 'in_progress' : row.status;
+      return { id: row.id, source, rawStatus: raw, status: inboxStatusForStoredValue(source, raw), createdAt: row.created_at,
+        title: management ? 'Management request' : row.full_name || row.magnet_slug || 'Lead magnet',
+        subtitle: management ? row.message?.slice(0, 80) || row.requester_type || null : row.magnet_slug || row.context_slug || null,
+        contact: management ? null : row.email || row.phone || row.whatsapp || null, href: inboxRequestHref(source, row.id) };
+    }) };
+  }
   if (source === 'help_requests') {
     // The canonical Help table predates generated types. RLS remains authoritative.
     const query = typedFrom('help_requests').select('id,status,created_at,subject,topic,urgency', { count: 'exact' });
@@ -247,5 +304,25 @@ export async function updateHelpInboxStatus(id: string, expectedStatus: string) 
   if (error) throw error;
   if (!data) return false;
   if (data.id !== id || data.status !== status) throw new Error('Help request update could not be confirmed');
+  return true;
+}
+
+
+// Acknowledge the operator queue, not the underlying property access workflow.
+export async function acknowledgeExtendedInbox(source: InboxSource, id: string, expectedStatus: string, mirrorSource?: string) {
+  if (!isInboxRequestId(id)) throw new Error('Invalid request selection');
+  if (source === 'property_management_requests' && expectedStatus === 'pending') {
+    const { data, error } = await untypedRpc('acknowledge_management_inbox', { p_id: id });
+    if (error) throw error;
+    return data === true;
+  }
+  if (!(source === 'lead_magnet_submissions' && expectedStatus === 'new') &&
+      !(source === 'nb_leads' && expectedStatus === 'new' && mirrorSource?.startsWith('magnet:'))) throw new Error('Invalid request transition');
+  let query = typedFrom(source).update({ status: 'contacted' }).eq('id', id).eq('status', expectedStatus);
+  query = source === 'lead_magnet_submissions' ? query.is('nb_lead_id', null) : query.eq('source', mirrorSource);
+  const { data, error } = await query.select('id,status').maybeSingle();
+  if (error) throw error;
+  if (!data) return false;
+  if (data.id !== id || data.status !== 'contacted') throw new Error('Request update could not be confirmed');
   return true;
 }

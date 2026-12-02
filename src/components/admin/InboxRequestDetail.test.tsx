@@ -4,11 +4,11 @@ import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { InboxRequestDetail } from './InboxRequestDetail';
 import { INBOX_SOURCES } from '@/lib/adminInbox';
-const state = vi.hoisted(() => ({ actor: 'admin-a', admin: true, read: vi.fn(), update: vi.fn() }));
+const state = vi.hoisted(() => ({ actor: 'admin-a', admin: true, read: vi.fn(), update: vi.fn(), extended: vi.fn() }));
 vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ user: { id: state.actor } }) }));
 vi.mock('@/contexts/LanguageContext', () => ({ useLanguage: () => ({ language: 'en' }) }));
 vi.mock('@/hooks/useIsAdmin', () => ({ useIsAdmin: () => ({ isAdmin: state.admin, isLoading: false, error: null }) }));
-vi.mock('@/lib/adminInbox', async importOriginal => ({ ...await importOriginal<typeof import('@/lib/adminInbox')>(), fetchInboxRequest: (...args: unknown[]) => state.read(...args), updateHelpInboxStatus: (...args: unknown[]) => state.update(...args) }));
+vi.mock('@/lib/adminInbox', async importOriginal => ({ ...await importOriginal<typeof import('@/lib/adminInbox')>(), fetchInboxRequest: (...args: unknown[]) => state.read(...args), updateHelpInboxStatus: (...args: unknown[]) => state.update(...args), acknowledgeExtendedInbox: (...args: unknown[]) => state.extended(...args) }));
 const id = '11111111-1111-4111-8111-111111111111';
 let client: QueryClient;
 beforeEach(() => { state.admin = true; state.actor = 'admin-a'; state.read.mockReset().mockResolvedValue({ id, message: 'Exact selected message', name: 'Selected person' }); client = new QueryClient({ defaultOptions: { queries: { retry: false } } }); });
@@ -69,4 +69,26 @@ it('starts work on the exact Help request once and reads back the new status', a
   await screen.findByText('Status saved.');
   expect(state.update).toHaveBeenCalledExactlyOnceWith(id, 'new');
   expect(await screen.findByRole('button', { name: 'Close request' })).toBeVisible();
+});
+
+it('acknowledges management intake without accepting the property invitation', async () => {
+  state.read.mockResolvedValue({ id, status: 'pending', workflow_status: 'pending' });
+  state.extended.mockReset().mockImplementation(async () => {
+    state.read.mockResolvedValue({ id, status: 'in_progress', workflow_status: 'pending' }); return true;
+  });
+  render(detail('property_management_requests'));
+  const button = await screen.findByRole('button', { name: 'Start working' });
+  fireEvent.click(button); fireEvent.click(button);
+  await screen.findByText('Status saved.');
+  expect(state.extended).toHaveBeenCalledExactlyOnceWith('property_management_requests', id, 'pending', undefined);
+  expect(screen.queryByRole('button', { name: 'Start working' })).toBeNull();
+});
+it.each(['lead_magnet_submissions','nb_leads'])('marks the canonical %s as contacted only', async source => {
+  const mirror = source === 'nb_leads' ? 'magnet:guide' : undefined;
+  state.read.mockResolvedValue({ id, status: 'new', source: mirror });
+  state.extended.mockReset().mockImplementation(async () => { state.read.mockResolvedValue({ id, status: 'contacted', source: mirror }); return true; });
+  render(detail(source));
+  fireEvent.click(await screen.findByRole('button', { name: 'Mark contacted' }));
+  await screen.findByText('Status saved.');
+  expect(state.extended).toHaveBeenCalledExactlyOnceWith(source, id, 'new', mirror);
 });

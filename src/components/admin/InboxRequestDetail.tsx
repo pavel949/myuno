@@ -7,7 +7,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useIsAdmin } from '@/hooks/useIsAdmin';
-import { fetchInboxRequest, INBOX_DETAIL_FIELDS, isInboxRequestId, isInboxSource, nextHelpInboxStatus, updateHelpInboxStatus } from '@/lib/adminInbox';
+import { fetchInboxRequest, INBOX_DETAIL_FIELDS, isInboxRequestId, isInboxSource, nextHelpInboxStatus, updateHelpInboxStatus, acknowledgeExtendedInbox } from '@/lib/adminInbox';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
@@ -32,24 +32,34 @@ export function InboxRequestDetail({ source, requestId, onClose }: { source: str
   const queryClient = useQueryClient();
   const helpStatus = source === 'help_requests' && admitted && valid && !isError && typeof data?.status === 'string' ? data.status : null;
   const nextHelpStatus = nextHelpInboxStatus(helpStatus);
+  const extendedStatus = admitted && valid && !isError && data
+    ? source === 'property_management_requests' && data.status === 'pending' ? 'pending'
+      : (source === 'lead_magnet_submissions' || (source === 'nb_leads' && typeof data.source === 'string' && data.source.startsWith('magnet:'))) && data.status === 'new' ? 'new' : null
+    : null;
   const actionLock = useRef(false);
-  const [feedback, setFeedback] = useState<{ id: string; kind: 'saved' | 'stale' | 'error' } | null>(null);
+  const [feedback, setFeedback] = useState<{ id: string; source: string | null; actor: string | undefined; kind: 'saved' | 'stale' | 'error' } | null>(null);
   const updateHelp = useMutation({
     mutationFn: ({ id, status }: { id: string; status: string }) => updateHelpInboxStatus(id, status),
   });
+  const updateExtended = useMutation({
+    mutationFn: ({ lane, status, mirrorSource }: { lane: 'property_management_requests' | 'lead_magnet_submissions' | 'nb_leads'; status: string; mirrorSource?: string }) =>
+      acknowledgeExtendedInbox(lane, requestId, status, mirrorSource),
+  });
   const handleHelp = async () => {
-    if (actionLock.current || !nextHelpStatus || !helpStatus) return;
+    if (actionLock.current || (!nextHelpStatus && !extendedStatus)) return;
     actionLock.current = true;
     setFeedback(null);
     try {
-      const changed = await updateHelp.mutateAsync({ id: requestId, status: helpStatus });
+      const changed = extendedStatus && (source === 'property_management_requests' || source === 'lead_magnet_submissions' || source === 'nb_leads')
+        ? await updateExtended.mutateAsync({ lane: source, status: extendedStatus, mirrorSource: typeof data?.source === 'string' ? data.source : undefined })
+        : helpStatus ? await updateHelp.mutateAsync({ id: requestId, status: helpStatus }) : false;
       await queryClient.invalidateQueries({
-        predicate: ({ queryKey: [family, actor, lane, id] }) => actor === user?.id && lane === 'help_requests'
+        predicate: ({ queryKey: [family, actor, lane, id] }) => actor === user?.id && lane === source
           && (family === 'admin-inbox' || (family === 'admin-inbox-request' && id === requestId)),
       });
-      setFeedback({ id: requestId, kind: changed ? 'saved' : 'stale' });
+      setFeedback({ id: requestId, source, actor: user?.id, kind: changed ? 'saved' : 'stale' });
     } catch {
-      setFeedback({ id: requestId, kind: 'error' });
+      setFeedback({ id: requestId, source, actor: user?.id, kind: 'error' });
     } finally {
       actionLock.current = false;
     }
@@ -97,13 +107,13 @@ export function InboxRequestDetail({ source, requestId, onClose }: { source: str
                   return <div key={field} className="grid gap-1 sm:grid-cols-[10rem_1fr]"><dt className="text-sm text-muted-foreground">{isRu ? ru : en}</dt><dd className="whitespace-pre-wrap break-words text-sm">{display}</dd></div>;
                 })}
               </dl>
-              {nextHelpStatus && <div className="mt-4">
-                <Button type="button" variant="outline" onClick={() => void handleHelp()} disabled={updateHelp.isPending}>
-                  {nextHelpStatus === 'in_progress' ? (isRu ? 'Взять в работу' : 'Start working') : (isRu ? 'Закрыть обращение' : 'Close request')}
+              {(nextHelpStatus || extendedStatus) && <div className="mt-4">
+                <Button type="button" variant="outline" onClick={() => void handleHelp()} disabled={updateHelp.isPending || updateExtended.isPending}>
+                  {extendedStatus === 'new' ? pickLang(language, { ru: 'Отметить: связались', en: 'Mark contacted', th: 'ระบุว่าติดต่อแล้ว' }) : extendedStatus || nextHelpStatus === 'in_progress' ? (isRu ? 'Взять в работу' : 'Start working') : (isRu ? 'Закрыть обращение' : 'Close request')}
                 </Button>
-                <p className="mt-2 text-sm text-muted-foreground">{isRu ? 'Меняется только статус. Клиенту ничего не отправляется.' : 'Only the status changes. No message is sent to the customer.'}</p>
+                <p className="mt-2 text-sm text-muted-foreground">{source === 'property_management_requests' ? pickLang(language, { ru: 'Фиксируется получение заявки оператором. Права на объект не меняются.', en: 'Records operator acknowledgement only. Property permissions do not change.', th: 'บันทึกการรับคำขอเท่านั้น ไม่เปลี่ยนสิทธิ์ในอสังหาริมทรัพย์' }) : (isRu ? 'Меняется только статус. Клиенту ничего не отправляется.' : 'Only the status changes. No message is sent to the customer.')}</p>
               </div>}
-              {source === 'help_requests' && feedback?.id === requestId && <p className="mt-2 text-sm" role={feedback.kind === 'saved' ? 'status' : 'alert'}>
+              {feedback?.id === requestId && feedback.source === source && feedback.actor === user?.id && <p className="mt-2 text-sm" role={feedback.kind === 'saved' ? 'status' : 'alert'}>
                 {feedback.kind === 'saved' ? (isRu ? 'Статус сохранён.' : 'Status saved.')
                   : feedback.kind === 'stale' ? (isRu ? 'Статус уже изменился или обращение недоступно.' : 'The status changed or the request is unavailable.')
                   : (isRu ? 'Не удалось подтвердить изменение. Обновите карточку и проверьте статус.' : 'The change could not be confirmed. Reload and check the status.')}
