@@ -78,3 +78,5 @@
 - [x] Second pass: archived outdated UX/QA/design documents (106 files) and recompressed catalogue, yacht and experience photos; report `docs/cleanup/2026-12-02-docs-and-media-archive.md`
 - [ ] Deployed copies of the archived backend functions are untouched (waits on: invocation audit and owner approval)
 - [ ] `public/design-bible.html` (old design bible page, publicly reachable) kept (waits on: owner decision to retire the page)
+- [x] Pass 3: removed 141 photos no page or record uses, 30 unreferenced QA scripts, root `audit/`; ratcheted design baseline; report `docs/cleanup/2026-12-02-general-cleanup-pass-3.md`
+- [ ] 94 QA scripts referenced only by documents, unused exports (knip: 1,299) and `design/brand` master icon kept (waits on: owner decision)
