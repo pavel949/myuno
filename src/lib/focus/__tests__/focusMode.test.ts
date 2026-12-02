@@ -3,7 +3,11 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import {
   FOCUS_HIDDEN_APP_IDS,
+  FOCUS_HIDDEN_PATH_PREFIXES,
   FOCUS_REDIRECT_TARGET,
+  FOCUS_REPLACEMENTS,
+  focusReplacementFor,
+  resolveFocusHref,
   filterFocusHidden,
   isFocusHiddenApp,
   isFocusHiddenPath,
@@ -60,6 +64,38 @@ describe('focus mode path rules', () => {
 
   it('redirect target is itself visible', () => {
     expect(isFocusHiddenPath(FOCUS_REDIRECT_TARGET)).toBe(false);
+  });
+
+  it('every hidden tree resolves to a visible catalogue page', () => {
+    for (const prefix of FOCUS_HIDDEN_PATH_PREFIXES) {
+      const target = focusReplacementFor(`${prefix}/some-item`);
+      expect(target.startsWith(FOCUS_REDIRECT_TARGET), prefix).toBe(true);
+      expect(isFocusHiddenPath(target), prefix).toBe(false);
+    }
+  });
+
+  it('replacements cover only hidden trees', () => {
+    for (const prefix of Object.keys(FOCUS_REPLACEMENTS)) expect(isFocusHiddenPath(prefix), prefix).toBe(true);
+  });
+
+  it.each([
+    ['/restaurants/x/reserve', '/discover/services?category=cat-food-entertainment'],
+    ['/transport/fast-track', '/discover/services?category=cat-transport'],
+    ['/cleaning/1/book', '/discover/services?category=cat-home-living'],
+    ['/school-finder', '/discover/services?category=cat-family-kids'],
+    ['/babysitters', '/discover/services?category=cat-family-kids'],
+    ['/exchange', '/discover/services?category=cat-finance'],
+    ['/beauty/salon/abc', '/discover/services'],
+    ['/wedding', '/discover/services'],
+  ])('sends %s to %s', (from, to) => {
+    expect(focusReplacementFor(from)).toBe(to);
+  });
+
+  it('rewrites links only while focus mode is on', () => {
+    expect(resolveFocusHref('/restaurants')).toBe('/discover/services?category=cat-food-entertainment');
+    expect(resolveFocusHref('/yachts')).toBe('/yachts');
+    setFocusModeActive(false);
+    expect(resolveFocusHref('/restaurants')).toBe('/restaurants');
   });
 });
 

@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { CATEGORIES, LIFE_SITUATIONS, type CategoryEntry } from '@/lib/catalog/taxonomy';
 import { filterMarketplaceServices, matchesServiceQuery, projectServiceDiscovery, resolveHomeServiceCategory, serviceDiscoveryCategories, serviceDiscoveryMenu, serviceDiscoverySituations } from '../serviceDiscoveryProjection';
 import { buildServiceCategoryUrl, clearServiceDiscoveryQuery, readServiceDiscoveryQuery, updateServiceDiscoveryQuery } from '../serviceDiscoveryQuery';
+import { isFocusHiddenPath, setFocusModeActive } from '@/lib/focus/focusMode';
+// The projection contract below describes the full surface; focus mode narrows it (last suite).
+setFocusModeActive(false);
 const categories = serviceDiscoveryCategories(CATEGORIES);
 const blank = { query: '', category: '', situation: '' };
 describe('canonical service projections and URL state', () => {
@@ -121,5 +124,18 @@ describe('canonical service projections and URL state', () => {
     expect(url.pathname).toBe('/discover/services');
     expect(url.searchParams.get('category')).toBe('a/b & c#d');
     expect(readServiceDiscoveryQuery(new URLSearchParams('type=ac-repair')).category).toBe('ac');
+  });
+});
+describe('focus mode narrows the service catalogue', () => {
+  it('drops tiles that would bounce back to the catalogue, and categories left empty', () => {
+    setFocusModeActive(true);
+    try {
+      const narrowed = serviceDiscoveryCategories(CATEGORIES);
+      const paths = narrowed.flatMap(category => category.services.map(service => service.path));
+      expect(paths.length).toBeGreaterThan(0);
+      expect(paths.filter(path => isFocusHiddenPath(path))).toEqual([]);
+      expect(categories.flatMap(category => category.services).some(service => isFocusHiddenPath(service.path))).toBe(true);
+      expect(narrowed.length).toBeLessThanOrEqual(categories.length);
+    } finally { setFocusModeActive(false); }
   });
 });

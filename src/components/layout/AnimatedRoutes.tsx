@@ -33,7 +33,7 @@ import {
 import { useNavigationDirection } from '@/hooks/useNavigationDirection';
 import { APP_ROUTES } from '@/lib/config/routes';
 import { useFocusModeFlag } from '@/hooks/useFocusMode';
-import { FOCUS_REDIRECT_TARGET, isFocusHiddenPath, setFocusModeActive } from '@/lib/focus/focusMode';
+import { focusReplacementFor, isFocusHiddenPath, setFocusModeActive } from '@/lib/focus/focusMode';
 import { NewbuildProjectToOffplanRedirect, NewbuildDeveloperToHubRedirect } from '@/components/routing/NewbuildLegacyRedirects';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import ForBusinessSkeleton from '@/components/landings/ForBusinessSkeleton';
@@ -178,10 +178,11 @@ export const AnimatedRoutes: React.FC = () => {
   // Mirror the flag for non-React callers (search indexes, configs).
   React.useEffect(() => { setFocusModeActive(focusMode); }, [focusMode]);
 
-  // Focus mode: hidden micro-apps redirect to the services hub (concierge
-  // fallback). Existing-booking pages are exempt — see focusMode.ts.
+  // Focus mode: hidden micro-apps redirect to their nearest live catalogue
+  // page, or the services hub (concierge fallback) when there is none.
+  // Existing-booking pages are exempt — see focusMode.ts.
   if (focusMode && isFocusHiddenPath(location.pathname)) {
-    return <Navigate to={FOCUS_REDIRECT_TARGET} replace />;
+    return <Navigate to={focusReplacementFor(location.pathname)} replace />;
   }
 
   return (

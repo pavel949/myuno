@@ -1,10 +1,13 @@
 import type { CategoryEntry, LifeSituationEntry, ServiceEntry } from '@/lib/catalog/taxonomy';
 import { isHomeServiceCategoryId } from './publicServiceCategories';
+import { isHiddenNow } from '@/lib/focus/focusMode';
 
 const visible = (status: string | undefined) => !status || status === 'available' || status === 'info';
 export function serviceDiscoveryCategories(categories: CategoryEntry[]) {
   return categories.filter(category => !['cat-real-estate', 'cat-partner-portal'].includes(category.id) && visible(category.status))
-    .map(category => ({ ...category, services: category.services.filter(service => visible(service.status) && service.path.startsWith('/') && !service.path.startsWith('//')) }))
+    .map(category => ({ ...category, services: category.services.filter(service => visible(service.status) && service.path.startsWith('/') && !service.path.startsWith('//')
+      // Focus mode: a tile for a hidden app would only bounce back to this catalogue.
+      && !isHiddenNow(service.path)) }))
     .filter(category => category.services.length > 0 || isHomeServiceCategoryId(category.id));
 }
 
