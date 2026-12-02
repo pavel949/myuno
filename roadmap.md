@@ -68,5 +68,5 @@
 ## Codebase cleanup (2026-12-02)
 - [x] Phase 1: root notes → archive/, drop scripts/sql-batches and unused public mockup
 - [x] Phase 2: delete confirmed dead components/hooks, drop their test mocks
-- [ ] Phase 3: remove unmounted pages from pageRegistry, drop unused workbox packages (verify with build)
+- [x] Phase 3: remove unmounted pages from pageRegistry, drop unused workbox packages (verify with build)
 - Kept on recorded decisions (docs/cleanup/2026-10-25-*): `useAdminAnalytics`, PWA `InstallBanner`/`MobileInstallSheet`, `readOperationalScope`; unrouted but test/QA-covered `PropertyIndex`, `AdminControlCenter` (registry export removed only)
