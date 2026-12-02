@@ -13,7 +13,6 @@ export const ResetPassword = lazy(() => import('@/pages/auth/ResetPassword'));
 export const SetupPassword = lazy(() => import('@/pages/auth/SetupPassword'));
 
 // ── Core ──
-export const ForManagementCompanies = lazy(() => import('@/pages/ForManagementCompanies'));
 export const ForOwners = lazy(() => import('@/pages/ForOwners'));
 export const ForDevelopers = lazy(() => import('@/pages/ForDevelopers'));
 export const ForLocalServiceProviders = lazy(() => import('@/pages/ForLocalServices'));
@@ -46,14 +45,12 @@ export const BeautyMap = lazy(() => import('@/pages/beauty/BeautyMap'));
 // ── Property ──
 export const PropertyLanding = lazy(() => import('@/pages/property/PropertyLanding'));
 export const PropertySellLanding = lazy(() => import('@/pages/property/PropertySellLanding'));
-export const PropertyIndex = lazy(() => import('@/pages/property/PropertyIndex'));
 export const PropertySearchPage = lazy(() => import('@/pages/property/PropertySearchPage'));
 // Wave 3 stabilize: StaysSearchPage removed (orphan — /stays/search redirects to /property/browse).
 export const GuestComplexDetail = lazy(() => import('@/pages/property/GuestComplexDetail'));
 export const PropertyDetail = lazy(() => import('@/pages/property/PropertyDetail'));
 export const PropertyInquiry = lazy(() => import('@/pages/property/PropertyInquiry'));
 export const ManualPaymentPending = lazy(() => import('@/pages/property/ManualPaymentPending'));
-export const PropertyMap = lazy(() => import('@/pages/property/PropertyMap'));
 export const PropertyDepositSuccess = lazy(() => import('@/pages/property/PropertyDepositSuccess'));
 // ProjectsIndex/ProjectDetail removed — canonical catalog is OffplanIndex/OffplanDetail at /property/offplan
 export const NewbuildLanding = lazy(() => import('@/pages/property/NewbuildLanding'));
@@ -181,7 +178,6 @@ export const AirportFastTrackPage = lazy(() => import('@/pages/transport/Airport
 export const AirportTransferLanding = lazy(() => import('@/pages/landings/legacy/AirportTransferLanding'));
 export const FlowerDeliveryLanding = lazy(() => import('@/pages/landings/legacy/FlowerDeliveryLanding'));
 export const RentalLanding = lazy(() => import('@/pages/landings/legacy/RentalLanding'));
-export const NewDevelopmentsLanding = lazy(() => import('@/pages/landings/legacy/NewDevelopmentsLanding'));
 
 // ── Fitness ──
 export const FitnessIndex = lazy(() => import('@/pages/fitness/FitnessIndex'));
@@ -391,13 +387,9 @@ export const AdminInbox = lazy(() => import('@/pages/admin/AdminInbox'));
 export const PartnerApplicationsAdmin = lazy(() => import('@/pages/admin/PartnerApplicationsAdmin'));
 export const AdminPoiClaims = lazy(() => import('@/pages/admin/AdminPoiClaims'));
 export const AdminProviders = lazy(() => import('@/pages/admin/AdminProviders'));
-export const AdminServices = lazy(() => import('@/pages/admin/AdminServices'));
 export const AdminOperations = lazy(() => import('@/pages/admin/AdminOperations'));
 export const AdminReview = lazy(() => import('@/pages/admin/AdminReview'));
 export const AdminYachts = lazy(() => import('@/pages/admin/AdminYachts'));
-export const AdminTransfers = lazy(() => import('@/pages/admin/AdminTransfers'));
-export const AdminTransferSLA = lazy(() => import('@/pages/admin/AdminTransferSLA'));
-export const AdminTransferOperators = lazy(() => import('@/pages/admin/AdminTransferOperators'));
 export const OperatorTransferConfirm = lazy(() => import('@/pages/operate/OperatorTransferConfirm'));
 export const OperatorTransfers = lazy(() => import('@/pages/operate/OperatorTransfers'));
 
@@ -407,14 +399,12 @@ export const AdminProperties = lazy(() => import('@/pages/admin/AdminProperties'
 export const AdminProjects = lazy(() => import('@/pages/admin/AdminProjects'));
 export const AdminInvestments = lazy(() => import('@/pages/admin/AdminInvestments'));
 export const AdminDevelopers = lazy(() => import('@/pages/admin/AdminDevelopers'));
-export const AdminNewbuildsConsole = lazy(() => import('@/pages/admin/AdminNewbuildsConsole'));
 export const AdminProjectDocuments = lazy(() => import('@/pages/admin/AdminProjectDocuments'));
 export const AdminRestaurants = lazy(() => import('@/pages/admin/AdminRestaurants'));
 export const AdminRestaurantDataQuality = lazy(() => import('@/pages/admin/AdminRestaurantDataQuality'));
 export const AdminSalons = lazy(() => import('@/pages/admin/AdminSalons'));
 export const AdminClinics = lazy(() => import('@/pages/admin/AdminClinics'));
 export const AdminGyms = lazy(() => import('@/pages/admin/AdminGyms'));
-export const AdminVehicles = lazy(() => import('@/pages/admin/AdminVehicles'));
 export const AdminEvents = lazy(() => import('@/pages/admin/AdminEvents'));
 export const AdminEducation = lazy(() => import('@/pages/admin/AdminEducation'));
 export const AdminLegal = lazy(() => import('@/pages/admin/AdminLegal'));
@@ -428,9 +418,6 @@ export const AdminFlowers = lazy(() => import('@/pages/admin/AdminFlowers'));
 export const AdminRelocationArticles = lazy(() => import('@/pages/admin/AdminRelocationArticles'));
 export const AdminBulkPublish = lazy(() => import('@/pages/admin/AdminBulkPublish'));
 
-export const AdminLookups = lazy(() => import('@/pages/admin/AdminLookups'));
-export const AdminTaxonomyManager = lazy(() => import('@/pages/admin/AdminTaxonomyManager'));
-export const AcquisitionMetrics = lazy(() => import('@/pages/admin/AcquisitionMetrics'));
 export const AdminTickets = lazy(() => import('@/pages/admin/AdminTickets'));
 export const AdminTicketDetail = lazy(() => import('@/pages/admin/AdminTicketDetail'));
 export const AdminPharmacies = lazy(() => import('@/pages/admin/AdminPharmacies'));
@@ -441,7 +428,6 @@ export const AdminWaterActivities = lazy(() => import('@/pages/admin/AdminWaterA
 export const AdminExperiences = lazy(() => import('@/pages/admin/AdminExperiences'));
 
 export const AdminDisputes = lazy(() => import('@/pages/admin/AdminDisputes'));
-export const AdminInvestorMetrics = lazy(() => import('@/pages/admin/AdminInvestorMetrics'));
 
 export const AdminConsultations = lazy(() => import('@/pages/admin/AdminConsultations'));
 export const AdminNbLeads = lazy(() => import('@/pages/admin/AdminNbLeads'));
@@ -456,11 +442,7 @@ export const AdminMCDashboard = lazy(() => import('@/pages/admin/AdminMCDashboar
 export const AdminContracts = lazy(() => import('@/pages/admin/AdminContracts'));
 export const AdminProviderDetail = lazy(() => import('@/pages/admin/AdminProviderDetail'));
 export const AdminDataImport = lazy(() => import('@/pages/admin/AdminDataImport'));
-export const AdminUnifiedCatalog = lazy(() => import('@/pages/admin/AdminUnifiedCatalog'));
-export const AdminMasterCatalog = lazy(() => import('@/pages/admin/AdminMasterCatalog'));
 export const AdminTrash = lazy(() => import('@/pages/admin/AdminTrash'));
-export const AdminControlCenter = lazy(() => import('@/pages/admin/AdminControlCenter'));
-export const AdminAnalyticsDashboard = lazy(() => import('@/pages/admin/AdminAnalyticsDashboard'));
 export const AdminVendorContentCreator = lazy(() => import('@/pages/admin/AdminVendorContentCreator'));
 export const AdminAIAgents = lazy(() => import('@/pages/admin/AdminAIAgents'));
 export const AdminOfficialNews = lazy(() => import('@/pages/admin/AdminOfficialNews'));
@@ -469,20 +451,15 @@ export const AdminAIKnowledge = lazy(() => import('@/pages/admin/AdminAIKnowledg
 export const AdminAIAgentEditor = lazy(() => import('@/pages/admin/AdminAIAgentEditor'));
 export const AdminIntake = lazy(() => import('@/pages/admin/AdminIntake'));
 export const AdminAddHub = lazy(() => import('@/pages/admin/AdminAddHub'));
-export const AdminIntakeConfigs = lazy(() => import('@/pages/admin/AdminIntakeConfigs'));
-export const AdminLeadConfigs = lazy(() => import('@/pages/admin/AdminLeadConfigs'));
 export const AdminVendorProspects = lazy(() => import('@/pages/admin/AdminVendorProspects'));
 export const AdminCRM = lazy(() => import('@/pages/admin/AdminCRM'));
 export const AdminLifeOS = lazy(() => import('@/pages/admin/AdminLifeOS'));
-export const MarketingDashboard = lazy(() => import('@/pages/admin/marketing/MarketingDashboard'));
 export const LifecycleMessaging = lazy(() => import('@/pages/admin/LifecycleMessaging'));
 export const ExperienceCategoriesPage = lazy(() => import('@/pages/admin/ExperienceCategoriesPage'));
 export const AdminUsersAccess = lazy(() => import('@/pages/admin/AdminUsersAccess'));
 export const AdminFinance = lazy(() => import('@/pages/admin/AdminFinance'));
 export const AdminSystemSettings = lazy(() => import('@/pages/admin/AdminSystemSettings'));
 export const AdminApiKeys = lazy(() => import('@/pages/admin/AdminApiKeys'));
-export const AdminGoogleMapsDiagnostics = lazy(() => import('@/pages/admin/AdminGoogleMapsDiagnostics'));
-export const AdminGoogleMapsSettings = lazy(() => import('@/pages/admin/AdminGoogleMapsSettings'));
 export const AdminCatalogWorkspace = lazy(() => import('@/pages/admin/AdminCatalogWorkspace'));
 export const AdminAnalytics = lazy(() => import('@/pages/admin/AdminAnalytics'));
 export const AdminFormSettings = lazy(() => import('@/pages/admin/AdminFormSettings'));
@@ -556,7 +533,6 @@ export const ListingEditorPage = lazy(() => import('@/pages/operate/ListingEdito
 export const VerticalCatalogPage = lazy(() => import('@/pages/operate/VerticalCatalogPage'));
 export const VerticalCatalogDetailPage = lazy(() => import('@/pages/operate/VerticalCatalogDetailPage'));
 export const PropertyEditor = lazy(() => import('@/pages/owner/PropertyEditor'));
-export const PropertyManage = lazy(() => import('@/pages/owner/PropertyManage'));
 export const FullManagement = lazy(() => import('@/pages/owner/FullManagement'));
 export const ChannelManager = lazy(() => import('@/pages/owner/ChannelManager'));
 
@@ -564,11 +540,9 @@ export const JuristicRequestsPage = lazy(() => import('@/pages/owner/JuristicReq
 export const MessageTemplates = lazy(() => import('@/pages/owner/MessageTemplates'));
 export const QuickExpense = lazy(() => import('@/pages/owner/QuickExpense'));
 export const QuickIncome = lazy(() => import('@/pages/owner/QuickIncome'));
-export const OwnerReviews = lazy(() => import('@/pages/owner/OwnerReviews'));
 export const PropertyQuickSetup = lazy(() => import('@/pages/owner/PropertyQuickSetup'));
 export const OwnerSetupWizard = lazy(() => import('@/pages/owner/OwnerSetupWizard'));
 export const OwnerPortfolio = lazy(() => import('@/pages/owner/OwnerPortfolio'));
-export const OwnerRevenueDashboard = lazy(() => import('@/pages/owner/OwnerRevenueDashboard'));
 
 export const MCBookingsPage = lazy(() => import('@/pages/owner/MCBookingsPage'));
 export const OwnerPerformance = lazy(() => import('@/pages/owner/OwnerPerformance'));
@@ -581,7 +555,6 @@ export const OwnerGuidePage = lazy(() => import('@/pages/owner/OwnerGuidePage'))
 export const OwnerPropertyImport = lazy(() => import('@/pages/owner/OwnerPropertyImport'));
 export const OwnerTransparencyDashboard = lazy(() => import('@/pages/owner/OwnerTransparencyDashboard'));
 export const MaintenancePlan = lazy(() => import('@/pages/owner/MaintenancePlan'));
-export const TeamPage = lazy(() => import('@/pages/owner/TeamPage'));
 export const ReportsPage = lazy(() => import('@/pages/owner/ReportsPage'));
 export const ManagementPortfolio = lazy(() => import('@/pages/owner/ManagementPortfolio'));
 export const StaffPage = lazy(() => import('@/pages/owner/StaffPage'));
@@ -604,7 +577,6 @@ export const OwnerVaultPage = lazy(() => import('@/pages/owner/OwnerVaultPage'))
 export const ContactImportPage = lazy(() => import('@/pages/owner/ContactImportPage'));
 export const ImportOdooContactsPage = lazy(() => import('@/pages/owner/ImportOdooContactsPage'));
 export const NewDealPage = lazy(() => import('@/pages/owner/NewDealPage'));
-export const PipelineSettingsPage = lazy(() => import('@/pages/owner/PipelineSettingsPage'));
 export const MCSettingsPage = lazy(() => import('@/pages/mc/MCSettingsPage'));
 export const RateManagementPage = lazy(() => import('@/pages/owner/RateManagementPage'));
 export const PropertyStructurePage = lazy(() => import('@/pages/owner/PropertyStructurePage'));

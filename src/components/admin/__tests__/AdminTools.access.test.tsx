@@ -25,7 +25,6 @@ vi.mock('@/lib/googleMaps', () => ({getGoogleMapsKey:()=>null}));
 vi.mock('@/components/admin/settings/NotificationSettings', () => ({NotificationSettings:()=> <p>Synthetic notification settings boundary</p>}));
 vi.mock('@/components/admin/settings/FeatureFlagManager', () => ({FeatureFlagManager:()=> <p>Synthetic feature flags boundary</p>}));
 vi.mock('@/components/admin/settings/OrgProfileEditor', () => ({OrgProfileEditor:()=> <p>Synthetic organization boundary</p>}));
-vi.mock('@/components/maintenance/LaunchSwitch', () => ({LaunchSwitch:()=>{throw Error('Retired launch control must not mount');}}));
 const withRouter=(ui:React.ReactNode)=>render(<MemoryRouter>{ui}</MemoryRouter>);
 beforeEach(()=>{
   vi.resetAllMocks();fixture.language='en';fixture.audit={data:undefined,isError:true,isLoading:false,isFetching:false};

@@ -34,7 +34,7 @@ export interface CalculatorPreset {
   purchasePrice: number;
   /** Default nightly rate for STR-style operators (THB). */
   rentalPerNight: number;
-  /** Default monthly long-term rent (THB) — used by ProjectROICalculator. */
+  /** Default monthly long-term rent (THB) — used by project ROI presets. */
   monthlyRent: number;
   /** Default occupancy %. */
   occupancyRate: number;

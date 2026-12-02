@@ -11,15 +11,8 @@ vi.mock('@/components/newbuilds/NbPriceDisplay', () => ({ NbPriceDisplay: () => 
 vi.mock('@/components/newbuilds/NbLeadForm', () => ({ NbLeadForm: () => null }));
 vi.mock('@/components/newbuilds/NbROICalculator', () => ({ NbROICalculator: () => null }));
 vi.mock('@/components/newbuilds/NbServicesSection', () => ({ NbServicesSection: () => null }));
-vi.mock('@/components/newbuilds/PublicFloorPlan', () => ({ PublicFloorPlan: () => null }));
 vi.mock('@/components/newbuilds/ProjectUnitsGrid', () => ({ ProjectUnitsGrid: () => null }));
-vi.mock('@/components/newbuilds/ProjectDealsTab', () => ({ ProjectDealsTab: () => null }));
-vi.mock('@/components/newbuilds/ProjectMarketingTab', () => ({ ProjectMarketingTab: () => null }));
-vi.mock('@/components/newbuilds/tabs/NbInventoryTab', () => ({ NbInventoryTab: () => null }));
 vi.mock('@/components/newbuilds/tabs/NbPlansTab', () => ({ NbPlansTab: () => null }));
-vi.mock('@/components/newbuilds/tabs/NbTermsTab', () => ({ NbTermsTab: () => null }));
-vi.mock('@/components/newbuilds/tabs/NbUpdatesTab', () => ({ NbUpdatesTab: () => null }));
-vi.mock('@/components/newbuilds/tabs/NbReportsTab', () => ({ NbReportsTab: () => null }));
 vi.mock('@/components/newbuilds/tabs/NbDeveloperTab', () => ({ NbDeveloperTab: () => null }));
 afterEach(cleanup);
 describe('project details locale', () => {

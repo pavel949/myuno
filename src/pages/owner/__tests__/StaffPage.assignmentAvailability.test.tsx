@@ -22,8 +22,6 @@ vi.mock('@/hooks/useStaffMembers', () => ({
 }));
 vi.mock('@/components/upload/UnifiedMediaUploader', () => ({ UnifiedMediaUploader: () => null }));
 vi.mock('@/components/owner/vendors/VendorDocumentsTab', () => ({ VendorDocumentsTab: () => null }));
-vi.mock('@/components/owner/team/MemberPermissionsSheet', () => ({ MemberPermissionsSheet: () => null }));
-vi.mock('@/components/owner/team/MemberActivitySheet', () => ({ MemberActivitySheet: () => null }));
 vi.mock('@/components/uno/PageHeader', () => ({ PageHeader: () => null }));
 vi.mock('@/components/uno/PageContainer', () => ({ PageContainer: ({ children }: { children: React.ReactNode }) => <main>{children}</main> }));
 vi.mock('@/integrations/supabase/client', () => ({ supabase: { functions: { invoke: vi.fn() } } }));

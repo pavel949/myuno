@@ -9,7 +9,6 @@ vi.mock('@/hooks/useDistricts', () => ({ useDistricts: () => ({ districts: [{ ke
 vi.mock('@/contexts/LanguageContext', () => ({ useLanguage: () => ({ language: state.language }) }));
 vi.mock('@/hooks/useOffplanProjects', () => ({ useOffplanProjects: (filters: unknown) => { state.filters(filters); return { data: state.projects, isLoading: state.isLoading, isError: state.isError, refetch: vi.fn() }; }, useProjectDistricts: () => ({ data: [] }) }));
 vi.mock('@/hooks/useDevelopers', () => ({ useDevelopers: () => ({ data: [] }) }));
-vi.mock('@/components/property/SaveOffplanSearchDialog', () => ({ SaveOffplanSearchDialog: () => null }));
 vi.mock('@/components/property/OffplanProjectCard', () => ({ OffplanProjectCard: ({ project }: { project: { nameEn: string } }) => <p>Card: {project.nameEn}</p> }));
 vi.mock('@/components/map/MapLibreMap', () => ({ MapLibreMap: ({ center, zoom, markers, onMarkerClick, onUserViewportChange }: MapLibreMapProps) => <>
  <output data-testid="viewport">{[center.lat, center.lng, zoom].join(',')}</output>

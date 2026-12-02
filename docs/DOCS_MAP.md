@@ -37,6 +37,6 @@ Page / function / migration counts, versions and commit logs are not stored in d
 
 Production is Lovable Cloud project `kakkwibljrjsawxgnupk`. Supabase MCP sessions do not reach it; projects they show are not production. See `docs/ENVIRONMENT.md` and `docs/STATUS.md`.
 
-## 6. Known open item (from root TODO.md)
+## 6. Known open item (from archive/2026-12-02-root-notes/TODO.md)
 
 Provider supply: 33 active/approved service rows linked to 14 provider IDs, but `public_provider_catalog` returned no matching public profile. Needs a publication/moderation/visibility check in Lovable Cloud without weakening RLS. `TODO.md` is NOT finished and must not be archived until this is tracked in `docs/STATUS.md`.

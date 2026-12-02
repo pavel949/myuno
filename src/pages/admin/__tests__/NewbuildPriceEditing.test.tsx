@@ -19,7 +19,6 @@ vi.mock('@/hooks/useUserCollections', () => ({ useUserCollections: () => ({ isIn
 vi.mock('@/hooks/useDevelopers', () => ({ useDeveloper: () => ({ data: null }) }));
 vi.mock('@/hooks/useNewbuildProjects', () => ({ useNewbuildProject: () => ({ data: null }) }));
 vi.mock('@/hooks/useProjectDocuments', () => ({ useProjectDocuments: () => ({ data: [] }), DOCUMENT_CATEGORIES: {} }));
-vi.mock('@/hooks/useDevelopmentUnits', () => ({ useDevelopmentUnits: () => ({ data: [] }) }));
 vi.mock('@/hooks/useProperties', () => ({ useProperties: () => ({ data: [] }) }));
 vi.mock('@/components/leads/UniversalLeadForm', () => ({ UniversalLeadForm: () => <div>Isolated inquiry form</div> }));
 vi.mock('@/components/newbuilds/NewbuildProjectDeepTabs', () => ({ NewbuildProjectDeepTabs: () => null }));
