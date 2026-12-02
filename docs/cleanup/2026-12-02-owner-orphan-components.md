@@ -1,0 +1,5 @@
+# Owner component cleanup — 2026-12-02
+
+Removed 13 orphan source files totalling 117,999 bytes: the retired owner property-manage sections, isolated owner marketing components and their usePropertyMarketing hook. The previous cleanup removed their sole page consumer. Current Knip reachability and repository-wide source/script/workflow reference searches identify only internal references within the removed group; no import.meta.glob loader admits these components. Existing historical tone/audit references remain evidence, not runtime consumers.
+
+Original files and outstanding PR385 fixture repairs were archived outside the checkout before deletion, with per-file SHA256 manifest. No live schema, records, permissions, feature switches or domains changed. Active owner/PMS routes and pricing/booking writers remain in place. Runtime size/speed improvements are not inferred: these orphan modules were already excluded from normal bundling. Build/type/unit/design results must be recorded separately before release.
