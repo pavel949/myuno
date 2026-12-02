@@ -172,7 +172,12 @@ export function SellItemWizard() {
   };
   
   if (isSubmitted) {
-    return <SellSuccessStep listingId={createdListingId} />;
+    return <SellSuccessStep onStartAnother={() => {
+      setCurrentStep(0);
+      setDraft(initialDraft);
+      setCreatedListingId(null);
+      setIsSubmitted(false);
+    }} />;
   }
   
   const renderStep = () => {

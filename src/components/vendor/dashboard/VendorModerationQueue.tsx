@@ -55,9 +55,9 @@ const MODERATION_TABLES: Array<{
   path: string;
   hasRejectionReason: boolean;
 }> = [
-  { table: 'marketplace_products', nameField: 'name_en', providerField: 'vendor_id', useVendorId: true, path: '/vendor/marketplace', hasRejectionReason: true },
+  { table: 'marketplace_products', nameField: 'name_en', providerField: 'vendor_id', useVendorId: true, path: '/vendor/products', hasRejectionReason: true },
   { table: 'yachts', nameField: 'name_en', providerField: 'provider_id', useVendorId: false, path: '/vendor/yachts', hasRejectionReason: true },
-  { table: 'tours', nameField: 'name_en', providerField: 'provider_id', useVendorId: false, path: '/vendor/tours', hasRejectionReason: false },
+  { table: 'tours', nameField: 'name_en', providerField: 'provider_id', useVendorId: false, path: '/vendor/experiences', hasRejectionReason: false },
   { table: 'salons', nameField: 'name_en', providerField: 'provider_id', useVendorId: false, path: '/vendor/beauty', hasRejectionReason: true },
   { table: 'clinics', nameField: 'name_en', providerField: 'provider_id', useVendorId: false, path: '/vendor/clinics', hasRejectionReason: false },
   { table: 'gyms', nameField: 'name_en', providerField: 'provider_id', useVendorId: false, path: '/vendor/fitness', hasRejectionReason: true },
@@ -74,6 +74,7 @@ export function VendorModerationQueue({
   const { language } = useLanguage();
   const isRu = language === 'ru';
   
+  const [showMore, setShowMore] = useState(false);
   const [items, setItems] = useState<ModerationItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [pendingCount, setPendingCount] = useState(0);
@@ -88,6 +89,7 @@ export function VendorModerationQueue({
       }
 
       setIsLoading(true);
+      setShowMore(false);
       const allItems: ModerationItem[] = [];
       const errors: Array<{ table: string; message: string }> = [];
 
@@ -137,7 +139,7 @@ export function VendorModerationQueue({
           new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
         );
 
-        setItems(allItems.slice(0, limit));
+        setItems(allItems);
         setPendingCount(allItems.filter(i => i.status === APPROVAL_STATUSES.PENDING).length);
         setRejectedCount(allItems.filter(i => i.status === APPROVAL_STATUSES.REJECTED).length);
         setLoadErrors(errors);
@@ -253,7 +255,7 @@ export function VendorModerationQueue({
           </div>
         )}
 
-        {items.map((item) => (
+        {(showMore ? items : items.slice(0, limit)).map((item) => (
           <div
             key={`${item.table}-${item.id}`}
             className="flex items-center justify-between p-3 rounded-none border bg-muted/30 hover:bg-muted/50 transition-colors group"
@@ -281,13 +283,13 @@ export function VendorModerationQueue({
               <Button
                 variant="ghost"
                 size="icon"
-                aria-label={isRu ? 'Просмотр' : 'View'}
-                className="opacity-0 group-hover:opacity-100 transition-opacity"
+                aria-label={isRu ? 'Открыть каталог' : 'Open catalogue'}
+                className="min-h-11 min-w-11"
                 onClick={() => {
-                  // Navigate to the appropriate edit page
+                  // Open the catalogue; its editor is not selected by URL.
                   const config = MODERATION_TABLES.find(t => t.table === item.table);
                   if (config) {
-                    navigate(`${config.path}?edit=${item.id}`);
+                    navigate(config.path);
                   }
                 }}
               >
@@ -302,9 +304,11 @@ export function VendorModerationQueue({
             variant="ghost"
             size="sm"
             className="w-full text-muted-foreground"
-            onClick={() => navigate('/vendor/moderation')}
+            type="button"
+            aria-expanded={showMore}
+            onClick={() => setShowMore(value => !value)}
           >
-            {isRu ? 'Показать все' : 'View All'}
+            {showMore ? (isRu ? 'Свернуть' : 'Show fewer') : (isRu ? 'Показать ещё' : 'Show more')}
             <ChevronRight className="h-4 w-4 ml-1" />
           </Button>
         )}

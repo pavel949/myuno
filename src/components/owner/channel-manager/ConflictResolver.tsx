@@ -1,3 +1,4 @@
+import { propertyCalendarHref } from '@/lib/owner/propertyNavigation';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useBookingConflicts, ConflictInfo } from '@/hooks/useChannelHealth';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -73,7 +74,7 @@ export function ConflictResolver({ propertyId, propertyName }: ConflictResolverP
           conflict={conflict}
           isRu={isRu}
           locale={locale}
-          onNavigate={(bookingId) => navigate(`/mc/bookings/${bookingId}`)}
+          onNavigate={(day) => navigate(propertyCalendarHref(propertyId, day))}
         />
       ))}
     </div>
@@ -89,7 +90,7 @@ function ConflictCard({
   conflict: ConflictInfo; 
   isRu: boolean; 
   locale: any;
-  onNavigate: (bookingId: string) => void;
+  onNavigate: (day: string) => void;
 }) {
   return (
     <Card className="border-warning/20 bg-warning/5">
@@ -109,7 +110,7 @@ function ConflictCard({
             checkOut={conflict.checkOut1}
             isRu={isRu}
             locale={locale}
-            onClick={() => onNavigate(conflict.bookingId1)}
+            onClick={() => onNavigate(conflict.checkIn1)}
           />
 
           {/* Arrow */}
@@ -127,7 +128,7 @@ function ConflictCard({
             checkOut={conflict.checkOut2}
             isRu={isRu}
             locale={locale}
-            onClick={() => onNavigate(conflict.bookingId2)}
+            onClick={() => onNavigate(conflict.checkIn2)}
           />
         </div>
 
@@ -204,7 +205,7 @@ export function ConflictAlert({
       <Badge 
         variant="destructive" 
         className="cursor-pointer"
-        onClick={() => navigate(`/mc/properties/${propertyId}/calendar`)}
+        onClick={() => navigate(propertyCalendarHref(propertyId))}
       >
         <AlertTriangle className="h-3 w-3 mr-1" />
         {conflicts.length}
@@ -228,9 +229,9 @@ export function ConflictAlert({
           <Button 
             size="sm" 
             variant="destructive"
-            onClick={() => navigate(`/mc/properties/${propertyId}/calendar`)}
+            onClick={() => navigate(propertyCalendarHref(propertyId))}
           >
-            {isRu ? 'Исправить' : 'Resolve'}
+            {isRu ? 'Открыть календарь' : 'Open calendar'}
           </Button>
         </div>
       </CardContent>

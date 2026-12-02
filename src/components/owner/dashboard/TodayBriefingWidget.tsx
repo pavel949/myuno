@@ -1,3 +1,4 @@
+import { propertyCalendarHref } from '@/lib/owner/propertyNavigation';
 import { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -22,6 +23,7 @@ interface TodayEvent {
   propertyId: string;
   bookingId: string;
   date: Date;
+  civilDate: string;
 }
 
 export function TodayBriefingWidget() {
@@ -50,14 +52,14 @@ export function TodayBriefingWidget() {
           id: `ci-${booking.id}`, type: 'check_in',
           guestName: booking.guest_name || (isRu ? 'Гость' : 'Guest'),
           propertyName: pName, propertyId: booking.property_id,
-          bookingId: booking.id, date: checkIn,
+          bookingId: booking.id, date: checkIn, civilDate: booking.check_in,
         });
       } else if (isTomorrow(checkIn)) {
         result.push({
           id: `ci-tm-${booking.id}`, type: 'check_in_tomorrow',
           guestName: booking.guest_name || (isRu ? 'Гость' : 'Guest'),
           propertyName: pName, propertyId: booking.property_id,
-          bookingId: booking.id, date: checkIn,
+          bookingId: booking.id, date: checkIn, civilDate: booking.check_in,
         });
       }
 
@@ -66,14 +68,14 @@ export function TodayBriefingWidget() {
           id: `co-${booking.id}`, type: 'check_out',
           guestName: booking.guest_name || (isRu ? 'Гость' : 'Guest'),
           propertyName: pName, propertyId: booking.property_id,
-          bookingId: booking.id, date: checkOut,
+          bookingId: booking.id, date: checkOut, civilDate: booking.check_out,
         });
       } else if (isTomorrow(checkOut)) {
         result.push({
           id: `co-tm-${booking.id}`, type: 'check_out_tomorrow',
           guestName: booking.guest_name || (isRu ? 'Гость' : 'Guest'),
           propertyName: pName, propertyId: booking.property_id,
-          bookingId: booking.id, date: checkOut,
+          bookingId: booking.id, date: checkOut, civilDate: booking.check_out,
         });
       }
     }
@@ -152,7 +154,7 @@ export function TodayBriefingWidget() {
           'cursor-pointer hover:shadow-md transition-shadow border-l-4',
           cfg.border
         )}
-        onClick={() => navigate(`/mc/bookings/${event.bookingId}`)}
+        onClick={() => navigate(propertyCalendarHref(event.propertyId, event.civilDate))}
       >
         <CardContent className="p-3 flex items-center gap-3">
           <div className={cn('p-2 rounded-none shrink-0', cfg.bg)}>

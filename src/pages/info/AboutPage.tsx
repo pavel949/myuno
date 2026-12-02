@@ -16,6 +16,7 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { APP_ROUTES } from '@/lib/config/routes';
 import { COMPANY_CONTACTS, getTelLink } from '@/lib/config/contacts';
 
 export default function AboutPage() {
@@ -169,7 +170,7 @@ export default function AboutPage() {
             )}
           </p>
           <div className="flex flex-wrap gap-2">
-            <Button onClick={() => navigate('/info/contact')}>
+            <Button onClick={() => navigate(APP_ROUTES.CONTACT)}>
               {t('Контакты', 'Contacts', "ข้อมูลติดต่อ")}
               <ArrowRight className="ml-2 h-4 w-4" />
             </Button>

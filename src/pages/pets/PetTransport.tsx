@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { getWhatsAppUrl } from '@/lib/config/contacts';
 import { 
   Plane, 
   MapPin, 
@@ -61,7 +61,6 @@ const includedServices = [
 ];
 
 export default function PetTransport() {
-  const navigate = useNavigate();
   const { language } = useLanguage();
   
   const [petType, setPetType] = useState('dog');
@@ -76,18 +75,15 @@ export default function PetTransport() {
   const basePrice = selectedDestination?.price || 0;
   const totalPrice = Math.round(basePrice * (selectedSize?.multiplier || 1));
 
-  const handleGetQuote = () => {
-    navigate('/pets/transport/quote', {
-      state: {
-        petType,
-        petSize,
-        destination,
-        travelDate,
-        originCity,
-        totalPrice,
-      }
-    });
-  };
+  const quoteHref = selectedDestination ? getWhatsAppUrl([
+    language === 'ru' ? 'Здравствуйте! Хочу уточнить стоимость перевозки питомца.' : 'Hello! I would like to request a pet transport quote.',
+    petTypes.find(type => type.id === petType)?.[language === 'ru' ? 'labelRu' : 'label'],
+    selectedSize?.[language === 'ru' ? 'labelRu' : 'label'],
+    originCity.trim() || null,
+    selectedDestination[language === 'ru' ? 'labelRu' : 'label'],
+    travelDate ? format(travelDate, 'yyyy-MM-dd') : null,
+  ].filter(Boolean).join('\n')) : null;
+  const quoteLabel = language === 'ru' ? 'Уточнить стоимость в WhatsApp' : language === 'th' ? 'สอบถามราคาใน WhatsApp' : 'Request a quote in WhatsApp';
 
   return (
     <AppLayout>
@@ -285,15 +281,14 @@ export default function PetTransport() {
               </span>
             </div>
           )}
-          <Button 
-            onClick={handleGetQuote} 
-            size="lg" 
-            className="w-full"
-            disabled={!destination}
-          >
-            <FileText className="w-4 h-4 mr-2" />
-            {language === 'ru' ? 'Получить точный расчёт' : 'Get Exact Quote'}
-          </Button>
+          {quoteHref ? (
+            <Button asChild size="lg" className="w-full">
+              <a href={quoteHref} target="_blank" rel="noopener noreferrer">
+                <FileText className="size-4" aria-hidden="true" />
+                {quoteLabel}
+              </a>
+            </Button>
+          ) : <Button type="button" size="lg" className="w-full" disabled>{quoteLabel}</Button>}
         </div>
       </div>
     </AppLayout>

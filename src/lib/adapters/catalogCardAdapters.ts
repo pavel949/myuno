@@ -1,3 +1,4 @@
+import { APP_ROUTES } from '@/lib/config/routes';
 /**
  * Catalog Card Adapters — Map domain entities to CatalogCardProps.
  * 
@@ -375,7 +376,7 @@ export function mapEducationToCatalogCard(
   return {
     image: provider.cover_image || PLACEHOLDER_IMAGES.education,
     title: name,
-    onClick: () => navigate(`/education/${provider.id}`),
+    onClick: () => navigate((isSchool ? APP_ROUTES.COURSE_DETAIL : APP_ROUTES.TUTOR_DETAIL)(encodeURIComponent(provider.id))),
     badges,
     rating: (provider.rating ?? 0) > 0 ? provider.rating : undefined,
     price: provider.price_per_hour || undefined,

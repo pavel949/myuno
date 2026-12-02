@@ -58,7 +58,9 @@ export default function InvestorDashboard() {
           <InvestorQuickActions />
           
           {/* My Applications List */}
-          <InvestorInterestsList />
+          <section id="investment-applications" tabIndex={-1} className="scroll-mt-24">
+            <InvestorInterestsList />
+          </section>
           
           {/* Recommendations Carousel */}
           <InvestorRecommendations />

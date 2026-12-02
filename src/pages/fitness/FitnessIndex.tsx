@@ -1,3 +1,4 @@
+import { APP_ROUTES } from '@/lib/config/routes';
 /**
  * FitnessIndex — Canonical consumer app: MiniAppLayout + CatalogCard
  * Search, filters, sort, results count, cross-sell all wired.
@@ -120,7 +121,7 @@ export default function FitnessIndex() {
       onFilterChange={handleFilterChange}
       filterActiveCount={filterActiveCount}
       mapMarkers={vertRowsToMarkers(filteredAndSorted)}
-      onMapMarkerSelect={(id) => navigate(`/fitness/${id}`)}
+      onMapMarkerSelect={(id) => navigate(APP_ROUTES.FITNESS_GYM(encodeURIComponent(id)))}
       mapIconChar="F"
       resultsCount={filteredAndSorted.length}
       resultsLabel={isRu ? 'Залы' : 'Gyms'}

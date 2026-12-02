@@ -1,3 +1,5 @@
+import { bangkokTodayISO } from '@/lib/hotelDates';
+import { propertyCalendarHref } from '@/lib/owner/propertyNavigation';
 import { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -107,7 +109,7 @@ export function ActiveStaysWidget() {
           <Card 
             key={stay.bookingId}
             className="shrink-0 w-[85vw] max-w-[288px] snap-start touch-manipulation overflow-hidden cursor-pointer hover:shadow-md transition-shadow border-l-4 border-l-success"
-            onClick={() => navigate(`/mc/bookings/${stay.bookingId}`)}
+            onClick={() => navigate(propertyCalendarHref(stay.propertyId, bangkokTodayISO()))}
           >
             <CardContent className="p-0">
               <div className="flex gap-3 p-3">
