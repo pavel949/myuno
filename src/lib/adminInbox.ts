@@ -51,7 +51,7 @@ export async function fetchInboxRequest(source: InboxSource, id: string): Promis
   if (source === 'consultation_requests') fields.push('vertical_metadata');
   if (source === 'service_orders') fields.push('service_type');
   const query = source === 'help_requests' || source === 'property_management_requests' || source === 'lead_magnet_submissions'
-    ? typedFrom('help_requests').select(fields.join(','))
+    ? typedFrom(source).select(fields.join(','))
     : supabase.from(source).select(fields.join(','));
   let exact = query.eq('id', id);
   if (source === 'property_management_requests') exact = exact.eq('request_type', 'request_management');

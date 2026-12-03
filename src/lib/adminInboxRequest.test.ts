@@ -15,6 +15,8 @@ it.each(INBOX_SOURCES)('reads the exact %s ID without a list limit or alternate 
   expect(db.from).toHaveBeenCalledExactlyOnceWith(source);
   expect(db.eq.mock.calls).toEqual(source === 'service_orders' ? [['id', id], ['service_type', 'marketplace']] : source === 'property_management_requests' ? [['id', id], ['request_type', 'request_management']] : [['id', id]]);
   expect(db.select.mock.calls[0][0]).not.toContain('*');
+  if (source === 'lead_magnet_submissions') expect(db.is).toHaveBeenCalledExactlyOnceWith('nb_lead_id', null);
+  if (source === 'property_management_requests') expect(db.rpc).toHaveBeenCalledExactlyOnceWith('admin_management_request_email', { p_id: id });
 });
 it.each(INBOX_SOURCES)('keeps %s identity in the generated Inbox handoff', async source => {
   db.result.data = [{ id, created_at: '2026-11-13T00:00:00Z', status: 'pending', service_type: 'marketplace', request_type: 'request_management', nb_lead_id: null }];
@@ -75,4 +77,11 @@ it('marks an unmirrored magnet contacted with exact compare-and-set and link gua
   expect(db.eq.mock.calls).toEqual([['id',id],['status','new']]);
   expect(db.is).toHaveBeenCalledWith('nb_lead_id',null);
   await expect(acknowledgeExtendedInbox('nb_leads', id, 'new', 'other')).rejects.toThrow('Invalid');
+});
+
+it.each(['property_management_requests', 'lead_magnet_submissions'] as const)('never falls back to Help for a denied %s detail', async source => {
+  db.result.error = new Error('permission denied');
+  await expect(fetchInboxRequest(source, id)).rejects.toThrow('permission denied');
+  expect(db.from).toHaveBeenCalledExactlyOnceWith(source);
+  expect(db.rpc).not.toHaveBeenCalled();
 });

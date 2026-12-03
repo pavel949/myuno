@@ -32,13 +32,13 @@ beforeAll(async () => {
   CREATE TABLE system_settings(key text PRIMARY KEY, value jsonb);
   CREATE SCHEMA net;
   CREATE TABLE legacy_alert_calls(id bigint GENERATED ALWAYS AS IDENTITY, body jsonb);
-  CREATE FUNCTION net.http_post(url text, headers jsonb, body jsonb) RETURNS bigint LANGUAGE sql AS $ INSERT INTO legacy_alert_calls(body) VALUES(body) RETURNING id $;
-  CREATE FUNCTION public.trigger_nb_lead_notify() RETURNS trigger LANGUAGE plpgsql AS $ BEGIN RETURN NEW; END $;
+  CREATE FUNCTION net.http_post(url text, headers jsonb, body jsonb) RETURNS bigint LANGUAGE sql AS $fixture$ INSERT INTO legacy_alert_calls(body) VALUES(body) RETURNING id $fixture$;
+  CREATE FUNCTION public.trigger_nb_lead_notify() RETURNS trigger LANGUAGE plpgsql AS $fixture$ BEGIN RETURN NEW; END $fixture$;
   CREATE TRIGGER trg_nb_lead_notify AFTER INSERT ON public.nb_leads FOR EACH ROW EXECUTE FUNCTION public.trigger_nb_lead_notify();
   CREATE SCHEMA auth; GRANT USAGE ON SCHEMA auth TO anon, authenticated, service_role;
   CREATE TABLE auth.users(id uuid PRIMARY KEY, email text);
-  CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $ SELECT nullif(current_setting('test.actor', true), '')::uuid $;
-  CREATE FUNCTION public.has_role(p_user uuid, p_role text) RETURNS boolean LANGUAGE sql STABLE AS $ SELECT p_role = 'admin' AND p_user = '00000000-0000-4000-8000-000000000099'::uuid $;
+  CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $fixture$ SELECT nullif(current_setting('test.actor', true), '')::uuid $fixture$;
+  CREATE FUNCTION public.has_role(p_user uuid, p_role text) RETURNS boolean LANGUAGE sql STABLE AS $fixture$ SELECT p_role = 'admin' AND p_user = '00000000-0000-4000-8000-000000000099'::uuid $fixture$;
   CREATE TABLE property_management_requests(id uuid PRIMARY KEY DEFAULT gen_random_uuid(), requester_id uuid NOT NULL, requester_type text, target_email text, request_type text NOT NULL, message text, status text NOT NULL DEFAULT 'pending', created_at timestamptz DEFAULT now());
   ALTER TABLE property_management_requests ENABLE ROW LEVEL SECURITY;
   CREATE POLICY own_management ON property_management_requests FOR ALL TO authenticated USING (requester_id = auth.uid()) WITH CHECK (requester_id = auth.uid());
@@ -49,6 +49,7 @@ beforeAll(async () => {
   ALTER TABLE lead_magnet_submissions ENABLE ROW LEVEL SECURITY;
   CREATE POLICY magnet_insert ON lead_magnet_submissions FOR INSERT TO anon, authenticated WITH CHECK (true);
   CREATE POLICY magnet_admin ON lead_magnet_submissions FOR SELECT TO authenticated USING (public.has_role(auth.uid(), 'admin'));
+  CREATE POLICY magnet_admin_update ON lead_magnet_submissions FOR UPDATE TO authenticated USING (public.has_role(auth.uid(), 'admin')) WITH CHECK (public.has_role(auth.uid(), 'admin'));
   GRANT UPDATE ON property_management_requests, lead_magnet_submissions TO authenticated;
   GRANT INSERT, SELECT ON ALL TABLES IN SCHEMA public TO anon, authenticated;`);
   await sql.unsafe(readFileSync('supabase/migrations/20261201120000_request_alert_outbox.sql', 'utf8'));
@@ -315,4 +316,36 @@ it('limits admin read policy to genuine management requests and preserves partic
   expect((await visible(owner)).map(x=>x.id).sort()).toEqual([r.id,invite.id].sort());
   expect(await visible(stranger)).toHaveLength(0);
   expect(await visible(admin)).toMatchObject([{id:r.id}]);
+});
+
+it('falls back to the standalone magnet when a project mirror INSERT actually fails', async () => {
+  const [magnet] = await sql`INSERT INTO lead_magnets(slug,title_en,is_active) VALUES('mirror-failure-fixture','Guide',true) RETURNING id`;
+  await sql`INSERT INTO property_projects(slug) VALUES('mirror-failure-project')`;
+  await sql.unsafe("ALTER TABLE public.nb_leads ADD CONSTRAINT synthetic_reject_mirror CHECK (source IS DISTINCT FROM 'magnet:mirror-failure-fixture')");
+  try {
+    const payload = JSON.stringify({magnet_id:magnet.id,magnet_slug:'mirror-failure-fixture',context_type:'project',context_slug:'mirror-failure-project',email:'guest@example.invalid'});
+    const [r] = await sql.begin(async c => {
+      await c.unsafe('SET LOCAL ROLE service_role');
+      return c`SELECT submit_magnet_with_mirror(${payload}::jsonb) AS id`;
+    });
+    const [stored] = await sql`SELECT nb_lead_id,status FROM lead_magnet_submissions WHERE id=${r.id}`;
+    expect(stored).toMatchObject({nb_lead_id:null,status:'new'});
+    expect(await sql`SELECT id FROM nb_leads WHERE source='magnet:mirror-failure-fixture'`).toHaveLength(0);
+    expect((await jobs()).map(j=>[j.source,j.request_id])).toEqual([
+      ['lead_magnet_submissions',r.id],['lead_magnet_submissions',r.id],
+    ]);
+  } finally {
+    await sql.unsafe('ALTER TABLE public.nb_leads DROP CONSTRAINT synthetic_reject_mirror');
+  }
+});
+it('escalates an untouched management request only to the approved escalation recipient', async () => {
+  const [r] = await sql`INSERT INTO property_management_requests(requester_id,request_type) VALUES('00000000-0000-4000-8000-000000000083','request_management') RETURNING id`;
+  const first = await claim();
+  expect(first).toHaveLength(2);
+  for (const j of first) await finish(j.job_id,j.token,'accepted','ref-'+j.job_id);
+  await age(16);
+  const escalation = await claim();
+  expect(escalation).toHaveLength(1);
+  expect(escalation[0].lead).toMatchObject({source:'property_management_requests',id:r.id,kind:'escalation',recipient:PAVEL});
+  expect(await claim()).toHaveLength(0);
 });
