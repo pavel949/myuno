@@ -1,30 +1,23 @@
 name: Request alerts baseline comparison
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'src/lib/adminInbox.ts'
-      - 'src/lib/__tests__/requestAlerts*'
-      - 'supabase/migrations/*request_alert*'
-      - '.github/workflows/request-alerts-baseline.yml'
-  workflow_dispatch:
+  push:
+    branches: [review/request-alerts-management-magnets-20261202]
 permissions:
   contents: read
 concurrency:
-  group: request-alerts-baseline-${{ github.event.pull_request.number || github.ref }}
+  group: request-alerts-baseline-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   compare:
-    if: github.event_name == 'pull_request'
     name: Exact ${{ matrix.side }} source verification
     strategy:
       fail-fast: false
       matrix:
         include:
           - side: base
-            ref: ${{ github.event.pull_request.base.sha }}
+            ref: 4a04dc3df0a8a415d9c8d01d338ba9a0d0de2aae
           - side: head
-            ref: ${{ github.event.pull_request.head.sha }}
+            ref: ${{ github.sha }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
