@@ -16,6 +16,8 @@ const SOURCE_LABELS = Object.freeze({
   consultation_requests: 'Consultation request',
   nb_leads: 'New-build lead',
   help_requests: 'Concierge request',
+  property_management_requests: 'Property management request',
+  lead_magnet_submissions: 'Lead magnet submission',
 });
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

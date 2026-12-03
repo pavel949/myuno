@@ -12,6 +12,7 @@ import {
 } from '../../../supabase/functions/_shared/request-alerts.mjs';
 
 const MIGRATION = readFileSync('supabase/migrations/20261201120000_request_alert_outbox.sql', 'utf8');
+const EXTENSION = readFileSync('supabase/migrations/20261202190000_request_alert_management_magnets.sql', 'utf8');
 const id = '00000000-0000-4000-8000-000000000001';
 const lead = { id, source: 'property_inquiries', kind: 'new', recipient: '66630827085', name: 'Guest', phone: '+66 800', message: 'Is it free in May?' };
 const provider = { ultraInstance: 'instance1', ultraToken: 'synthetic' };
@@ -24,7 +25,7 @@ describe('request alert recipients and sources', () => {
 
   it('cover exactly the admin Inbox sources, so every alert links somewhere an operator can act', () => {
     for (const source of INBOX_SOURCES) {
-      expect(MIGRATION).toContain(`'${source}'`);
+      expect(MIGRATION + EXTENSION).toContain(`'${source}'`);
       expect(() => requestAlertMessage({ ...lead, source })).not.toThrow();
     }
   });
