@@ -32,8 +32,7 @@ jobs:
       VITE_SUPABASE_PUBLISHABLE_KEY: isolated-verification-placeholder
       VITE_SUPABASE_PROJECT_ID: isolated-verification
       E28_JIT_PROFILE: "1"
-      NODE_OPTIONS: --require ./scripts/qa/local-network-only.cjs
-    steps:
+      steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ matrix.ref }}
@@ -61,21 +60,32 @@ jobs:
           test "$(git rev-parse HEAD)" = "${{ matrix.ref }}"
       - name: Targeted Inbox, alert, and PostgreSQL regressions
         id: focused
+        env:
+          NODE_OPTIONS: --require ./scripts/qa/local-network-only.cjs
         run: |
           set -o pipefail
           npx --no-install vitest run src/lib/adminInboxRequest.test.ts src/components/admin/InboxRequestDetail.test.tsx src/pages/admin/AdminInbox.test.tsx src/lib/__tests__/requestAlerts.test.ts src/lib/__tests__/requestAlerts.postgres.test.ts src/pages/__tests__/ForBusinessPage.submission.test.tsx --maxWorkers=2 --reporter=default --reporter=json --outputFile=/tmp/request-alert-baseline/focused.json 2>&1 | tee /tmp/request-alert-baseline/focused.log
       - name: Reproduce previously failing unrelated suites against the identical source
         if: always() && steps.focused.outcome != 'skipped'
         id: unrelated
+        env:
+          NODE_OPTIONS: --require ./scripts/qa/local-network-only.cjs
         run: |
           set -o pipefail
           npx --no-install vitest run src/components/landings/marketingLayout.test.tsx src/pages/services/ServiceRoutes.integration.test.tsx src/pages/services/ServicesIndex.test.tsx src/test/design-system/routeInventoryFreshness.test.ts src/lib/catalog/__tests__/catalogDestinations.test.ts src/pages/admin/__tests__/NewbuildPriceEditing.test.tsx --maxWorkers=2 --reporter=default --reporter=json --outputFile=/tmp/request-alert-baseline/unrelated.json 2>&1 | tee /tmp/request-alert-baseline/unrelated.log
       - name: Reproduce design register guard
         if: always() && steps.focused.outcome != 'skipped'
+        env:
+          NODE_OPTIONS: --require ./scripts/qa/local-network-only.cjs
         run: |
           set -o pipefail
           npm run design:check 2>&1 | tee /tmp/request-alert-baseline/design-check.log
           node scripts/design-system-adoption-register.mjs --check 2>&1 | tee /tmp/request-alert-baseline/design-adoption.log
+      - name: Reproduce browser fixture inventory guard
+        if: always() && steps.focused.outcome != 'skipped'
+        run: |
+          set -o pipefail
+          python3 -m unittest discover -s scripts/qa -p 'test_browser_fixture_runner.py' 2>&1 | tee /tmp/request-alert-baseline/browser-fixture-inventory.log
       - name: Preserve exact-source evidence
         if: always()
         uses: actions/upload-artifact@v4
