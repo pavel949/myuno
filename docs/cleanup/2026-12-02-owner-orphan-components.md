@@ -14,3 +14,5 @@ Remaining failures were fixture drift against the accepted main: retired experie
 Local acceptance results are recorded in the associated PR; complete exact-head CI is required. Earlier Verify passed 6,575 tests in 617 files on 8dba87e; it is not evidence for a later head. No real enquiry, authorization change, Lovable agent call, merge or publication was performed.
 
 Resumed local results: all 58 compact-home smoke groups, all 27 homepage cases (24 language/viewport cases plus three read states), all 12 experience journeys and all 16 runner contracts passed. Public-wide fixture bundles successfully; its explicit remote-CI-only browser policy is retained. JS/Python syntax, register freshness and diff checks passed.
+
+Further native journeys exposed the resale fixture importing the newly shared district reader without a synthetic boundary and expecting the retired Russian tab label. The fixture now supplies one synthetic Rawai option and expects the actual current label, preserving all currency/filter/card/viewing/keyboard-return assertions. All 12 local resale language/viewport cases passed; this is synthetic UI evidence only.
