@@ -10,8 +10,12 @@ async def main():
   browser=await p.chromium.launch(executable_path='/usr/bin/chromium' if Path('/usr/bin/chromium').exists() else None,headless=True,args=['--no-sandbox'])
   cases=list(itertools.product([320,360,390,430,768,1440],['ru','en','th'],['light','dark'],['no','yes'])) if not BASELINE else [(390,'ru',t,a) for t in ['light','dark'] for a in ['no','yes']]+[(1440,'en','light',a) for a in ['no','yes']]
   cases += [(390,'en','dark','no'),(390,'en','dark','yes'),(1440,'en','dark','no'),(1440,'en','dark','yes')] if not BASELINE else []
+  normal_count=len(cases)
+  if not BASELINE:cases += [(320,lang,'light','yes') for lang in ['ru','en','th']]
   for index,(width,lang,theme,auth) in enumerate(cases):
-   overlay=not BASELINE and index>=72
+   recovery=not BASELINE and index>=normal_count
+   if '--recovery-only' in sys.argv and not recovery:continue
+   overlay=not BASELINE and 72<=index<76
    crowded=not BASELINE and auth=='yes' and width in (320,390)
    height={320:568,390:620}.get(width,900) if crowded else 900
    context=await browser.new_context(viewport={'width':width,'height':height},service_workers='block');blocked=[];errors=[]
@@ -21,9 +25,19 @@ async def main():
      await r.fulfill(path=str(OUT/name),content_type='text/css' if name.endswith('css') else 'text/javascript')
     elif u.netloc=='fixture.invalid' and r.request.method=='GET' and r.request.is_navigation_request():await r.fulfill(path=str(OUT/'fixture.html'),content_type='text/html')
     else:blocked.append(r.request.url);await r.abort()
-   await context.route('**/*',route);page=await context.new_page();page.on('pageerror',lambda e:errors.append(str(e)));prefix=f'{width}-{lang}-{theme}-{auth}'+('-overlay' if overlay else '');row={'case':prefix,'outcome':'FAIL'}
+   await context.route('**/*',route);page=await context.new_page();page.on('pageerror',lambda e:errors.append(str(e)));prefix=f'{width}-{lang}-{theme}-{auth}'+('-overlay' if overlay else '')+('-recovery' if recovery else '');row={'case':prefix,'outcome':'FAIL'}
    try:
-    await page.goto('http://fixture.invalid/discover/services?'+urlencode({'lang':lang,'theme':theme,'auth':auth,'overlay':'yes' if overlay else 'no','roles':'crowded' if crowded else 'owner'})+'#offers',wait_until='domcontentloaded');header=page.locator('.consumer-header');await header.get_by_role('link',name='myUNO',exact=True).wait_for();await page.evaluate('document.fonts.ready')
+    await page.goto('http://fixture.invalid/discover/services?'+urlencode({'lang':lang,'theme':theme,'auth':auth,'overlay':'yes' if overlay else 'no','roles':'crowded' if crowded else 'owner',**({'menuError':'yes'} if recovery else {})})+'#offers',wait_until='domcontentloaded');header=page.locator('.consumer-header');await header.get_by_role('link',name='myUNO',exact=True).wait_for();await page.evaluate('document.fonts.ready')
+    if recovery:
+     retry=header.get_by_role('button',name={'ru':'Повторить загрузку меню','en':'Retry account menu','th':'ลองโหลดเมนูบัญชีอีกครั้ง'}[lang],exact=True)
+     await expect(retry).to_be_visible()
+     row['recoveryBox']=await retry.bounding_box()
+     assert await page.evaluate('document.documentElement.scrollWidth<=innerWidth'), 'Error state overflows the viewport'
+     assert row['recoveryBox']['width']<=48 and row['recoveryBox']['height']>=44,row['recoveryBox']
+     await page.screenshot(path=str(OUT/f'{prefix}-error.png'))
+     await page.evaluate('window.fixtureMenuRecovered=true')
+     await retry.click()
+     assert await page.evaluate('window.fixtureErrorsCaptured>=1')
     if auth=='yes':
      await expect(header.get_by_role('button',name={'ru':'Меню аккаунта','en':'Account menu','th':'เมนูบัญชี'}[lang],exact=True)).to_be_visible()
     row['headerBox']=await header.bounding_box();row['triggers']=await header.locator('button[aria-haspopup]').evaluate_all('(es)=>es.filter(e=>e.getClientRects().length).map(e=>({name:e.getAttribute("aria-label"),box:{x:e.getBoundingClientRect().x,y:e.getBoundingClientRect().y,width:e.getBoundingClientRect().width,height:e.getBoundingClientRect().height}}))')
@@ -134,5 +148,5 @@ async def main():
    finally:
     rows.append(row);print(json.dumps(row,ensure_ascii=False),flush=True);await context.close();(OUT/'results.json').write_text(json.dumps(rows,ensure_ascii=False,indent=2))
   await browser.close()
- if not BASELINE:assert len(rows)==76 and all(r['outcome']=='PASS' for r in rows),[(r['case'],r.get('error')) for r in rows if r['outcome']!='PASS']
+ if not BASELINE:assert len(rows)==(3 if '--recovery-only' in sys.argv else 79) and all(r['outcome']=='PASS' for r in rows),[(r['case'],r.get('error')) for r in rows if r['outcome']!='PASS']
 asyncio.run(main())

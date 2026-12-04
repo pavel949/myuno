@@ -6899,7 +6899,7 @@
     },
     {
       "file": "src/components/layout/DeferredUserAvatarMenu.tsx",
-      "sha256": "03ed08f939bfcde30c4f03997a0bb3e1cf70dcb1f6e97e00cf0c2827f88dab22",
+      "sha256": "f19ac4c15316b483a7610a2b41122ae294169c14eff50d74c247a10a02afd624",
       "directRouteDeclarations": [],
       "runtime": "NOTTESTED",
       "visual": "NOTTESTED",
@@ -6909,8 +6909,8 @@
           "source": "@/components/ui/button",
           "instances": 2,
           "lines": [
-            17,
-            21
+            19,
+            23
           ]
         }
       ]
