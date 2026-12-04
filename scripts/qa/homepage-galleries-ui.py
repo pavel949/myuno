@@ -228,8 +228,8 @@ async def main():
                 await page.clock.set_fixed_time(datetime(2027, 5, 11, 12, tzinfo=timezone.utc))
                 try:
                     await page.goto(f'http://localhost:8080/fixture?lang={lang}', wait_until='domcontentloaded')
-                    await expect(page.locator('.home-rail-viewport')).to_have_count(7)
-                    for section in ['home-events','home-properties','home-experiences','home-sale-band','premium-newbuilds','home-services','home-locations']:
+                    await expect(page.locator('.home-rail-viewport')).to_have_count(5)
+                    for section in ['home-events','home-properties','home-experiences','home-sale-band','premium-newbuilds']:
                         await expect(page.locator(f'.{section} .home-rail-viewport')).to_have_count(1)
                     await expect(page.locator('.home-events .home-rail article')).to_have_count(6)
                     event_link=page.locator('.home-events .home-rail article a').first
@@ -240,39 +240,36 @@ async def main():
                     rental_heading = await page.locator('#home-stays-title').bounding_box()
                     purchase_heading = await page.locator('#home-newbuilds-title').bounding_box()
                     assert abs(rental_heading['x'] - purchase_heading['x']) <= 1, {'message': 'Property section gutters must align', 'rental': rental_heading, 'purchase': purchase_heading}
-                    category_cards=page.locator('.home-service-category-card')
+                    category_cards=page.locator('.home-services .home-tile')
                     await expect(category_cards).to_have_count(5)
                     assert await category_cards.locator('a').evaluate_all('(rows)=>new Set(rows.map(a=>a.pathname)).size===6')
                     for card in await category_cards.all():
                         await card.scroll_into_view_if_needed()
-                        image=card.locator('img')
-                        if 'home-service-category-card--photo' in (await card.get_attribute('class') or ''):
-                            await expect(image).to_be_visible()
-                            await page.wait_for_function('(el)=>el.complete && el.naturalWidth>0', arg=await image.element_handle(), timeout=5000)
-                        else:
-                            await expect(image).not_to_be_visible()
-                        await expect(card.locator('.home-service-category-copy')).to_be_visible()
-                        geometry = await card.evaluate("""node => {
-                          const art=node.querySelector('.home-service-category-art');
-                          const action=node.querySelector('.home-service-category-copy > span');
-                          const style=getComputedStyle(node);
-                          return {artWidth:art.getBoundingClientRect().width,artHeight:art.getBoundingClientRect().height,
-                            actionHeight:action.getBoundingClientRect().height,radius:style.borderRadius,
-                            tokenRadius:getComputedStyle(document.documentElement).getPropertyValue('--radius-md').trim(),
-                            border:style.borderTopWidth};
-                        }""")
-                        assert abs(geometry['artWidth']-44)<=1 and abs(geometry['artHeight']-44)<=1, geometry
-                        assert geometry['actionHeight']>=44 and geometry['border']=='1px',geometry
-                        assert geometry['radius']==geometry['tokenRadius'],geometry
-
+                        await expect(card.locator('.home-tile-icon svg')).to_be_visible()
+                        await expect(card.locator('img')).to_have_count(0)
+                        await expect(card.locator('h3')).to_be_visible()
+                        bounds=await card.locator('a').first.bounding_box()
+                        assert bounds['width']>=44 and bounds['height']>=44,bounds
+                        geometry=await card.evaluate("""node=>{const icon=node.querySelector('.home-tile-icon').getBoundingClientRect(),style=getComputedStyle(node);return{width:icon.width,height:icon.height,border:style.borderTopWidth,radius:style.borderRadius,tokenRadius:getComputedStyle(document.documentElement).getPropertyValue('--bible-radius-card').trim()}}""")
+                        assert abs(geometry['width']-44)<=1 and abs(geometry['height']-44)<=1,geometry
+                        assert geometry['border']=='1px' and geometry['radius']==geometry['tokenRadius'],geometry
+                    for area in ['home-services','home-locations']:
+                        tiles=page.locator(f'.{area} .home-tile-grid')
+                        await expect(tiles).to_have_count(1)
+                        await expect(tiles.locator('article')).to_have_count(5 if area=='home-services' else 4)
+                        layout=await tiles.evaluate('(el)=>({display:getComputedStyle(el).display,boxes:[...el.children].map(c=>{const r=c.getBoundingClientRect();return{x:r.x,y:r.y,right:r.right,bottom:r.bottom}})})')
+                        assert layout['display']==('flex' if width<768 else 'grid'),layout
+                        for i,box in enumerate(layout['boxes']):
+                            for other in layout['boxes'][i+1:]:
+                                assert box['right']<=other['x']+1 or other['right']<=box['x']+1 or box['bottom']<=other['y']+1 or other['bottom']<=box['y']+1,layout
 
                     # Editorial guide/service grids and horizontal listing rails keep their distinct layouts.
                     grid_sections=0;tested_controls=0
                     if width<768:
                         for area in ['home-services','home-locations','home-events','home-experiences']:
-                            rail=page.locator(f'.{area} .home-rail-viewport')
+                            rail=page.locator(f'.{area} .home-rail-viewport, .{area} .home-tile-grid')
                             assert await rail.evaluate('(el)=>getComputedStyle(el).display==="flex" && el.scrollWidth>el.clientWidth'), area
-                        await expect(page.locator('.home-locations .home-area-cover').first).to_be_visible()
+                        await expect(page.locator('.home-locations .home-tile-icon').first).to_be_visible()
                     for index, rail in enumerate(await page.locator('.home-rail-viewport').all()):
                         # Earlier media checks naturally reveal later service cards. Establish the tested start through the public keyboard contract.
                         await rail.focus();await rail.press('Home')
@@ -324,7 +321,7 @@ async def main():
                     if width < 768:
                         session = await context.new_cdp_session(page)
                         for area in ['home-properties', 'premium-newbuilds', 'home-experiences', 'home-events', 'home-services', 'home-locations']:
-                            rail = page.locator(f'.{area} .home-rail-viewport')
+                            rail = page.locator(f'.{area} .home-rail-viewport, .{area} .home-tile-grid')
                             await rail.evaluate("""el => {
                                 el.scrollIntoView({block:'center', inline:'nearest', behavior:'instant'});
                                 el.scrollTo({left:0, behavior:'instant'});
@@ -345,7 +342,7 @@ async def main():
                     # Assert actual computed hierarchy rather than matching stylesheet declarations.
                     hierarchy=await page.evaluate("""() => {
                       const h1=document.querySelector('#home-title'), h2=[...document.querySelectorAll('.home-gallery-heading h2')];
-                      const cards=[...document.querySelectorAll('.home-catalog-copy h3,.home-listing h3,.premium-project-copy h3,.home-guide-copy h3,.home-service-category-copy h3')];
+                      const cards=[...document.querySelectorAll('.home-catalog-copy h3,.home-listing h3,.premium-project-copy h3,.home-tile h3')];
                       const style=e=>{const s=getComputedStyle(e);return {size:parseFloat(s.fontSize),family:s.fontFamily,lineHeight:parseFloat(s.lineHeight)}};
                       const entries=[...document.querySelectorAll('.home-search-modes[data-marketplaces]>button,.home-search-modes[data-marketplaces]>a')];
                       return {hero:style(h1),sections:h2.map(style),cards:cards.map(style),entries:entries.map(e=>({...style(e),height:e.getBoundingClientRect().height,overflow:e.scrollWidth>e.clientWidth+1}))};
@@ -381,12 +378,12 @@ async def main():
                         assert href.startswith(prefix), href
                         await link.click()
                         await expect(page.get_by_test_id('location')).to_have_text(href)
-                    for selector, prefix in [('.home-service-category-card a[href="/flowers"]', '/flowers'),
-                                             ('.home-service-category-card a[href="/yachts"]', '/yachts'),
-                                             ('.home-service-category-card a[href="/transport"]', '/transport'),
-                                             ('.home-service-category-card a[href="/transport/airport-transfer"]', '/transport/airport-transfer'),
-                                             ('.home-service-category-card a[href="/transport/fast-track"]', '/transport/fast-track'),
-                                             ('.home-service-category-card a[href="/discover/services?category=cat-home-services"]', '/discover/services?category=cat-home-services'),
+                    for selector, prefix in [('.home-services a[href="/flowers"]', '/flowers'),
+                                             ('.home-services a[href="/yachts"]', '/yachts'),
+                                             ('.home-services a[href="/transport"]', '/transport'),
+                                             ('.home-services a[href="/transport/airport-transfer"]', '/transport/airport-transfer'),
+                                             ('.home-services a[href="/transport/fast-track"]', '/transport/fast-track'),
+                                             ('.home-services a[href="/discover/services?category=cat-home-services"]', '/discover/services?category=cat-home-services'),
                                              ('.home-audience-card[href="/owner/onboarding"]', '/owner/onboarding')]:
                         link = page.locator(selector).first
                         href = await link.get_attribute('href')

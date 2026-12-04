@@ -82,6 +82,7 @@ const virtual = {
     });
   `,
   '@/hooks/usePropertyFilterOptions': `export const usePropertyFilterOptions=()=>({propertyTypes:[{id:'villa',labelRu:'Вилла',labelEn:'Villa'},{id:'condo',labelRu:'Кондо',labelEn:'Condo'}],isLoading:false});`,
+  '@/hooks/useDistricts': `export const useDistricts=()=>({districts:['laguna','kamala','surin','bang-tao'].map(key=>({key,labelEn:'Synthetic '+key,labelRu:'Тестовый '+key,labelTh:'ตัวอย่าง '+key})),isLoading:false,isError:false});export const useDistrictLabel=()=>value=>value;`,
   '@/hooks/usePropertyQuickFilters': `export const usePropertyQuickFilters=()=>({districts:[{id:'rawai',valueKey:'rawai',labelRu:'Равай',labelEn:'Rawai'}],isLoading:false});`,
   '@/hooks/useExperiences': `import{rows,loading,error,retry}from'home-fixture';export const useExperiences=()=>({experiences:rows.map((p,i)=>({id:'experience-'+i,title_en:'Fixture island tour '+(i+1),title_ru:'Тестовый тур '+(i+1),images:['http://localhost:8080/fixture-home.svg']})),isLoading:loading,error:error?new Error('Fixture error'):null,refetch:retry});`,
   '@/hooks/useServiceMarketplace': `import{rows,loading,error,retry}from'home-fixture';export const useMarketplaceServices=()=>({data:rows.map((p,i)=>({id:'service-'+i,provider_id:'provider-'+i,name_en:'Fixture home service '+(i+1),name_ru:'Тестовая услуга '+(i+1),images:[],provider:{name:'Fixture provider '+(i+1)}})),isLoading:loading,isError:error,refetch:retry});`,
@@ -113,7 +114,7 @@ if (snapshotArg) {
 if(snapshotArg) virtual['@/lib/catalog/useCatalogFromDB'] = `import{catalog}from'home-fixture';export const useCatalogFromDB=()=>({categories:catalog.categories||[],isFromDB:true,isLoading:false,error:null,refetch:()=>{}});`;
 const result = await build({
   stdin: {
-    contents: `import React from'react';import{createRoot}from'react-dom/client';import{QueryClient,QueryClientProvider}from'@tanstack/react-query';import{MemoryRouter,useLocation}from'react-router-dom';import Landing from'@/pages/Landing';import{UnifiedChatFAB}from'@/components/chat/UnifiedChatFAB';function Fixture(){const loc=useLocation();return <><Landing/><UnifiedChatFAB/><output hidden data-testid="location">{loc.pathname+loc.search}</output></>;}const client=new QueryClient({defaultOptions:{queries:{retry:false}}});client.setQueryData(['feature-flags'],{home_v2:false});createRoot(document.getElementById('root')).render(<QueryClientProvider client={client}><MemoryRouter future={{v7_startTransition:true,v7_relativeSplatPath:true}}><Fixture/></MemoryRouter></QueryClientProvider>);`,
+    contents: `import React from'react';import{setFocusModeActive}from'${root}/src/lib/focus/focusMode.ts';setFocusModeActive(false);import{createRoot}from'react-dom/client';import{QueryClient,QueryClientProvider}from'@tanstack/react-query';import{MemoryRouter,useLocation}from'react-router-dom';import Landing from'@/pages/Landing';import{UnifiedChatFAB}from'@/components/chat/UnifiedChatFAB';function Fixture(){const loc=useLocation();return <><Landing/><UnifiedChatFAB/><output hidden data-testid="location">{loc.pathname+loc.search}</output></>;}const client=new QueryClient({defaultOptions:{queries:{retry:false}}});client.setQueryData(['feature-flags'],{home_v2:false});createRoot(document.getElementById('root')).render(<QueryClientProvider client={client}><MemoryRouter future={{v7_startTransition:true,v7_relativeSplatPath:true}}><Fixture/></MemoryRouter></QueryClientProvider>);`,
     loader: 'tsx',
     resolveDir: root,
   },
@@ -167,7 +168,7 @@ if (
   throw Error('Production client included');
 // Compile the same stylesheet stack as the actual app entry and Landing.
 const styleSources = ['src/index.css', 'src/styles/cinematic-home.css', 'src/styles/premium-public.css',
-  'src/styles/homepage-refinement.css', 'src/styles/home-reference.css', 'src/styles/home-mobile-polish.css', 'src/styles/marketplace-unity.css', 'src/styles/rental-landing.css'];
+  'src/styles/homepage-refinement.css', 'src/styles/home-reference.css', 'src/styles/home-mobile-polish.css', 'src/styles/home-funnel.css', 'src/styles/marketplace-unity.css', 'src/styles/rental-landing.css'];
 const compiledIndex = process.env.HOME_GALLERY_INDEX_CSS;
 const css = await Promise.all(styleSources.map(async (file, index) => {
   if (compiledIndex) return readFile(index === 0 ? compiledIndex : path.join(root, file), 'utf8');

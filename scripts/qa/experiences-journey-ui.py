@@ -91,7 +91,7 @@ async def main():
                     await page.screenshot(path=str(OUT / f'{prefix}-{name}.png'), full_page=True)
 
                 def cards():
-                    return page.locator('.public-commerce-catalog-card')
+                    return page.locator('main a[href^="/experiences/"]')
 
                 async def titles():
                     return await cards().locator('h3').all_text_contents()
