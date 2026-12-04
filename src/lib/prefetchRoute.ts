@@ -13,6 +13,17 @@
 
 const inflight = new Set<string>();
 
+// Speculative imports must not compete with the page on constrained connections.
+// Actual navigation still uses the canonical router and imports normally.
+function canPrefetch(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  if (!navigator.onLine || (typeof document !== 'undefined' && document.visibilityState === 'hidden')) return false;
+  const connection = (navigator as Navigator & {
+    connection?: { saveData?: boolean; effectiveType?: string };
+  }).connection;
+  return !connection?.saveData && !['slow-2g', '2g'].includes(connection?.effectiveType ?? '');
+}
+
 /**
  * Map of /path → dynamic-import factory. Keep entries lean — these are the
  * mini-apps reachable from AllAppsDrawer / mobile nav. Adding a path here
@@ -81,7 +92,7 @@ const ROUTE_CHUNKS: Record<string, () => Promise<unknown>> = {
  * hover should never surface to the user).
  */
 export function prefetchRoute(path: string | undefined | null): void {
-  if (!path) return;
+  if (!path || !canPrefetch()) return;
   // Normalise: strip query/hash, keep first segment + optional second segment
   const clean = path.split('?')[0].split('#')[0];
 
@@ -113,20 +124,23 @@ export function prefetchOnVisible(path: string): (el: Element | null) => void {
   if (typeof IntersectionObserver === 'undefined') {
     return () => undefined;
   }
+  let observer: IntersectionObserver | undefined;
   return (el: Element | null) => {
+    observer?.disconnect();
     if (!el) return;
-    const io = new IntersectionObserver(
+    const current = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
           if (entry.isIntersecting) {
             prefetchRoute(path);
-            io.disconnect();
+            current.disconnect();
             break;
           }
         }
       },
       { rootMargin: '200px' },
     );
-    io.observe(el);
+    observer = current;
+    current.observe(el);
   };
 }

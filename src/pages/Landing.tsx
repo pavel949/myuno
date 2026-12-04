@@ -46,7 +46,7 @@ export default function Landing() {
       <main id="home-main" tabIndex={-1} className="outline-none">
       <section className="home-hero-section home-container" aria-labelledby="home-title">
         <div className="home-hero-banner">
-          <img className="home-hero-banner-photo" src={hero} alt="" loading="eager" width="1672" height="941" />
+          <img className="home-hero-banner-photo" src={hero} alt="" loading="eager" fetchPriority="high" width="1672" height="941" />
           <div className="home-hero-copy">
             <h1 id="home-title">{t(copy.heroTitle)}</h1>
             <p>{t(copy.heroSubtitle)}</p>

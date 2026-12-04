@@ -23,8 +23,8 @@
   ],
   "families": {
     "Button": {
-      "directConsumerFiles": 906,
-      "sourceInstances": 3047
+      "directConsumerFiles": 908,
+      "sourceInstances": 3050
     },
     "Card": {
       "directConsumerFiles": 517,
@@ -5009,6 +5009,23 @@
       ]
     },
     {
+      "file": "src/components/auth/DeferredAuthSheet.tsx",
+      "sha256": "7de41c7b8bf2110a1f8f548551b1fee39fae6b3c90d3e5fcdd55806588269531",
+      "directRouteDeclarations": [],
+      "runtime": "NOTTESTED",
+      "visual": "NOTTESTED",
+      "primitiveImports": [
+        {
+          "name": "Button",
+          "source": "@/components/ui/button",
+          "instances": 1,
+          "lines": [
+            23
+          ]
+        }
+      ]
+    },
+    {
       "file": "src/components/auth/InlineAuthGate.tsx",
       "sha256": "29189be15da09dc34647576e95332d42f70433fd5843871da2141ff18ce1b6ea",
       "directRouteDeclarations": [],
@@ -6881,6 +6898,24 @@
       ]
     },
     {
+      "file": "src/components/layout/DeferredUserAvatarMenu.tsx",
+      "sha256": "03ed08f939bfcde30c4f03997a0bb3e1cf70dcb1f6e97e00cf0c2827f88dab22",
+      "directRouteDeclarations": [],
+      "runtime": "NOTTESTED",
+      "visual": "NOTTESTED",
+      "primitiveImports": [
+        {
+          "name": "Button",
+          "source": "@/components/ui/button",
+          "instances": 2,
+          "lines": [
+            17,
+            21
+          ]
+        }
+      ]
+    },
+    {
       "file": "src/components/layout/FeatureLayout.tsx",
       "sha256": "9ebdb5a4524cf3bd6e8c46fdbf7ec334741d4452e331ee5bb5eb3b77abea5733",
       "directRouteDeclarations": [],
@@ -8388,7 +8423,7 @@
     },
     {
       "file": "src/components/nav/ConsumerHeader.tsx",
-      "sha256": "6c4b5862579dbacae2888fbbcb42dbb656662146f4b0b3dc011989e6759f9e7c",
+      "sha256": "4dafb4678a5e97efab96531240c8eb986debb88a8b6917ddb2df7319aecfb027",
       "directRouteDeclarations": [],
       "runtime": "NOTTESTED",
       "visual": "NOTTESTED",
@@ -8421,7 +8456,7 @@
     },
     {
       "file": "src/components/nav/TopBar.tsx",
-      "sha256": "f12f5cad582714a1420134b03106a04ee76424a58679fd9ccfe816b4b773fcce",
+      "sha256": "24d7c01c5208e18b8e9dee46abffd1851689e24213d4aa53041f0e91620dcab5",
       "directRouteDeclarations": [],
       "runtime": "NOTTESTED",
       "visual": "NOTTESTED",

@@ -10,11 +10,11 @@ vi.mock('@/components/market/MiniCart', () => ({ MiniCart: () => null }));
 vi.mock('@/components/layout/UserAvatarMenu', () => ({ UserAvatarMenu: (props: Record<string, unknown>) => { state.props = props; return <button>Account menu</button>; } }));
 vi.mock('@/hooks/useFeedbackSettings', () => ({ getFeedbackSettings: () => ({}) }));
 afterEach(() => { cleanup(); state.user = null; state.props = {}; });
-it('keeps the public task navigation distinct from the signed-in account controls', () => {
+it('keeps the public task navigation distinct from the signed-in account controls', async () => {
  state.user = { id: 'synthetic' };
  const search = vi.fn();
  render(<MemoryRouter initialEntries={['/discover/services']}><ConsumerHeader onSearch={search} /></MemoryRouter>);
- expect(screen.getByRole('button', { name: 'Account menu' })).toBeInTheDocument();
+ expect(await screen.findByRole('button', { name: 'Account menu' })).toBeInTheDocument();
  expect(state.props).toEqual({ consumerHeader: true });
  fireEvent.click(screen.getByRole('button', {name:'Open menu'}));
  const menu = screen.getByRole('dialog', {name:'myUNO'});

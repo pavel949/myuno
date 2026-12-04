@@ -17,13 +17,15 @@ async def main():
    context=await browser.new_context(viewport={'width':width,'height':height},service_workers='block');blocked=[];errors=[]
    async def route(r):
     u=urlparse(r.request.url);name=u.path.lstrip('/')
-    if u.netloc=='fixture.invalid' and r.request.method=='GET' and name in ['app.js','theme.css']:
+    if u.netloc=='fixture.invalid' and r.request.method=='GET' and name in ['app.js','theme.css','app.css']:
      await r.fulfill(path=str(OUT/name),content_type='text/css' if name.endswith('css') else 'text/javascript')
     elif u.netloc=='fixture.invalid' and r.request.method=='GET' and r.request.is_navigation_request():await r.fulfill(path=str(OUT/'fixture.html'),content_type='text/html')
     else:blocked.append(r.request.url);await r.abort()
    await context.route('**/*',route);page=await context.new_page();page.on('pageerror',lambda e:errors.append(str(e)));prefix=f'{width}-{lang}-{theme}-{auth}'+('-overlay' if overlay else '');row={'case':prefix,'outcome':'FAIL'}
    try:
     await page.goto('http://fixture.invalid/discover/services?'+urlencode({'lang':lang,'theme':theme,'auth':auth,'overlay':'yes' if overlay else 'no','roles':'crowded' if crowded else 'owner'})+'#offers',wait_until='domcontentloaded');header=page.locator('.consumer-header');await header.get_by_role('link',name='myUNO',exact=True).wait_for();await page.evaluate('document.fonts.ready')
+    if auth=='yes':
+     await expect(header.get_by_role('button',name={'ru':'Меню аккаунта','en':'Account menu','th':'เมนูบัญชี'}[lang],exact=True)).to_be_visible()
     row['headerBox']=await header.bounding_box();row['triggers']=await header.locator('button[aria-haspopup]').evaluate_all('(es)=>es.filter(e=>e.getClientRects().length).map(e=>({name:e.getAttribute("aria-label"),box:{x:e.getBoundingClientRect().x,y:e.getBoundingClientRect().y,width:e.getBoundingClientRect().width,height:e.getBoundingClientRect().height}}))')
     await page.screenshot(path=str(OUT/f'{prefix}-closed.png'))
     if BASELINE:row['outcome']='OBSERVED';continue
