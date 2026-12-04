@@ -110,7 +110,7 @@ async def check_destinations(page, surface, row, completed):
     await page.evaluate('() => { window.fixtureOpened = []; window.open = (...args) => { window.fixtureOpened.push(args); return null; }; }')
     output = page.get_by_test_id('location')
     if surface == 'local-services':
-        expected = ['/vendor/join', '/vendor', '/for-business', '/list-with-us', '/become-partner']
+        expected = ['/vendor/join', '/vendor', '/for-business', '/list-with-us?offer=service', '/become-partner']
     elif surface == 'developers':
         # Shared audience composition uses semantic links, not legacy CTA buttons.
         # Keep every current canonical destination and exercise the real Link handlers.
@@ -340,7 +340,7 @@ async def run_language(browser, lang, results):
                 (OUTPUT / 'results.json').write_text(json.dumps(results, ensure_ascii=False, indent=2), encoding='utf-8')
             finally:
                 await context.close()
-            print(json.dumps({'completed': len(results), 'language': lang, 'width': width, 'surface': surface, 'outcome': row['outcome']}), flush=True)
+            print(json.dumps({'completed': len(results), 'language': lang, 'width': width, 'surface': surface, 'outcome': row['outcome'], 'error': row.get('error', '')[:1500], 'runtimeErrors': row.get('runtimeErrors', [])}), flush=True)
 
 
 async def main():
