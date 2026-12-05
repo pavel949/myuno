@@ -72,7 +72,7 @@ const LocationPickerMap = forwardRef<HTMLDivElement, LocationPickerMapProps>(({
   const { language } = useLanguage();
   const { getCityConfig, currentCity } = useLocationContext();
   const { hasKey, isLoaded, loadError } = useGoogleMaps();
-  const googleGeocode = useGoogleGeocode(language);
+  const { reverseGeocode: lookupAddress, searchAddress } = useGoogleGeocode(language);
 
   const mapRef = useRef<google.maps.Map | null>(null);
   const [selectedLocation, setSelectedLocation] = useState<{ address: string; lat: number; lng: number } | null>(null);
@@ -99,9 +99,9 @@ const LocationPickerMap = forwardRef<HTMLDivElement, LocationPickerMapProps>(({
   }, [currentCity]);
 
   const reverseGeocode = useCallback(async (lat: number, lng: number) => {
-    const result = await googleGeocode.reverseGeocode(lat, lng);
+    const result = await lookupAddress(lat, lng);
     return result?.address ?? null;
-  }, [googleGeocode]);
+  }, [lookupAddress]);
 
   const onMapLoad = useCallback((map: google.maps.Map) => {
     mapRef.current = map;
@@ -111,17 +111,7 @@ const LocationPickerMap = forwardRef<HTMLDivElement, LocationPickerMapProps>(({
     mapRef.current = null;
   }, []);
 
-  const handleMapClick = useCallback((e: google.maps.MapMouseEvent) => {
-    const lat = e.latLng?.lat();
-    const lng = e.latLng?.lng();
-    if (lat == null || lng == null) return;
-    setMarkerPosition({ lat, lng });
-    reverseGeocode(lat, lng).then((address) => {
-      if (address) setSelectedLocation({ address, lat, lng });
-    });
-  }, [reverseGeocode]);
-
-  const handleMarkerDragEnd = useCallback((e: google.maps.MapMouseEvent) => {
+  const handleMapPositionChange = useCallback((e: google.maps.MapMouseEvent) => {
     const lat = e.latLng?.lat();
     const lng = e.latLng?.lng();
     if (lat == null || lng == null) return;
@@ -174,7 +164,7 @@ const LocationPickerMap = forwardRef<HTMLDivElement, LocationPickerMapProps>(({
   const searchLocation = useCallback(async () => {
     if (!searchQuery.trim()) return;
     const countryCode = cityConfig?.countryCode || 'TH';
-    const results = await googleGeocode.searchAddress(searchQuery, { country: countryCode });
+    const results = await searchAddress(searchQuery, { country: countryCode });
     if (results.length > 0) {
       const r = results[0];
       setMarkerPosition({ lat: r.lat, lng: r.lng });
@@ -182,7 +172,7 @@ const LocationPickerMap = forwardRef<HTMLDivElement, LocationPickerMapProps>(({
       mapRef.current?.panTo({ lat: r.lat, lng: r.lng });
       mapRef.current?.setZoom(16);
     }
-  }, [searchQuery, cityConfig, googleGeocode]);
+  }, [searchQuery, cityConfig, searchAddress]);
 
   const handleConfirm = useCallback(() => {
     if (selectedLocation) {
@@ -257,7 +247,7 @@ const LocationPickerMap = forwardRef<HTMLDivElement, LocationPickerMapProps>(({
             zoom={14}
             onLoad={onMapLoad}
             onUnmount={onMapUnmount}
-            onClick={handleMapClick}
+            onClick={handleMapPositionChange}
             options={{
               mapTypeControl: true,
               streetViewControl: false,
@@ -268,7 +258,7 @@ const LocationPickerMap = forwardRef<HTMLDivElement, LocationPickerMapProps>(({
             <Marker
               position={markerPosition}
               draggable
-              onDragEnd={handleMarkerDragEnd}
+              onDragEnd={handleMapPositionChange}
             />
           </GoogleMap>
         )}

@@ -8,6 +8,10 @@ import ManageSurfaceLandingPage from '../ManageSurfaceLandingPage';
 import InvestSurfaceLandingPage from '../InvestSurfaceLandingPage';
 import LegalSurfaceLandingPage from '../LegalSurfaceLandingPage';
 import BuildSurfaceLandingPage from '../BuildSurfaceLandingPage';
+import InvestorLandingPage from '../InvestorLandingPage';
+import SecondHomeLandingPage from '../SecondHomeLandingPage';
+import KidsLandingPage from '@/pages/kids/KidsLandingPage';
+import WeddingLandingPage from '@/pages/wedding/WeddingLandingPage';
 import { buildSurfaceSeo } from '@/lib/landings/surfaceLandingSeo';
 
 const fixture = vi.hoisted(() => ({ language: 'en' }));
@@ -15,8 +19,8 @@ vi.mock('@/contexts/LanguageContext', () => ({ useLanguage: () => fixture }));
 vi.mock('@/components/seo', () => ({ SEOHead: () => null }));
 // Keep actual pages, copy and router behavior; isolate only application chrome.
 vi.mock('@/components/miniapp/LandingLayout', () => ({
- LandingLayout: ({ title, heroCta, children }: { title: string; heroCta: { label: string; onClick: () => void }; children: ReactNode }) =>
-  <main><h1>{title}</h1><button onClick={heroCta.onClick}>{heroCta.label}</button>{children}</main>,
+ LandingLayout: ({ title, heroCta, children }: { title: string; heroCta?: { label: string; onClick: () => void }; children: ReactNode }) =>
+  <main><h1>{title}</h1>{heroCta && <button onClick={heroCta.onClick}>{heroCta.label}</button>}{children}</main>,
 }));
 afterEach(cleanup);
 
@@ -26,6 +30,23 @@ function CurrentRoute() {
 }
 
 describe.each(['en', 'ru'] as const)('%s scenario landing journeys', language => {
+ it.each([
+  [KidsLandingPage, 'International Schools', 'Международные школы', '/education'],
+  [WeddingLandingPage, 'Venues', 'Площадки', '/experiences?tag=wedding-venue'],
+  [ArriveSurfaceLandingPage, 'Airport transfer', 'Трансфер из аэропорта', '/transport'],
+  [InvestSurfaceLandingPage, 'Off-plan & new builds', 'Off-plan и новостройки', '/newbuilds'],
+  [ManageSurfaceLandingPage, 'Calendar & channels', 'Календарь и каналы', '/mc/calendar'],
+  [LegalSurfaceLandingPage, 'Visa & immigration', 'Виза и иммиграция', '/visa'],
+  [InvestorLandingPage, 'Off-plan & resale deals', 'Новостройки и resale', '/new-developments'],
+  [SecondHomeLandingPage, 'Find your home', 'Подобрать дом', '/property/browse?mode=buy'],
+ ] as const)('retains the actual landing choice destination %s', (Page, en, ru, destination) => {
+  fixture.language = language;
+  render(<MemoryRouter><Page /><CurrentRoute /></MemoryRouter>);
+  const label = screen.getByRole('heading', { name: language === 'ru' ? ru : en, level: 3 });
+  fireEvent.click(label.closest('button')!);
+  expect(screen.getByTestId('current-route').textContent).toBe(destination);
+ });
+
  it('labels the arrival action for the area guide it actually opens', () => {
   fixture.language = language;
   render(<MemoryRouter initialEntries={['/for/arrive']}><ArriveSurfaceLandingPage /><CurrentRoute /></MemoryRouter>);

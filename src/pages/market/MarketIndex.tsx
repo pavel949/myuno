@@ -1,3 +1,4 @@
+import { marketplaceCategoryIcon } from '@/lib/marketplaceCategoryIcon';
 import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { 
@@ -37,27 +38,7 @@ import {
 } from '@/components/shared';
 
 // Fallback category icon mapping (used when no image available)
-const getCategoryFallbackIcon = (slug: string) => {
-  const icons: Record<string, string> = {
-    'fruits-vegetables': '🥬',
-    'dairy-eggs': '🥛',
-    'meat': '🥩',
-    'seafood': '🦐',
-    'bakery': '🥖',
-    'beverages': '🥤',
-    'snacks': '🍿',
-    'organic': '🌿',
-    'frozen': '❄️',
-    'pantry': '🏺',
-    'baby': '👶',
-    'household': '🏠',
-    'personal-care': '🧴',
-    'pet-supplies': '🐕',
-    'electronics': '📱',
-    'fashion': '👔',
-  };
-  return icons[slug] || '📦';
-};
+
 
 const MarketIndex = () => {
   const navigate = useNavigate();
@@ -114,7 +95,7 @@ const MarketIndex = () => {
     return activeCategories.slice(0, 3).map(cat => ({
       id: cat.slug,
       label: isRu ? cat.name_ru : cat.name_en,
-      emoji: cat.icon || getCategoryFallbackIcon(cat.slug),
+      emoji: cat.icon || marketplaceCategoryIcon(cat.slug),
     }));
   }, [activeCategories, isRu]);
 
@@ -206,7 +187,7 @@ const MarketIndex = () => {
                 }}
               >
                 <div className="w-10 h-10 rounded-none bg-muted flex items-center justify-center text-xl">
-                  {category.icon || getCategoryFallbackIcon(category.slug)}
+                  {category.icon || marketplaceCategoryIcon(category.slug)}
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium">
@@ -428,7 +409,7 @@ const MarketIndex = () => {
             <section key={category.id} className={cn("py-3 border-t border-border/30", isMuted && "bg-muted/30")}>
               <div className="px-4 md:px-6 lg:px-8 max-w-[1800px] mx-auto">
                 <UnifiedSectionHeader
-                  iconEmoji={category.icon || getCategoryFallbackIcon(category.slug)}
+                  iconEmoji={category.icon || marketplaceCategoryIcon(category.slug)}
                   iconImage={category.image_url || undefined}
                   title={isRu ? category.name_ru : category.name_en}
                   count={productCounts[category.slug]}

@@ -1,3 +1,4 @@
+import { monthCalendarDays } from '@/lib/monthCalendarDays';
 import React, { useState, useMemo, useCallback } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -84,26 +85,7 @@ export function YachtCalendar({
   }, [availability]);
 
   // Generate calendar days
-  const calendarDays = useMemo(() => {
-    const start = startOfMonth(currentMonth);
-    const end = endOfMonth(currentMonth);
-    
-    // Pad with days from previous month to start on Monday
-    const startDay = start.getDay();
-    const paddingDays = startDay === 0 ? 6 : startDay - 1;
-    const paddedStart = new Date(start);
-    paddedStart.setDate(paddedStart.getDate() - paddingDays);
-    
-    // Generate 6 weeks of days
-    const allDays: Date[] = [];
-    for (let i = 0; i < 42; i++) {
-      const day = new Date(paddedStart);
-      day.setDate(day.getDate() + i);
-      allDays.push(day);
-    }
-    
-    return allDays;
-  }, [currentMonth]);
+  const calendarDays = useMemo(() => monthCalendarDays(currentMonth), [currentMonth]);
 
   const getDateStatus = useCallback((date: Date): YachtAvailabilityEntry['status'] => {
     const entry = availabilityMap.get(format(date, 'yyyy-MM-dd'));

@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
 import { rankRelatedProperties, allowedRecommendationIds } from './relatedProperties';
 describe('related catalogue ranking', () => {
@@ -19,4 +20,7 @@ describe('related catalogue ranking', () => {
     expect(allowedRecommendationIds(['area', 'invented', 'source', 'area', 'fallback'], pool, 'source')).toEqual(['area', 'fallback']);
     expect(allowedRecommendationIds({ ids: ['area'] }, pool, 'source')).toEqual([]);
   });
+});
+it('keeps browser and Edge recommendation contracts identical', () => {
+  expect(readFileSync('src/lib/real-estate/relatedProperties.ts', 'utf8')).toBe(readFileSync('supabase/functions/_shared/related-properties.ts', 'utf8'));
 });

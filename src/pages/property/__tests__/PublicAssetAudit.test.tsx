@@ -84,3 +84,19 @@ describe('public filter drawers', () => {
     expect(screen.queryByText('Management status')).toBeNull(); expect(screen.queryByText('Min occupancy, %')).toBeNull();
   });
 });
+
+it.each([
+  { Page: CommercialIndex, path: '/property/commercial', language: 'en', rentLabel: 'Rent', saleLabel: 'Sale' },
+  { Page: CommercialIndex, path: '/property/commercial', language: 'ru', rentLabel: 'Аренда', saleLabel: 'Продажа' },
+  { Page: LandIndex, path: '/property/land', language: 'en', rentLabel: 'Rent', saleLabel: 'Sale' },
+  { Page: LandIndex, path: '/property/land', language: 'ru', rentLabel: 'Аренда', saleLabel: 'Продажа' },
+])('retains unrelated URL filters when switching catalogue intent ($path, $language)', ({ Page, path, language, rentLabel, saleLabel }) => {
+  state.language = language;
+  mount(<Page />, `${path}?intent=sale&type=all&ref=synthetic&tag=a&tag=b`);
+  expect(screen.getByRole('button', { name: saleLabel })).toHaveAttribute('aria-pressed', 'true');
+  fireEvent.click(screen.getByRole('button', { name: rentLabel }));
+  expect(screen.getByRole('button', { name: rentLabel })).toHaveAttribute('aria-pressed', 'true');
+  expect(screen.getByTestId('location')).toHaveTextContent(`${path}?intent=rent&type=all&ref=synthetic&tag=a&tag=b`);
+  fireEvent.click(screen.getByRole('button', { name: saleLabel }));
+  expect(screen.getByTestId('location')).toHaveTextContent(`${path}?intent=sale&type=all&ref=synthetic&tag=a&tag=b`);
+});

@@ -40,6 +40,23 @@ export default function OwnerAccountSettings() {
   const mainItems = SETTINGS_ITEMS.filter(i => i.section === 'main');
   const businessItems = SETTINGS_ITEMS.filter(i => i.section === 'business');
 
+  const renderSettingsItem = (item: SettingsItem) => (
+    <button
+      key={item.labelEn}
+      onClick={() => navigate(item.path)}
+      className={cn(
+        'flex items-center w-full px-1 py-5 text-left',
+        'hover:bg-muted/50 transition-colors rounded-none group'
+      )}
+    >
+      <item.icon className="h-6 w-6 text-muted-foreground mr-4 flex-shrink-0" />
+      <span className="min-w-0 flex-1 break-words text-base font-medium">
+        {pickLang(language, { en: item.labelEn, ru: item.labelRu, th: item.labelTh })}
+      </span>
+      <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground group-hover:text-foreground transition-colors" />
+    </button>
+  );
+
   return (
     <PageContainer>
       <div className="flex min-w-0 items-start gap-3">
@@ -52,22 +69,7 @@ export default function OwnerAccountSettings() {
       <div className="max-w-2xl mx-auto">
         {/* Main settings */}
         <div className="divide-y divide-border">
-          {mainItems.map((item) => (
-            <button
-              key={item.labelEn}
-              onClick={() => navigate(item.path)}
-              className={cn(
-                'flex items-center w-full px-1 py-5 text-left',
-                'hover:bg-muted/50 transition-colors rounded-none group'
-              )}
-            >
-              <item.icon className="h-6 w-6 text-muted-foreground mr-4 flex-shrink-0" />
-              <span className="min-w-0 flex-1 break-words text-base font-medium">
-                {pickLang(language, { en: item.labelEn, ru: item.labelRu, th: item.labelTh })}
-              </span>
-              <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground group-hover:text-foreground transition-colors" />
-            </button>
-          ))}
+          {mainItems.map(renderSettingsItem)}
         </div>
 
         {/* Divider */}
@@ -75,22 +77,7 @@ export default function OwnerAccountSettings() {
 
         {/* Business settings */}
         <div className="divide-y divide-border">
-          {businessItems.map((item) => (
-            <button
-              key={item.labelEn}
-              onClick={() => navigate(item.path)}
-              className={cn(
-                'flex items-center w-full px-1 py-5 text-left',
-                'hover:bg-muted/50 transition-colors rounded-none group'
-              )}
-            >
-              <item.icon className="h-6 w-6 text-muted-foreground mr-4 flex-shrink-0" />
-              <span className="min-w-0 flex-1 break-words text-base font-medium">
-                {pickLang(language, { en: item.labelEn, ru: item.labelRu, th: item.labelTh })}
-              </span>
-              <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground group-hover:text-foreground transition-colors" />
-            </button>
-          ))}
+          {businessItems.map(renderSettingsItem)}
         </div>
       </div>
     </PageContainer>

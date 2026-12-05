@@ -70,6 +70,8 @@ const css = await Promise.all(['/src/index.css?direct','/src/styles/cinematic-ho
 await writeFile(path.join(output,'fixture.css'),css.join('\n'));
 await writeFile(path.join(output,'fixture.html'),'<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/fixture.css"></head><body><div id="root"></div><script type="module" src="/fixture.js"></script></body></html>');
 if(process.argv.includes('--build-only')) process.exit(0);
+const contract=spawnSync('python3',[path.join(root,'scripts/qa/unified_property_search_matrix_test.py')],{stdio:'inherit'});
+if(contract.status!==0) process.exit(contract.status??1);
 const run=spawnSync('python3',[path.join(root,'scripts/qa/unified-property-search-ui.py'),output],{stdio:'inherit'});
 process.exitCode=run.status??1;
 

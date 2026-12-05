@@ -17,6 +17,7 @@
  */
 import type { Language } from '@/i18n';
 import {
+  isClusterVisibleToUser as isTaxonomyClusterVisibleToUser,
   CLUSTERS,
   CATEGORIES,
   type ClusterEntry,
@@ -176,11 +177,7 @@ export function isClusterEntryVisibleToAudience(
   cluster: ClusterVisibilityFields,
   ctx: ClusterAudienceContext,
 ): boolean {
-  if (cluster.audience !== 'workspace') return true;
-  const { personas = [], role } = ctx;
-  const personaMatch = (cluster.personas ?? []).some((p) => personas.includes(p));
-  const roleMatch = !!role && (cluster.roles ?? []).includes(role);
-  return personaMatch || roleMatch;
+  return isTaxonomyClusterVisibleToUser(cluster, ctx);
 }
 
 export function isClusterVisibleToUser(

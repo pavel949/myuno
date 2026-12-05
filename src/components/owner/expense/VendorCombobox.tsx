@@ -1,5 +1,5 @@
-import { useState, useRef, useEffect } from 'react';
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
+import { useState, useEffect } from 'react';
+import { Command, CommandEmpty, CommandGroup, CommandItem, CommandList } from '@/components/ui/command';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -27,7 +27,7 @@ export function VendorCombobox({
   const isRu = language === 'ru';
   const [open, setOpen] = useState(false);
   const [inputValue, setInputValue] = useState(value);
-  const { recentVendors, suggestVendor, suggestCategory, isLoading } = useExpenseAutocomplete();
+  const { recentVendors, suggestVendor, suggestCategory } = useExpenseAutocomplete();
 
   const suggestions = suggestVendor(inputValue);
   const defaultPlaceholder = isRu ? 'Поставщик / магазин' : 'Vendor / store';
@@ -52,6 +52,28 @@ export function VendorCombobox({
     setInputValue(newValue);
     onChange(newValue);
   };
+
+  const renderVendor = (vendor: { name: string; count: number }) => (
+    <CommandItem
+      key={vendor.name}
+      value={vendor.name}
+      onSelect={() => handleSelect(vendor.name)}
+      className="flex items-center justify-between"
+    >
+      <div className="flex items-center gap-2">
+        <Check
+          className={cn(
+            'h-4 w-4',
+            value === vendor.name ? 'opacity-100' : 'opacity-0'
+          )}
+        />
+        <span>{vendor.name}</span>
+      </div>
+      <span className="text-xs text-muted-foreground">
+        {vendor.count} {isRu ? 'раз' : 'times'}
+      </span>
+    </CommandItem>
+  );
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -87,52 +109,12 @@ export function VendorCombobox({
             )}
             {suggestions.length > 0 && (
               <CommandGroup heading={isRu ? 'Недавние' : 'Recent'}>
-                {suggestions.map((vendor) => (
-                  <CommandItem
-                    key={vendor.name}
-                    value={vendor.name}
-                    onSelect={() => handleSelect(vendor.name)}
-                    className="flex items-center justify-between"
-                  >
-                    <div className="flex items-center gap-2">
-                      <Check
-                        className={cn(
-                          'h-4 w-4',
-                          value === vendor.name ? 'opacity-100' : 'opacity-0'
-                        )}
-                      />
-                      <span>{vendor.name}</span>
-                    </div>
-                    <span className="text-xs text-muted-foreground">
-                      {vendor.count} {isRu ? 'раз' : 'times'}
-                    </span>
-                  </CommandItem>
-                ))}
+                {suggestions.map(renderVendor)}
               </CommandGroup>
             )}
             {!inputValue && recentVendors.length > 0 && (
               <CommandGroup heading={isRu ? 'Популярные' : 'Frequent'}>
-                {recentVendors.slice(0, 5).map((vendor) => (
-                  <CommandItem
-                    key={vendor.name}
-                    value={vendor.name}
-                    onSelect={() => handleSelect(vendor.name)}
-                    className="flex items-center justify-between"
-                  >
-                    <div className="flex items-center gap-2">
-                      <Check
-                        className={cn(
-                          'h-4 w-4',
-                          value === vendor.name ? 'opacity-100' : 'opacity-0'
-                        )}
-                      />
-                      <span>{vendor.name}</span>
-                    </div>
-                    <span className="text-xs text-muted-foreground">
-                      {vendor.count} {isRu ? 'раз' : 'times'}
-                    </span>
-                  </CommandItem>
-                ))}
+                {recentVendors.slice(0, 5).map(renderVendor)}
               </CommandGroup>
             )}
           </CommandList>

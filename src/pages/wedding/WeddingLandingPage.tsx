@@ -1,9 +1,9 @@
+import { LandingServiceChoices } from '@/components/landings/LandingSections';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { LandingLayout } from '@/components/miniapp/LandingLayout';
 import { Button } from '@/components/ui/button';
-import { Heart, MapPin, Camera, Anchor, Utensils, Flower2, Music, Car, ArrowRight } from 'lucide-react';
-import { tokenColor } from '@/lib/utils/hslAlpha';
+import { Heart, MapPin, Camera, Anchor, Utensils, Flower2, Music, Car } from 'lucide-react';
 import { getWhatsAppUrl } from '@/lib/config/contacts';
 
 const SERVICES = [
@@ -36,21 +36,7 @@ export default function WeddingLandingPage() {
         <h2 className="text-xl font-bold font-display text-foreground mb-4 text-center">
           {t ? 'Все сервисы для свадьбы' : 'All Wedding Services'}
         </h2>
-        {SERVICES.map((s, i) => {
-          const Icon = s.icon;
-          return (
-            <button key={i} onClick={() => navigate(s.path)} className="w-full flex items-center gap-4 p-4 rounded-none border border-border bg-card text-left transition-all hover:[box-shadow:var(--shadow-elevation-2)] ">
-              <div className="w-11 h-11 rounded-none flex items-center justify-center shrink-0" style={{ background: tokenColor(s.color, 0.15) }}>
-                <Icon className="w-5 h-5" style={{ color: tokenColor(s.color) }} />
-              </div>
-              <div className="flex-1 min-w-0">
-                <h3 className="font-semibold text-sm text-foreground">{t ? s.labelRu : s.labelEn}</h3>
-                <p className="text-xs text-muted-foreground">{t ? s.descRu : s.descEn}</p>
-              </div>
-              <ArrowRight className="w-4 h-4 text-muted-foreground shrink-0" />
-            </button>
-          );
-        })}
+        <LandingServiceChoices items={SERVICES} isRu={t} onNavigate={navigate} />
       </div>
 
       <div className="px-4 py-8 text-center bg-muted/30">

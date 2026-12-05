@@ -1,3 +1,4 @@
+import { waitForInstallPrompt } from '@/lib/waitForInstallPrompt';
 /**
  * CompactFooter — canon-aligned slim footer (matches WelcomeLanding pattern).
  *
@@ -36,19 +37,7 @@ export const CompactFooter = forwardRef<HTMLElement>((_props, ref) => {
       const success = await install();
       if (success) return;
     } else if (!isIOS) {
-      const installed = await new Promise<boolean>((resolve) => {
-        const handler = async (e: Event) => {
-          e.preventDefault();
-          window.removeEventListener('beforeinstallprompt', handler);
-          const success = await install();
-          resolve(success);
-        };
-        window.addEventListener('beforeinstallprompt', handler);
-        setTimeout(() => {
-          window.removeEventListener('beforeinstallprompt', handler);
-          resolve(false);
-        }, 3000);
-      });
+      const installed = await waitForInstallPrompt(install);
       if (installed) return;
     }
     window.location.href = '/install';

@@ -1,3 +1,5 @@
+import { PublicAssetTypeChoices } from '@/components/property/commercial/PublicAssetTypeChoices';
+import { PublicAssetIntentToggle } from '@/components/property/commercial/PublicAssetIntentToggle';
 import { publicAssetFilterIssue, clearPublicAssetFilters } from '@/lib/real-estate/publicAssetFilters';
 import { PublicAssetFilterNotice } from '@/components/property/commercial/PublicAssetFilterNotice';
 /**
@@ -73,24 +75,7 @@ export default function LandIndex() {
         <div className="px-4 space-y-4">
 
           {/* Intent toggle */}
-          <div className="inline-flex p-1 rounded-full bg-muted" role="group" aria-label={isRu ? 'Тип предложения' : 'Offer type'}>
-            {(['sale', 'rent'] as Intent[]).map((i) => (
-              <button
-                key={i}
-                type="button"
-                onClick={() => setParam('intent', i)}
-                aria-pressed={intent === i}
-                className={cn(
-                  'px-4 py-1.5 rounded-full text-sm font-medium transition-colors',
-                  intent === i
-                    ? 'bg-background text-foreground shadow-sm'
-                    : 'text-muted-foreground hover:text-foreground',
-                )}
-              >
-                {i === 'sale' ? (isRu ? 'Продажа' : 'Sale') : isRu ? 'Аренда' : 'Rent'}
-              </button>
-            ))}
-          </div>
+          <PublicAssetIntentToggle intent={intent} isRu={isRu} onChange={value => setParam('intent', value)} />
 
           {/* Type chips */}
           <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
@@ -107,23 +92,7 @@ export default function LandIndex() {
             >
               {isRu ? 'Все' : 'All'}
             </button>
-            {LAND_TYPES.map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => setParam('type', t.id)}
-                  aria-pressed={type === t.id}
-                className={cn(
-                  'shrink-0 min-h-11 px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap border transition-colors',
-                  type === t.id
-                    ? 'bg-foreground text-background border-foreground'
-                    : 'bg-background text-muted-foreground border-border hover:text-foreground',
-                )}
-              >
-                <span className="mr-1">{t.icon}</span>
-                {isRu ? t.labelRu : t.labelEn}
-              </button>
-            ))}
+            {<PublicAssetTypeChoices items={LAND_TYPES} value={type} isRu={isRu} onChange={id => setParam('type', id)} />}
           </div>
 
           {filterIssue && <PublicAssetFilterNotice issue={filterIssue} onReset={resetPublicFilters} />}

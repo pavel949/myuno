@@ -1,3 +1,4 @@
+import { PaymentMethodChoices } from '@/components/owner/PaymentMethodChoices';
 import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -204,23 +205,7 @@ export default function QuickExpense() {
 
         {/* Payment Method */}
         <div className="flex gap-2">
-          {QUICK_PAYMENT_METHODS.map((method) => {
-            const Icon = method.icon;
-            const isSelected = paymentMethod === method.value;
-            return (
-              <Button
-                key={method.value}
-                type="button"
-                variant={isSelected ? 'default' : 'outline'}
-                size="sm"
-                className={cn('flex-1 h-10 gap-1.5', isSelected && 'ring-2 ring-primary ring-offset-2')}
-                onClick={() => setPaymentMethod(method.value)}
-              >
-                <Icon className="h-4 w-4" />
-                <span className="text-xs">{isRu ? method.labelRu : method.labelEn}</span>
-              </Button>
-            );
-          })}
+          {<PaymentMethodChoices items={QUICK_PAYMENT_METHODS} value={paymentMethod} isRu={isRu} onChange={setPaymentMethod} />}
         </div>
 
         {/* Date picker */}

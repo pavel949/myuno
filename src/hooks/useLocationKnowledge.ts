@@ -1,3 +1,4 @@
+import type { Tables } from '@/integrations/supabase/types';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useLocation } from '@/contexts/LocationContext';
@@ -34,6 +35,19 @@ export interface LocalizedKnowledge {
   updatedAt?: string;
 }
 
+function localizeKnowledge(item: Tables<'location_knowledge'>, language: string): LocalizedKnowledge {
+  return {
+    id: item.id,
+    section: item.section,
+    slug: item.slug,
+    title: language === 'ru' ? (item.title_ru || item.title_en) : item.title_en,
+    content: language === 'ru' ? (item.content_ru || item.content_en || '') : (item.content_en || ''),
+    summary: language === 'ru' ? (item.summary_ru || item.summary_en || '') : (item.summary_en || ''),
+    icon: item.icon,
+    sort_order: item.sort_order || 0,
+  };
+}
+
 // Knowledge section types
 export const KNOWLEDGE_SECTIONS = [
   { id: 'overview', icon: 'Globe', labelEn: 'Overview', labelRu: 'Обзор' },
@@ -67,16 +81,7 @@ export function useKnowledgeSections() {
       if (error) throw error;
 
       // Localize the data
-      return (data || []).map((item) => ({
-        id: item.id,
-        section: item.section,
-        slug: item.slug,
-        title: language === 'ru' ? (item.title_ru || item.title_en) : item.title_en,
-        content: language === 'ru' ? (item.content_ru || item.content_en || '') : (item.content_en || ''),
-        summary: language === 'ru' ? (item.summary_ru || item.summary_en || '') : (item.summary_en || ''),
-        icon: item.icon,
-        sort_order: item.sort_order || 0,
-      }));
+      return (data || []).map(item => localizeKnowledge(item, language));
     },
     enabled: !!currentCity?.id,
     ...CACHE_PROFILES.SEMI_STATIC,
@@ -105,16 +110,7 @@ export function useKnowledgeBySection(section: string) {
 
       if (error) throw error;
 
-      return (data || []).map((item) => ({
-        id: item.id,
-        section: item.section,
-        slug: item.slug,
-        title: language === 'ru' ? (item.title_ru || item.title_en) : item.title_en,
-        content: language === 'ru' ? (item.content_ru || item.content_en || '') : (item.content_en || ''),
-        summary: language === 'ru' ? (item.summary_ru || item.summary_en || '') : (item.summary_en || ''),
-        icon: item.icon,
-        sort_order: item.sort_order || 0,
-      }));
+      return (data || []).map(item => localizeKnowledge(item, language));
     },
     enabled: !!currentCity?.id && !!section,
     ...CACHE_PROFILES.SEMI_STATIC,
@@ -145,17 +141,7 @@ export function useKnowledgeArticle(section: string, slug: string) {
       if (error) throw error;
       if (!data) return null;
 
-      return {
-        id: data.id,
-        section: data.section,
-        slug: data.slug,
-        title: language === 'ru' ? (data.title_ru || data.title_en) : data.title_en,
-        content: language === 'ru' ? (data.content_ru || data.content_en || '') : (data.content_en || ''),
-        summary: language === 'ru' ? (data.summary_ru || data.summary_en || '') : (data.summary_en || ''),
-        icon: data.icon,
-        sort_order: data.sort_order || 0,
-        updatedAt: data.updated_at,
-      };
+      return { ...localizeKnowledge(data, language), updatedAt: data.updated_at };
     },
     enabled: !!currentCity?.id && !!section && !!slug,
     ...CACHE_PROFILES.SEMI_STATIC,

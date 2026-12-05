@@ -784,7 +784,7 @@ export interface AudienceContext {
  * — distinct from the content "cluster"/"surface" defined above.
  */
 export function isClusterVisibleToUser(
-  cluster: ClusterEntry,
+  cluster: Pick<ClusterEntry, 'personas' | 'roles'> & Partial<Pick<ClusterEntry, 'audience'>>,
   ctx: AudienceContext
 ): boolean {
   if (cluster.audience !== 'workspace') return true;

@@ -1,3 +1,4 @@
+import { CanonicalPublicRedirect } from '@/components/routing/CanonicalPublicRedirect';
 /**
  * MC (Management Company) workspace child routes — extracted from AnimatedRoutes.
  * Rendered inside the MC parent <Route> with MCGuard + MCLayout.
@@ -55,7 +56,7 @@ export const mcRoutes = (
     <Route path="financials/:id" element={<LazyPage><Pages.OwnerFinancialForm /></LazyPage>} />
     <Route path="budget" element={<LazyPage><Pages.BudgetPage /></LazyPage>} />
     <Route path="finance/planning" element={<LazyPage><Pages.FinancialPlanning /></LazyPage>} />
-    <Route path="quick-expense" element={<LazyPage><Pages.QuickExpense /></LazyPage>} />
+    <Route path="quick-expense" element={<CanonicalPublicRedirect to="/mc/expenses/quick" />} />
     <Route path="expenses/quick" element={<LazyPage><Pages.QuickExpense /></LazyPage>} />
     <Route path="income/quick" element={<LazyPage><Pages.QuickIncome /></LazyPage>} />
     <Route path="messages" element={<LazyPage><Pages.OwnerMessages /></LazyPage>} />

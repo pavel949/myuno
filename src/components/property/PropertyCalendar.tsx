@@ -1,3 +1,4 @@
+import { monthCalendarDays } from '@/lib/monthCalendarDays';
 import React, { useState, useMemo, useCallback } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -7,7 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { ChevronLeft, ChevronRight, Lock, Unlock, DollarSign, X, Calendar as CalendarIcon, Save } from 'lucide-react';
-import { format, addMonths, subMonths, startOfMonth, endOfMonth, eachDayOfInterval, isSameMonth, isSameDay, isToday, isBefore, startOfDay } from 'date-fns';
+import { format, addMonths, subMonths, eachDayOfInterval, isSameMonth, isSameDay, isToday, isBefore, startOfDay } from 'date-fns';
 import { ru, enUS } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
@@ -82,24 +83,7 @@ export function PropertyCalendar({
   }, [availability]);
 
   // Generate calendar days
-  const calendarDays = useMemo(() => {
-    const start = startOfMonth(currentMonth);
-    const end = endOfMonth(currentMonth);
-    
-    const startDay = start.getDay();
-    const paddingDays = startDay === 0 ? 6 : startDay - 1;
-    const paddedStart = new Date(start);
-    paddedStart.setDate(paddedStart.getDate() - paddingDays);
-    
-    const allDays: Date[] = [];
-    for (let i = 0; i < 42; i++) {
-      const day = new Date(paddedStart);
-      day.setDate(day.getDate() + i);
-      allDays.push(day);
-    }
-    
-    return allDays;
-  }, [currentMonth]);
+  const calendarDays = useMemo(() => monthCalendarDays(currentMonth), [currentMonth]);
 
   const getDateStatus = useCallback((date: Date): AvailabilityEntry['status'] => {
     const entry = availabilityMap.get(format(date, 'yyyy-MM-dd'));
