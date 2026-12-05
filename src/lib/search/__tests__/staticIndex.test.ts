@@ -103,3 +103,14 @@ describe('canonical situation destinations', () => {
     expect(results.some(result => result.path === destination)).toBe(true);
   });
 });
+
+
+it('reversibly admits service categories when the focus flag changes after index creation', () => {
+  const path = '/discover/services?category=cat-health-wellness';
+  setFocusModeActive(true);
+  expect(searchStaticIndex('Health Wellness', ctx, 500).some(result => result.path === path)).toBe(false);
+  setFocusModeActive(false);
+  expect(searchStaticIndex('Health Wellness', ctx, 500).some(result => result.path === path)).toBe(true);
+  setFocusModeActive(true);
+  expect(searchStaticIndex('Health Wellness', ctx, 500).some(result => result.path === path)).toBe(false);
+});

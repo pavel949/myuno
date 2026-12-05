@@ -22,7 +22,7 @@ import { Sparkles } from 'lucide-react';
 
 type Step = 'method' | 'email' | 'phone' | 'otp';
 
-interface AuthSheetProps {
+export interface AuthSheetProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSuccess: () => void;

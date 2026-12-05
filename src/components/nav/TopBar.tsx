@@ -23,7 +23,7 @@ import { GlobalPreferencesControls } from '@/components/uno/GlobalPreferencesCon
 import { MiniCart } from '@/components/market/MiniCart';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { UserAvatarMenu } from '@/components/layout/UserAvatarMenu';
+import { DeferredUserAvatarMenu as UserAvatarMenu } from '@/components/layout/DeferredUserAvatarMenu';
 import { BrandWordmark } from '@/components/uno/BrandWordmark';
 import { Breadcrumbs } from '@/components/nav/Breadcrumbs';
 import { useScrolled } from '@/hooks/useScrollBehavior';

@@ -9,7 +9,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSepara
 import { prefetchRoute } from '@/lib/prefetchRoute';
 import { GlobalPreferencesControls } from '@/components/uno/GlobalPreferencesControls';
 import { BrandWordmark } from '@/components/uno/BrandWordmark';
-import { UserAvatarMenu } from '@/components/layout/UserAvatarMenu';
+import { DeferredUserAvatarMenu as UserAvatarMenu } from '@/components/layout/DeferredUserAvatarMenu';
 import { GUEST_TOP_NAV, getActiveGuestTopNavItem } from '@/lib/nav/navigationModel';
 import { Sheet, SheetContent, SheetTitle, SheetDescription, SheetTrigger } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';

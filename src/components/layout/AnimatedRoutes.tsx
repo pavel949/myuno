@@ -182,7 +182,7 @@ export const AnimatedRoutes: React.FC = () => {
   // page, or the services hub (concierge fallback) when there is none.
   // Existing-booking pages are exempt — see focusMode.ts.
   if (focusMode && isFocusHiddenPath(location.pathname)) {
-    return <Navigate to={focusReplacementFor(location.pathname)} replace />;
+    return <Navigate to={focusReplacementFor(location.pathname)} state={location.state} replace />;
   }
 
   return (

@@ -215,6 +215,12 @@ jobs:
         env:
           MARKETPLACE_ENTRY_QA_OUTPUT: artifacts/design-system/marketplace-entry
           NODE_OPTIONS: --require ./scripts/qa/local-network-only.cjs
+      - name: Focused service categories and reversible mode transitions
+        run: node scripts/qa/services-discovery-ui.mjs
+        env:
+          SERVICES_DISCOVERY_OUTPUT: artifacts/design-system/services-focus
+          SERVICES_DISCOVERY_SCOPE: focus
+          NODE_OPTIONS: --require ./scripts/qa/local-network-only.cjs
       - name: Newbuild discovery evidence areas developers and project selection
         run: node scripts/qa/newbuild-landing-ui.mjs
         env:

@@ -366,6 +366,11 @@ export default defineConfig(({ mode, command }) => {
            *    (+41 KB gz initial JS). Many small HTTP/2 requests are cheaper.
            */
           manualChunks(id: string) {
+            // Rollup absorbed Vite's shared dynamic-import preload helper into
+            // vendor-pdf. Every import() then gained a static dependency on the
+            // PDF engine. Keep the exact Vite helper and leaf Babel runtime out
+            // of lazy engines, without creating a catch-all vendor bucket.
+            if (id === '\0vite/preload-helper.js' || id.includes('/@babel/runtime/')) return 'vendor-runtime';
             if (!id.includes('node_modules')) return undefined;
 
             // Heavy lazy-only libs — kept fully separate so they never bloat

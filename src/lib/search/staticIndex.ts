@@ -27,6 +27,7 @@ import {
   LIFE_SITUATIONS,
 } from '@/lib/catalog/taxonomy';
 import { projectCatalogCategory } from '@/lib/catalog/serviceLookup';
+import { serviceDiscoveryCategories } from '@/lib/services/serviceDiscoveryProjection';
 import { PERSONAS } from '@/lib/taxonomies/master';
 import { PHUKET_AREAS } from '@/lib/config/phuketAreas';
 import { NAVIGATION_INDEX } from './navigationIndex';
@@ -108,7 +109,8 @@ function buildIndex(): StaticSearchEntry[] {
 
   // Category links and child vocabulary share the existing catalogue IDs.
   for (const cat of CATEGORIES) {
-    const projection = projectCatalogCategory(cat.id);
+    // Index metadata independently of the current flag; admit it at search time.
+    const projection = projectCatalogCategory(cat.id, false);
     if (projection.status !== 'resolved') continue;
     entries.push({
       id: `cat-${cat.id}`, titleRu: cat.labelRu, titleEn: cat.labelEn, titleTh: cat.labelTh,
@@ -227,10 +229,12 @@ export function searchStaticIndex(
   const qNorm = norm(trimmed);
   const qTokens = tokenize(qNorm);
 
+  const visibleCategories = new Set<string>(serviceDiscoveryCategories(CATEGORIES).map(category => category.id));
   const hits: Array<{ entry: StaticSearchEntry; score: number }> = [];
   for (const entry of STATIC_INDEX) {
     // Focus mode: hidden micro-apps never surface in search.
     if (isHiddenNow(entry.path)) continue;
+    if (entry.id.startsWith('cat-') && !visibleCategories.has(entry.id.slice(4))) continue;
     const score = scoreEntry(entry, qNorm, qTokens, ctx, { fuzzy: true });
     if (score > 0) hits.push({ entry, score });
   }

@@ -7,10 +7,11 @@ import ts from 'typescript';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { composeProviders } from '@/lib/composeProviders';
 import { APP_ROUTES } from '@/lib/config/routes';
+import { FOCUS_HIDDEN_PATH_PREFIXES, focusReplacementFor, isFocusHiddenPath, setFocusModeActive } from '@/lib/focus/focusMode';
 import { CanonicalPublicRedirect } from '@/components/routing/CanonicalPublicRedirect';
 import { RoleGuard, AuthGuard } from '@/components/auth/RoleGuard';
 import { LoadingSpinner, LoadingState } from '@/components/uno/LoadingSpinner';
-const state=vi.hoisted(()=>({retry:vi.fn(),error:null as Error|null,auth:{user:{id:'actor-a'} as {id:string}|null,isLoading:false},resolved:{context:{role:'admin'} as {role:string}|null,isLoading:false,permissions:['*']}}));
+const state=vi.hoisted(()=>({focusMode:false,retry:vi.fn(),error:null as Error|null,auth:{user:{id:'actor-a'} as {id:string}|null,isLoading:false},resolved:{context:{role:'admin'} as {role:string}|null,isLoading:false,permissions:['*']}}));
 vi.mock('@/contexts/LanguageContext',()=>({useLanguage:()=>({language:'en'})}));
 vi.mock('@/contexts/AuthContext',()=>({useAuth:()=>state.auth}));
 vi.mock('@/hooks/useResolvedContext',()=>({useResolvedContext:()=>({...state.resolved,error:state.error,refetch:state.retry})}));
@@ -46,13 +47,13 @@ function actualRoutes() {
     PageTransition:Wrapper,ScrollToTop:Empty,ManageHubGate:Wrapper,NbCompareProvider:Wrapper,NewbuildProjectToOffplanRedirect:Empty,NewbuildDeveloperToHubRedirect:Empty,LegacyLifeRedirect:Empty,
     ErrorBoundary:Wrapper,OwnerEntryRoute:Empty,PropertySearchRedirect:Empty,ForBusinessSkeleton:Empty,Auth:()=> <p>Sign in</p>,OAuthConsent:Empty,NotFound:Empty,Unsubscribe:Empty,
     useAuth:()=>state.auth,useNavigationDirection:()=>{},
-    useFocusModeFlag:()=>false,isFocusHiddenPath:()=>false,setFocusModeActive:()=>{},FOCUS_REDIRECT_TARGET:'/discover/services',focusReplacementFor:()=>'/discover/services',adminRoutes:sourceModule(readFileSync('src/components/layout/routes/adminRoutes.tsx','utf8'),{React,...Router,Pages:pages}).adminRoutes,mcRoutes:()=>null,propertyHubRoutes:()=>null,Pages:pages,
+    useFocusModeFlag:()=>state.focusMode,isFocusHiddenPath,setFocusModeActive,focusReplacementFor,adminRoutes:sourceModule(readFileSync('src/components/layout/routes/adminRoutes.tsx','utf8'),{React,...Router,Pages:pages}).adminRoutes,mcRoutes:()=>null,propertyHubRoutes:()=>null,Pages:pages,
     require:()=>({default:Empty}),
   }).AnimatedRoutes;
 }
 function Navigation(){const navigate=Router.useNavigate();return <><button onClick={()=>navigate('/admin/properties')}>Properties</button><button onClick={()=>navigate(-1)}>Back</button><button onClick={()=>navigate(1)}>Forward</button></>;}
-beforeEach(()=>{state.error=null;state.retry.mockReset();for(const key of Object.keys(pages))delete pages[key];layoutMounts=0;layoutUnmounts=0;state.auth={user:{id:'actor-a'},isLoading:false};state.resolved={context:{role:'admin'},isLoading:false,permissions:['*']};});
-afterEach(()=>{cleanup();vi.useRealTimers();vi.restoreAllMocks();});
+beforeEach(()=>{state.focusMode=false;state.error=null;state.retry.mockReset();for(const key of Object.keys(pages))delete pages[key];layoutMounts=0;layoutUnmounts=0;state.auth={user:{id:'actor-a'},isLoading:false};state.resolved={context:{role:'admin'},isLoading:false,permissions:['*']};});
+afterEach(()=>{cleanup();setFocusModeActive(true);vi.useRealTimers();vi.restoreAllMocks();});
 describe('stable source loading boundaries',()=>{
  it('does not remount children or repeat mount work after the first animation frame',async()=>{
   let frame:FrameRequestCallback=()=>{};vi.spyOn(window,'requestAnimationFrame').mockImplementation(callback=>{frame=callback;return 1;});
@@ -113,4 +114,27 @@ describe('stable source loading boundaries',()=>{
   state.auth.isLoading=true;view.rerender(<Router.MemoryRouter><AuthGuard><p>Private</p></AuthGuard></Router.MemoryRouter>);
   expect(screen.getByRole('status').getAttribute('aria-label')).toBe('Loading myUNO');expect(screen.queryByText('Private')).toBeNull();
  });
+});
+
+
+describe('actual focus route replacement', () => {
+  function Location(){const location=Router.useLocation();return <output data-testid="focus-location">{location.pathname+location.search+'|'+JSON.stringify(location.state)}</output>;}
+  it.each(FOCUS_HIDDEN_PATH_PREFIXES)('replaces hidden %s once and retains opaque journey state', async path => {
+    state.focusMode=true;const Routes=actualRoutes();
+    render(<Router.MemoryRouter initialEntries={['/flowers',{pathname:path,state:{from:'trip'}}]} initialIndex={1}><Navigation/><Location/><Routes/></Router.MemoryRouter>);
+    await screen.findByText('GoalEntryPage');
+    expect(screen.getByTestId('focus-location')).toHaveTextContent(focusReplacementFor(path)+'|{"from":"trip"}');
+    fireEvent.click(screen.getByText('Back'));
+    await screen.findByText('FlowersIndex');
+    expect(screen.getByTestId('focus-location')).toHaveTextContent('/flowers|null');
+  });
+  it.each([['/beauty/booking/b1','BeautyBooking'],['/fitness/booking/b1','FitnessBooking'],['/medical/appointment/a1','MedicalAppointment']])('retains existing transaction route %s', async (path,page) => {
+    state.focusMode=true;const Routes=actualRoutes();
+    render(<Router.MemoryRouter initialEntries={[path]}><Location/><Routes/></Router.MemoryRouter>);
+    await screen.findByText(page);expect(screen.getByTestId('focus-location')).toHaveTextContent(path+'|null');
+  });
+  it('restores the original discovery page when focus mode is disabled', async () => {
+    const Routes=actualRoutes();render(<Router.MemoryRouter initialEntries={['/beauty']}><Location/><Routes/></Router.MemoryRouter>);
+    await screen.findByText('BeautySpaIndex');expect(screen.getByTestId('focus-location')).toHaveTextContent('/beauty|null');
+  });
 });

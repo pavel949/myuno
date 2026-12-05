@@ -11,7 +11,7 @@
  *   openAuthSheet({ onSuccess: () => proceedWithBooking() });
  */
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, ReactNode } from 'react';
-import { AuthSheet } from '@/components/auth/AuthSheet';
+import { DeferredAuthSheet } from '@/components/auth/DeferredAuthSheet';
 import { useAuth } from '@/contexts/AuthContext';
 
 export interface OpenAuthSheetOptions {
@@ -33,6 +33,7 @@ const AuthSheetContext = createContext<AuthSheetContextValue | undefined>(undefi
 
 export function AuthSheetProvider({ children }: { children: ReactNode }) {
   const [isOpen, setIsOpen] = useState(false);
+  const [requested, setRequested] = useState(false);
   const [opts, setOpts] = useState<OpenAuthSheetOptions>({});
   const optsRef = useRef(opts);
   useEffect(() => {
@@ -46,6 +47,7 @@ export function AuthSheetProvider({ children }: { children: ReactNode }) {
       options.onSuccess?.();
       return;
     }
+    setRequested(true);
     setOpts(options);
     setIsOpen(true);
   }, [user]);
@@ -71,7 +73,7 @@ export function AuthSheetProvider({ children }: { children: ReactNode }) {
   return (
     <AuthSheetContext.Provider value={value}>
       {children}
-      <AuthSheet open={isOpen} onOpenChange={setIsOpen} onSuccess={handleSuccess} intent={opts.intent} />
+      {requested && <DeferredAuthSheet open={isOpen} onOpenChange={setIsOpen} onSuccess={handleSuccess} intent={opts.intent} />}
     </AuthSheetContext.Provider>
   );
 }

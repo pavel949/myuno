@@ -32,6 +32,7 @@ const virtual = {
  '@/hooks/useProperties': `export const usePropertiesInfinite=()=>({data:{pages:[{properties:[]}]},isLoading:false,isError:false,hasNextPage:false,isFetchingNextPage:false,fetchNextPage:()=>{},refetch:()=>{}});`,
  '@/hooks/useRecentlyViewed': `export const useRecentlyViewed=()=>({items:[]});`,
  '@/hooks/usePropertyFilterOptions': `export const usePropertyFilterOptions=()=>(${JSON.stringify(propertyFilterOptions)});`,
+ '@/hooks/useSharedList': `export const useSharedList=type=>{if(type!=='bedroom_option')throw Error('Unexpected shared-list read '+type);return{options:[{key:'2',labelEn:'2',labelRu:'2'}],isLoading:false,isError:false}};`,
  '@/hooks/usePropertyQuickFilters': `export const usePropertyQuickFilters=()=>({districts:[],quickFilters:[],projects:[]});`,
  '@/hooks/usePersonaFilter': `export const usePersonaFilter=()=>({applyFilter:rows=>rows});`,
  '@/components/seo': `export const SEOHead=()=>null;`,

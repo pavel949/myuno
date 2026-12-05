@@ -4,7 +4,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 from playwright.async_api import async_playwright,expect
 OUT=Path(sys.argv[1]);ROOT=Path.cwd();ORIGIN='http://localhost:8080'
-TEXT={'en':{'filter':'Filters','type':'Property Type','villa':'Villa','area':'Area','budget':'Budget in THB','show':'Show results','retry':'Try again','resale':'Resale'},'ru':{'filter':'Фильтры','type':'Тип недвижимости','villa':'Вилла','area':'Район','budget':'Бюджет в THB','show':'Показать','retry':'Повторить','resale':'Вторичка'},'th':{'filter':'ตัวกรอง','type':'ประเภทอสังหาริมทรัพย์','villa':'วิลล่า','area':'ย่าน','budget':'งบประมาณ THB','show':'ดูผลลัพธ์','retry':'ลองอีกครั้ง','resale':'มือสอง'}}
+TEXT={'en':{'filter':'Filters','type':'Property Type','villa':'Villa','area':'Area','budget':'Budget in THB','show':'Show results','retry':'Try again','resale':'Resale'},'ru':{'filter':'Фильтры','type':'Тип недвижимости','villa':'Вилла','area':'Район','budget':'Бюджет в THB','show':'Показать','retry':'Повторить','resale':'Вторичная'},'th':{'filter':'ตัวกรอง','type':'ประเภทอสังหาริมทรัพย์','villa':'วิลล่า','area':'ย่าน','budget':'งบประมาณ THB','show':'ดูผลลัพธ์','retry':'ลองอีกครั้ง','resale':'มือสอง'}}
 async def main():
  results=[]
  async with async_playwright() as p:
@@ -22,7 +22,7 @@ async def main():
       font=(ROOT/'public'/name).resolve()
       if name.endswith(('.woff','.woff2')) and font.is_relative_to((ROOT/'public').resolve()) and font.is_file():await r.fulfill(path=str(font));return
      blocked.append({'url':r.request.url,'method':r.request.method});await r.abort()
-    await context.route('**/*',route);page=await context.new_page();page.on('pageerror',lambda e:errors.append(str(e)))
+    await context.route('**/*',route);page=await context.new_page();page.on('pageerror',lambda e:(errors.append(str(e)),print('Synthetic resale page error:',str(e),flush=True)))
     await page.goto(ORIGIN+'/fixture?lang='+lang,wait_until='networkidle');await page.locator('h1').wait_for();await page.screenshot(path=str(OUT/f'{lang}-{width}-01-buy.png'),full_page=True)
     await expect(page.locator('main a[href="/property/resale"]')).to_have_count(1);await expect(page.locator('main a[href="/property/offplan"]')).to_have_count(1)
     await page.locator('main a[href="/property/resale"]').click();active=page.get_by_role('button',name=text['resale'],exact=True);await expect(active).to_have_attribute('aria-pressed','true')

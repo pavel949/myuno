@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
@@ -8,6 +8,10 @@ import { CATEGORIES, FLAT_SERVICES } from '../taxonomy';
 import { projectCatalogCategory, resolveCatalogServiceDestination } from '../serviceLookup';
 import { resolveEntityDestination } from '@/lib/config/entityTypes';
 import { searchStaticIndex } from '@/lib/search/staticIndex';
+
+import { isFocusHiddenPath, setFocusModeActive } from '@/lib/focus/focusMode';
+beforeEach(() => setFocusModeActive(false));
+afterEach(() => setFocusModeActive(true));
 
 const context = { isAuthenticated: false, roles: [], personas: [] };
 
@@ -132,4 +136,16 @@ describe('route integrity fixes (audit 2026-12-01)', () => {
     const targets = Object.values(mod).flatMap(v => Array.isArray(v) ? v : []) as { id?: string; path?: string }[];
     expect(targets.find(t => t.id === 'nav-clearview')?.path).toBe('/property/clearview');
   });
+});
+
+
+it('projects only current visible service children and restores the full category', () => {
+  setFocusModeActive(true);
+  expect(projectCatalogCategory('cat-health-wellness').status).toBe('unavailable');
+  for (const category of CATEGORIES) {
+    expect(projectCatalogCategory(category.id).services.some(service => isFocusHiddenPath(service.path))).toBe(false);
+  }
+  expect(projectCatalogCategory('cat-health-wellness', false).status).toBe('resolved');
+  setFocusModeActive(false);
+  expect(projectCatalogCategory('cat-health-wellness').status).toBe('resolved');
 });

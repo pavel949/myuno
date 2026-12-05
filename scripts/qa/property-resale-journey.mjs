@@ -32,6 +32,7 @@ const virtual={
  '@/components/seo':`export const SEOHead=()=>null;export const createRealEstateListingSchema=()=>({});`,
  '@/components/seo/SEOHead':`export const SEOHead=()=>null;`,
  '@/pages/services/ServicesIndex':`export default function Services(){throw Error('Services outside resale fixture')}`,
+ '@/hooks/useDistricts':`export const useDistricts=()=>({districts:[{key:'rawai',labelEn:'Rawai',labelRu:'Равай',labelTh:'ราไวย์'}],isLoading:false,isError:false});`,
  '@/hooks/useResaleProperties':`import{useState}from'react';${currencyPolicy.getText(resaleHook)}
    const rows=[${JSON.stringify(row)},{...${JSON.stringify(row)},id:'foreign',title:'Synthetic USD villa',currency:'USD'}];export const useResaleProperties=filters=>{const[failed,setFailed]=useState(new URLSearchParams(location.search).has('failure'));window.fixtureFilters=filters;return{data:rows.filter(r=>(!filters.zone||r.zone===filters.zone)&&(!filters.property_type||r.property_type===filters.property_type)&&(!filters.min_price||r.asking_price>=filters.min_price)&&(!filters.max_price||r.asking_price<=filters.max_price)),isLoading:false,isError:failed,refetch:()=>{window.fixtureRetries=(window.fixtureRetries||0)+1;setFailed(false)}}};export const useResaleProperty=id=>({data:rows.find(r=>r.id===id),isLoading:false,isError:false});`,
  '@/integrations/supabase/client':`export const supabase=new Proxy({},{get(){throw Error('Production backend forbidden in resale fixture')}});`,
