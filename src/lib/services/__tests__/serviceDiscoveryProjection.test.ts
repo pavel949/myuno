@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { CATEGORIES, LIFE_SITUATIONS, type CategoryEntry } from '@/lib/catalog/taxonomy';
-import { filterMarketplaceServices, matchesServiceQuery, projectServiceDiscovery, resolveHomeServiceCategory, serviceDiscoveryCategories, serviceDiscoveryMenu, serviceDiscoverySituations } from '../serviceDiscoveryProjection';
+import { filterMarketplaceServices, isUnopenableCatalogueTile, matchesServiceQuery, projectServiceDiscovery, resolveHomeServiceCategory, serviceDiscoveryCategories, serviceDiscoveryMenu, serviceDiscoverySituations } from '../serviceDiscoveryProjection';
 import { buildServiceCategoryUrl, clearServiceDiscoveryQuery, readServiceDiscoveryQuery, updateServiceDiscoveryQuery } from '../serviceDiscoveryQuery';
 import { isFocusHiddenPath, setFocusModeActive } from '@/lib/focus/focusMode';
 // The projection contract below describes the full surface; focus mode narrows it (last suite).
@@ -147,4 +147,20 @@ it('projects an explicit focus snapshot without changing shared mode state', () 
   expect(serviceDiscoveryCategories(CATEGORIES, true).flatMap(category => category.services).some(service => isFocusHiddenPath(service.path))).toBe(false);
   setFocusModeActive(true);
   expect(serviceDiscoveryCategories(CATEGORIES, false).flatMap(category => category.services).some(service => isFocusHiddenPath(service.path))).toBe(true);
+});
+
+it('drops catalogue tiles whose category code the catalogue cannot open, only in focus mode', () => {
+  const ids = (focus: boolean) => serviceDiscoveryCategories(CATEGORIES, focus).flatMap(category => category.services.map(service => service.id));
+  for (const dead of ['laundry', 'locksmith', 'storage']) {
+    expect(ids(true), dead).not.toContain(dead);
+    expect(ids(false), dead).toContain(dead);
+  }
+  // Tiles that open a request category (directly or through a declared alias) stay.
+  for (const live of ['plumbing', 'electrical', 'handyman', 'ac-repair', 'gardening', 'pest-control']) expect(ids(true), live).toContain(live);
+  const known = new Set(['cat-transport']);
+  expect(isUnopenableCatalogueTile('/services?category=laundry', known)).toBe(true);
+  expect(isUnopenableCatalogueTile('/services?category=ac-repair', known)).toBe(false);
+  expect(isUnopenableCatalogueTile('/discover/services?category=cat-transport', known)).toBe(false);
+  expect(isUnopenableCatalogueTile('/services', known)).toBe(false);
+  expect(isUnopenableCatalogueTile('/flowers?category=laundry', known)).toBe(false);
 });
