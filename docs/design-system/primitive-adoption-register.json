@@ -7829,7 +7829,7 @@
     },
     {
       "file": "src/components/market/MarketComingSoonOverlay.tsx",
-      "sha256": "4685525167775e332d282baf7f6da20465d4f70a4e1164ab853bdcb132f7b33d",
+      "sha256": "5c557f0147f387a2ae0d7be01b247a8b28501bd0ec39438952cfbda390fc4577",
       "directRouteDeclarations": [],
       "runtime": "NOTTESTED",
       "visual": "NOTTESTED",
