@@ -1,3 +1,4 @@
+import { waitForInstallPrompt } from '@/lib/waitForInstallPrompt';
 import { useState } from "react";
 import { Download, ArrowRight, Smartphone, Check, Loader2 } from "lucide-react";
 import { usePWAInstall } from "@/hooks/usePWAInstall";
@@ -73,20 +74,7 @@ export function DownloadAppButton() {
     // On Android: wait up to 3s for the beforeinstallprompt event
     if (!isIOS) {
       setInstallState('installing');
-      const installed = await new Promise<boolean>((resolve) => {
-        const handler = async (e: Event) => {
-          e.preventDefault();
-          window.removeEventListener('beforeinstallprompt', handler);
-          // Trigger install via the context (it picks up the global prompt)
-          const success = await install();
-          resolve(success);
-        };
-        window.addEventListener('beforeinstallprompt', handler);
-        setTimeout(() => {
-          window.removeEventListener('beforeinstallprompt', handler);
-          resolve(false);
-        }, 3000);
-      });
+      const installed = await waitForInstallPrompt(install);
       if (installed) {
         setInstallState('success');
         return;

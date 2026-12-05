@@ -11530,7 +11530,7 @@
     },
     {
       "file": "src/components/owner/expense/VendorCombobox.tsx",
-      "sha256": "942a4b154a945e729c99df26150ad8101ef119274532352b9db1d1d4c81c17f9",
+      "sha256": "658447ae42950f61d969ee5d43d829369f2f905070612306c90c20eb7267c60f",
       "directRouteDeclarations": [],
       "runtime": "NOTTESTED",
       "visual": "NOTTESTED",
@@ -11540,7 +11540,7 @@
           "source": "@/components/ui/button",
           "instances": 1,
           "lines": [
-            68
+            90
           ]
         },
         {
@@ -11548,7 +11548,7 @@
           "source": "@/components/ui/input",
           "instances": 1,
           "lines": [
-            61
+            83
           ]
         }
       ]

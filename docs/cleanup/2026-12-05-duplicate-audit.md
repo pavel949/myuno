@@ -82,3 +82,11 @@ After the first batch passed all six active workflows on `64d7898d6638605aadcfcf
 The same scanner now reports 31 exact groups and 49 identifier-normalized candidate groups across 2,820 source files; three runtime mirror pairs remain intentional. This is five fewer exact groups than the original baseline (36), not proof that all remaining groups should be merged. The rubric stays 39/50: this modest cleanup does not remove the larger typing and architectural debt.
 
 Local focused run: 40 tests in three files passed. Final TypeScript, design guard, register freshness and exact-head CI results are reported with the branch revision rather than inferred from the previous green commit.
+
+## Third cleanup pass
+
+- Footer and download button now share only their delayed install-prompt wait. Their immediate-prompt cancellation and `/install` fallback policies remain separate. The existing three-second deadline remains, including an unresolved prompt; a settled operation removes its event listener/timer. Rejected install promises resolve to an unsuccessful attempt rather than leaking an unhandled rejection.
+- Expense vendor suggestions share one item renderer across recent/frequent groups. Selection, counts, language, current value, category suggestion and group admission stay unchanged. Removed three unused imports/bindings; the private data hook and authorization/query behavior are untouched.
+- Fifteen targeted tests pass, including actual footer/download entry components and the actual vendor picker with synthetic autocomplete data. The picker test supplies JSDOM's missing `scrollIntoView` API locally without replacing Command/Popover behavior. These tests do not prove native OS installation or production financial writes.
+
+The same scan now reports 29 exact groups and 47 identifier-normalized candidates across 2,821 source files. No new production data or routes were introduced. The assessment remains 39/50; repetitive source removal alone is not a production-readiness certificate.
