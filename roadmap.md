@@ -1,5 +1,9 @@
 # Roadmap
 
+## Disabled Market discovery cleanup (2026-12-05)
+- [ ] Remove disabled Market tiles using the existing launch admission, and redirect hidden restaurant/delivery links to the services hub.
+- [ ] Verify focused/full catalogue tests and guest browser navigation without production writes or publication.
+
 ## Non-functional size reduction (2026-12-02)
 - [x] Preserve checksum-verified external backup; remove 736 files of development-plugin payload and unreferenced historical evidence; keep original instructions
 - [x] Compress 27 existing catalogue images without changing URLs, formats or dimensions (−1,304,544 bytes)

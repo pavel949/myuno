@@ -69,8 +69,8 @@ const categoryPage = (categoryId: string) => `${APP_ROUTES.GOAL_SERVICES}?catego
 export const FOCUS_REPLACEMENTS: Readonly<Record<string, string>> = {
   [APP_ROUTES.FAST_TRACK]: categoryPage('cat-transport'),
   [APP_ROUTES.CLEANING]: categoryPage('cat-home-living'),
-  [APP_ROUTES.RESTAURANTS]: categoryPage('cat-food-entertainment'),
-  [APP_ROUTES.DELIVERY]: categoryPage('cat-food-entertainment'),
+  [APP_ROUTES.RESTAURANTS]: FOCUS_REDIRECT_TARGET,
+  [APP_ROUTES.DELIVERY]: FOCUS_REDIRECT_TARGET,
   [APP_ROUTES.SCHOOL_FINDER]: categoryPage('cat-family-kids'),
   [APP_ROUTES.KIDS]: categoryPage('cat-family-kids'),
   [APP_ROUTES.BABYSITTER]: categoryPage('cat-family-kids'),

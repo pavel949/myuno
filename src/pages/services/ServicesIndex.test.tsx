@@ -1,4 +1,5 @@
 // URL/reader contract tests render filter contents inline; real sheet behavior is covered separately.
+import { serviceDiscoveryCategories } from '@/lib/services/serviceDiscoveryProjection';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
@@ -307,8 +308,7 @@ describe('focused services catalogue', () => {
     mount('/discover/services?category='+id);
     while (screen.queryByRole('button', { name: 'Show more' })) fireEvent.click(screen.getByRole('button', { name: 'Show more' }));
     const grid = screen.queryByTestId('service-catalogue-results');
-    const parent = CATEGORIES.find(item => item.id === id)!;
-    const expected = parent.services.filter(item => (!item.status || ['available', 'info'].includes(item.status)) && !isFocusHiddenPath(item.path));
+    const expected = serviceDiscoveryCategories(CATEGORIES, true).find(item => item.id === id)?.services ?? [];
     if (expected.length) {
       expect(grid).not.toBeNull();
       const links = within(grid!).getAllByRole('link');

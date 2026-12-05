@@ -4,9 +4,9 @@ import { Link } from 'react-router-dom';
 import { ShoppingBag, ArrowRight, Home } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Button } from '@/components/ui/button';
+import { MARKET_ENABLED } from '@/lib/config/marketAvailability';
 
-/** Set to true only after the marketplace launch has been verified. */
-export const MARKET_ENABLED = false;
+export { MARKET_ENABLED } from '@/lib/config/marketAvailability';
 
 const copy = {
   en: {

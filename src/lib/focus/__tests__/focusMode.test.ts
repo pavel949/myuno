@@ -79,7 +79,9 @@ describe('focus mode path rules', () => {
   });
 
   it.each([
-    ['/restaurants/x/reserve', '/discover/services?category=cat-food-entertainment'],
+    ['/restaurants/x/reserve', '/discover/services'],
+    ['/delivery', '/discover/services'],
+    ['/delivery/order/example?ref=old', '/discover/services'],
     ['/transport/fast-track', '/discover/services?category=cat-transport'],
     ['/cleaning/1/book', '/discover/services?category=cat-home-living'],
     ['/school-finder', '/discover/services?category=cat-family-kids'],
@@ -92,7 +94,7 @@ describe('focus mode path rules', () => {
   });
 
   it('rewrites links only while focus mode is on', () => {
-    expect(resolveFocusHref('/restaurants')).toBe('/discover/services?category=cat-food-entertainment');
+    expect(resolveFocusHref('/restaurants')).toBe('/discover/services');
     expect(resolveFocusHref('/yachts')).toBe('/yachts');
     setFocusModeActive(false);
     expect(resolveFocusHref('/restaurants')).toBe('/restaurants');

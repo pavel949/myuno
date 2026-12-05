@@ -1,13 +1,35 @@
 import type { CategoryEntry, LifeSituationEntry, ServiceEntry } from '@/lib/catalog/taxonomy';
 import { isHomeServiceCategoryId } from './publicServiceCategories';
 import { isFocusHiddenPath, isFocusModeActive } from '@/lib/focus/focusMode';
+import { SERVICE_CATEGORIES } from '@/lib/config/homeServiceFunctions';
+import { readServiceDiscoveryQuery } from './serviceDiscoveryQuery';
+import { APP_ROUTES } from '@/lib/config/routes';
+import { MARKET_ENABLED } from '@/lib/config/marketAvailability';
+import { toPathname } from '@/lib/focus/focusMode';
+
+const CATALOGUE_PATHS = ['/services', '/discover/services'];
+/**
+ * True when a tile points back at this catalogue with a category code it cannot
+ * open (no request category, no Home parent, no returned category). Such a tile
+ * ends on "Unknown category", so focus mode drops it like a hidden app tile.
+ */
+export function isUnopenableCatalogueTile(path: string, categoryIds: ReadonlySet<string>): boolean {
+  const [pathname, search = ''] = path.split('#', 1)[0].split('?');
+  if (!CATALOGUE_PATHS.includes(pathname.replace(/\/$/, '') || '/')) return false;
+  const code = readServiceDiscoveryQuery(new URLSearchParams(search)).category;
+  return Boolean(code) && !categoryIds.has(code) && !isHomeServiceCategoryId(code)
+    && !SERVICE_CATEGORIES.some(category => category.id === code);
+}
 
 const visible = (status: string | undefined) => !status || status === 'available' || status === 'info';
 export function serviceDiscoveryCategories(categories: CategoryEntry[], focusMode = isFocusModeActive()) {
+  const categoryIds = new Set(categories.map(category => category.id as string));
   return categories.filter(category => !['cat-real-estate', 'cat-partner-portal'].includes(category.id) && visible(category.status))
     .map(category => ({ ...category, services: category.services.filter(service => visible(service.status) && service.path.startsWith('/') && !service.path.startsWith('//')
+      // Disabled product commerce must not be advertised, even outside focus mode.
+      && (MARKET_ENABLED || (toPathname(service.path) !== APP_ROUTES.MARKET && !toPathname(service.path).startsWith(`${APP_ROUTES.MARKET}/`)))
       // Focus mode: a tile for a hidden app would only bounce back to this catalogue.
-      && (!focusMode || !isFocusHiddenPath(service.path))) }))
+      && (!focusMode || (!isFocusHiddenPath(service.path) && !isUnopenableCatalogueTile(service.path, categoryIds)))) }))
     .filter(category => category.services.length > 0 || isHomeServiceCategoryId(category.id));
 }
 
