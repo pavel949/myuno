@@ -15,7 +15,7 @@ The TypeScript scanner groups function bodies of at least 70 tokens after removi
 
 | Measure | Baseline | After cleanup |
 | --- | ---: | ---: |
-| Application + Edge TS/TSX source files | 2,816 | 2,818 |
+| Application + Edge TS/TSX source files | 2,816 | 2,819 |
 | Exact repeated body groups, application + Edge | 36 | 33 |
 | Identifier-normalized candidate groups, application + Edge | 54 | 51 |
 | Exact repeated body groups, frontend | 31 | 28 |
@@ -24,7 +24,7 @@ The TypeScript scanner groups function bodies of at least 70 tokens after removi
 | Explicit casts, frontend | 466 | 466 |
 | Identical browser/Edge file pairs | 3 | 3 |
 
-Tests and audit tooling intentionally add code. This is a reduction in repeated implementation, not a claim that the entire repository shrank or that loading got faster.
+Final branch also includes non-overlapping main updates through `754ef91262820c4d5789fc6fcc227c4001ffb545`, including one new source configuration file. The cleanup itself adds two shared production modules. Tests and audit tooling intentionally add code. This is a reduction in repeated implementation, not a claim that the entire repository shrank or that loading got faster.
 
 ## Implemented
 
@@ -64,7 +64,8 @@ Expert rubric, five dimensions worth ten points each. Percent means score divide
 
 ## Verification
 
-- 70 focused Vitest tests passed across seven files: actual landing components in RU/EN, provider-bound creation, category fallback, actual MC/property route groups, shared redirect contracts and browser/Edge recommendation parity.
+- 227 tests passed across ten files on the combined tree, including 70 focused regressions across seven files: actual landing components in RU/EN, provider-bound creation, category fallback, actual MC/property route groups, shared redirect contracts and browser/Edge recommendation parity.
+- Offline built-app Chromium smoke passed on all six changed landing routes at 390px and 1440px (12 cases): visible headings, no uncaught page exceptions and no horizontal overflow. Synthetic empty reads only; this build predates the non-overlapping service-discovery synchronization.
 - Two scanner regression tests passed, including test-file exclusion and mapped-route collision handling.
 - Full TypeScript check passed. Standard isolated Vite build passed (prerender explicitly skipped); changed tracked TypeScript lint reported zero errors and three existing warnings. Exact-commit CI results must be reported with the reviewed revision; a focused green run is not an aggregate or production certificate.
 - Isolated route tests replace page bodies and transition chrome, retaining the actual route groups. They prove alias routing/context behavior, not authenticated production permissions or persisted transactions.
