@@ -90,3 +90,11 @@ Local focused run: 40 tests in three files passed. Final TypeScript, design guar
 - Fifteen targeted tests pass, including actual footer/download entry components and the actual vendor picker with synthetic autocomplete data. The picker test supplies JSDOM's missing `scrollIntoView` API locally without replacing Command/Popover behavior. These tests do not prove native OS installation or production financial writes.
 
 The same scan now reports 29 exact groups and 47 identifier-normalized candidates across 2,821 source files. No new production data or routes were introduced. The assessment remains 39/50; repetitive source removal alone is not a production-readiness certificate.
+
+## Fourth cleanup pass
+
+- Map click and marker drag now reuse one handler within each of the project and transport pickers. The pickers remain separate: their address fallback, confirmation, city and project rules differ.
+- Investigation exposed a render-loop defect in the project picker: `useGoogleGeocode` returns a fresh wrapper object each render, while the search effect depended on that object and set a new empty results array. Both pickers now depend on the hook's stable callback functions instead of its wrapper object. Request payloads and locale/country arguments remain unchanged.
+- Regression coverage includes actual picker components with synthetic map events, explicit confirmation, missing coordinates and project coordinate fallback. A separate test uses the real geocode hook and a stubbed Google SDK to render, search, select and confirm without an effect loop or outbound traffic. No Google credits, production data or real location services were used.
+
+The unchanged scanner now reports 27 exact groups and 45 identifier-normalized candidates: nine fewer exact groups than the original 36. Remaining similarity still requires domain review; it is not permission to merge unrelated commercial workflows.

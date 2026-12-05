@@ -39,7 +39,7 @@ const mapContainerStyle: React.CSSProperties = { width: '100%', height: '100%' }
 export function ProjectLocationPicker({ value, onChange }: ProjectLocationPickerProps) {
   const { language } = useLanguage();
   const isRu = language === 'ru';
-  const googleGeocode = useGoogleGeocode(language);
+  const { reverseGeocode: lookupAddress, searchAddress } = useGoogleGeocode(language);
   const { hasKey, isLoaded, loadError } = useGoogleMaps();
   const { data: projects = [] } = usePropertyProjects();
 
@@ -67,10 +67,10 @@ export function ProjectLocationPicker({ value, onChange }: ProjectLocationPicker
 
   const reverseGeocode = useCallback(
     async (lat: number, lng: number): Promise<string | null> => {
-      const result = await googleGeocode.reverseGeocode(lat, lng);
+      const result = await lookupAddress(lat, lng);
       return result?.address ?? null;
     },
-    [googleGeocode]
+    [lookupAddress]
   );
 
   // When dialog opens (transition only): sync from value once — not on every parent re-render or keystroke in the wizard address field.
@@ -148,20 +148,7 @@ export function ProjectLocationPicker({ value, onChange }: ProjectLocationPicker
     };
   }, [isOpen, triggerMapResize]);
 
-  const handleMapClick = useCallback(
-    async (e: google.maps.MapMouseEvent) => {
-      const lat = e.latLng?.lat();
-      const lng = e.latLng?.lng();
-      if (lat == null || lng == null) return;
-      setIsGeocoding(true);
-      const address = await reverseGeocode(lat, lng);
-      setSelectedLocation({ address: address || `${lat.toFixed(5)}, ${lng.toFixed(5)}`, lat, lng });
-      setIsGeocoding(false);
-    },
-    [reverseGeocode]
-  );
-
-  const handleMarkerDragEnd = useCallback(
+  const handleMapPositionChange = useCallback(
     async (e: google.maps.MapMouseEvent) => {
       const lat = e.latLng?.lat();
       const lng = e.latLng?.lng();
@@ -200,7 +187,7 @@ export function ProjectLocationPicker({ value, onChange }: ProjectLocationPicker
     searchDebounce.current = setTimeout(async () => {
       setSearching(true);
       try {
-        const results = await googleGeocode.searchAddress(searchQuery, { country: 'TH' });
+        const results = await searchAddress(searchQuery, { country: 'TH' });
         setAddressResults(results.slice(0, 5));
       } catch {
         setAddressResults([]);
@@ -211,7 +198,7 @@ export function ProjectLocationPicker({ value, onChange }: ProjectLocationPicker
     return () => {
       if (searchDebounce.current) clearTimeout(searchDebounce.current);
     };
-  }, [searchQuery, googleGeocode]);
+  }, [searchQuery, searchAddress]);
 
   const showSearchDropdown = searchFocused && searchQuery.length >= 2;
 
@@ -458,7 +445,7 @@ export function ProjectLocationPicker({ value, onChange }: ProjectLocationPicker
                   zoom={value || selectedLocation ? 15 : 12}
                   onLoad={onMapLoad}
                   onUnmount={onMapUnmount}
-                  onClick={handleMapClick}
+                  onClick={handleMapPositionChange}
                   options={{
                     mapTypeControl: true,
                     streetViewControl: false,
@@ -468,7 +455,7 @@ export function ProjectLocationPicker({ value, onChange }: ProjectLocationPicker
                     clickableIcons: false,
                   }}
                 >
-                  <Marker position={markerPosition} draggable onDragEnd={handleMarkerDragEnd} />
+                  <Marker position={markerPosition} draggable onDragEnd={handleMapPositionChange} />
                 </GoogleMap>
               )}
             </div>
