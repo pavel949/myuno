@@ -1,3 +1,4 @@
+import { PublicAssetIntentToggle } from '@/components/property/commercial/PublicAssetIntentToggle';
 import { publicAssetFilterIssue, publicAssetNumber, clearPublicAssetFilters } from '@/lib/real-estate/publicAssetFilters';
 import { PublicAssetFilterNotice } from '@/components/property/commercial/PublicAssetFilterNotice';
 /**
@@ -126,24 +127,7 @@ export default function CommercialIndex() {
         <div className="px-4 space-y-4">
 
           {/* Intent toggle */}
-          <div className="inline-flex p-1 rounded-full bg-muted" role="group" aria-label={isRu ? 'Тип предложения' : 'Offer type'}>
-            {(['sale', 'rent'] as Intent[]).map((i) => (
-              <button
-                key={i}
-                type="button"
-                onClick={() => setParam('intent', i)}
-                aria-pressed={intent === i}
-                className={cn(
-                  'px-4 py-1.5 rounded-full text-sm font-medium transition-colors',
-                  intent === i
-                    ? 'bg-background text-foreground shadow-sm'
-                    : 'text-muted-foreground hover:text-foreground',
-                )}
-              >
-                {i === 'sale' ? (isRu ? 'Продажа' : 'Sale') : isRu ? 'Аренда' : 'Rent'}
-              </button>
-            ))}
-          </div>
+          <PublicAssetIntentToggle intent={intent} isRu={isRu} onChange={value => setParam('intent', value)} />
 
           {/* Type chips + filters drawer */}
           <div className="flex min-w-0 items-center gap-2">

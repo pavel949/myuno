@@ -39107,7 +39107,7 @@
     },
     {
       "file": "src/pages/property/CommercialIndex.tsx",
-      "sha256": "552287bf9fe1f6dba4293884665f96db7250b3110d224df03192b6e12ec73718",
+      "sha256": "66b3b4f322eeefa2268022f6a9f2fd5dae5018d55e495700887895a4eb8743e7",
       "directRouteDeclarations": [
         {
           "id": "c9fced00a00fe2e8",
@@ -39124,7 +39124,7 @@
           "source": "@/components/ui/button",
           "instances": 1,
           "lines": [
-            221
+            205
           ]
         }
       ]
@@ -39263,7 +39263,7 @@
     },
     {
       "file": "src/pages/property/LandIndex.tsx",
-      "sha256": "4ddf20a992460bd247b575da217c6ac34ddba2bd1c4362b1a1efdf6fe09ed290",
+      "sha256": "18d39bd7d9b12be4a6b9cbb5ab7937a8675822e93ad4e4bfe6db393f25ec8056",
       "directRouteDeclarations": [
         {
           "id": "0696073daea46aaf",
@@ -39280,7 +39280,7 @@
           "source": "@/components/ui/button",
           "instances": 1,
           "lines": [
-            152
+            136
           ]
         }
       ]

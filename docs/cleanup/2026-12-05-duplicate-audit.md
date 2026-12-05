@@ -70,3 +70,15 @@ Expert rubric, five dimensions worth ten points each. Percent means score divide
 - Full TypeScript check passed. Standard isolated Vite build passed (prerender explicitly skipped); changed tracked TypeScript lint reported zero errors and three existing warnings. Exact-commit CI results must be reported with the reviewed revision; a focused green run is not an aggregate or production certificate.
 - Isolated route tests replace page bodies and transition chrome, retaining the actual route groups. They prove alias routing/context behavior, not authenticated production permissions or persisted transactions.
 - No real inquiry/order was submitted. No production release performed for this cleanup.
+
+## Second cleanup pass
+
+After the first batch passed all six active workflows on `64d7898d6638605aadcfcfe75956d80064391439` (legacy e2e skipped), a second bounded pass:
+
+- Shares the unchanged sale/rent toggle between land and commercial catalogues. Each page still owns URL updates, query admission, filters and data loading.
+- Shares the knowledge-row localization projection between the hub, section and article hooks. Exact query keys, city/published/section/slug predicates, enablement, cache profile and error behavior remain unchanged. Only the article continues to expose `updatedAt`.
+- Adds actual catalogue-page RU/EN switching checks with repeated unrelated query parameters, plus actual QueryClient/hook tests for localization, fallback, errors, empty results and missing city. No production reads or submissions.
+
+The same scanner now reports 31 exact groups and 49 identifier-normalized candidate groups across 2,820 source files; three runtime mirror pairs remain intentional. This is five fewer exact groups than the original baseline (36), not proof that all remaining groups should be merged. The rubric stays 39/50: this modest cleanup does not remove the larger typing and architectural debt.
+
+Local focused run: 40 tests in three files passed. Final TypeScript, design guard, register freshness and exact-head CI results are reported with the branch revision rather than inferred from the previous green commit.
