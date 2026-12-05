@@ -1,3 +1,4 @@
+import { LandingProblemSolution } from '@/components/landings/LandingProblemSolution';
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Helmet } from 'react-helmet-async';
@@ -229,23 +230,7 @@ export default function AirportTransferLanding() {
                   problem: isRu ? 'Нет места для чемоданов' : 'No space for luggage',
                   solution: isRu ? 'Минивэн или седан — под ваш багаж' : 'Minivan or sedan, fits your luggage',
                 },
-              ].map(({ problem, solution }) => (
-                <div key={problem} className="flex gap-3">
-                  <div className="flex flex-col items-center gap-1 flex-shrink-0 pt-0.5">
-                    <div className="w-5 h-5 rounded-full bg-destructive/15 flex items-center justify-center">
-                      <span className="text-destructive text-[10px] font-bold">✕</span>
-                    </div>
-                    <div className="w-px h-full bg-border" />
-                    <div className="w-5 h-5 rounded-full bg-success/15 flex items-center justify-center">
-                      <CheckCircle className="w-3 h-3 text-success" />
-                    </div>
-                  </div>
-                  <div>
-                    <p className="text-sm text-muted-foreground line-through decoration-destructive/40">{problem}</p>
-                    <p className="text-sm font-medium text-foreground mt-1.5">{solution}</p>
-                  </div>
-                </div>
-              ))}
+              ].map(({ problem, solution }) => <LandingProblemSolution key={problem} problem={problem} solution={solution} />)}
             </div>
           </div>
         </section>

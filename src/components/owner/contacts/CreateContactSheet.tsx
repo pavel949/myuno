@@ -1,3 +1,4 @@
+import { toggleContactTag } from '@/lib/contacts/toggleContactTag';
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -427,11 +428,7 @@ export function CreateContactSheet({ open, onOpenChange, companyId, onCreated, p
           companyId={companyId}
           selectedTags={form.tags}
           onToggle={(tag) =>
-            setForm((f) => {
-              const nextTags = f.tags.includes(tag) ? f.tags.filter((t) => t !== tag) : [...f.tags, tag];
-              const isVip = nextTags.some((t) => t.toUpperCase() === 'VIP');
-              return { ...f, tags: nextTags, is_vip: isVip };
-            })
+            setForm(f => ({ ...f, ...toggleContactTag(f.tags, tag) }))
           }
         />
       </div>

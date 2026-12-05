@@ -1,3 +1,4 @@
+import { PublicAssetTypeChoices } from '@/components/property/commercial/PublicAssetTypeChoices';
 import { PublicAssetIntentToggle } from '@/components/property/commercial/PublicAssetIntentToggle';
 import { publicAssetFilterIssue, publicAssetNumber, clearPublicAssetFilters } from '@/lib/real-estate/publicAssetFilters';
 import { PublicAssetFilterNotice } from '@/components/property/commercial/PublicAssetFilterNotice';
@@ -158,23 +159,7 @@ export default function CommercialIndex() {
                 {isRu ? 'Отели' : 'Hotels'}
                 <span className="ml-1.5 text-[10px] opacity-70">PRO</span>
               </button>
-              {COMMERCIAL_TYPES.filter((t) => !(HOTEL_PROPERTY_TYPES as string[]).includes(t.id)).map((t) => (
-                <button
-                  key={t.id}
-                  type="button"
-                  onClick={() => setParam('type', t.id)}
-                  aria-pressed={type === t.id}
-                  className={cn(
-                    'shrink-0 min-h-11 px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap border transition-colors',
-                    type === t.id
-                      ? 'bg-foreground text-background border-foreground'
-                      : 'bg-background text-muted-foreground border-border hover:text-foreground',
-                  )}
-                >
-                  <span className="mr-1">{t.icon}</span>
-                  {isRu ? t.labelRu : t.labelEn}
-                </button>
-              ))}
+              {<PublicAssetTypeChoices items={COMMERCIAL_TYPES.filter((t) => !(HOTEL_PROPERTY_TYPES as string[]).includes(t.id))} value={type} isRu={isRu} onChange={id => setParam('type', id)} />}
             </div>
             <CommercialFilters value={filterValues} onChange={updateFilters} priceEnabled={intent === 'sale'} />
           </div>

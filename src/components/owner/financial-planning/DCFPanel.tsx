@@ -1,3 +1,4 @@
+import { formatPlanningBaht as fmt } from '@/lib/finance/formatPlanningBaht';
 import { useEffect, useMemo, useState } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -19,12 +20,7 @@ interface Props {
   onResultChange?: (r: DcfResult) => void;
 }
 
-function fmt(v: number): string {
-  if (!Number.isFinite(v)) return '—';
-  if (Math.abs(v) >= 1_000_000) return `฿${(v / 1_000_000).toFixed(2)}M`;
-  if (Math.abs(v) >= 1_000) return `฿${(v / 1_000).toFixed(0)}K`;
-  return `฿${Math.round(v).toLocaleString()}`;
-}
+
 
 export function DCFPanel({ year0NOI, year0NetIncome, defaultPropertyValue, defaultCashInvested, loanBalanceAtExit, onResultChange }: Props) {
   const { language } = useLanguage();

@@ -1,3 +1,4 @@
+import { formatPlanningBaht as fmt } from '@/lib/finance/formatPlanningBaht';
 import { useMemo } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -13,12 +14,7 @@ import { Building2, TrendingUp, Activity } from 'lucide-react';
 
 interface Props { year: number; scenario: 'base' | 'optimistic' | 'pessimistic' }
 
-function fmt(v: number): string {
-  if (!Number.isFinite(v)) return '—';
-  if (Math.abs(v) >= 1_000_000) return `฿${(v / 1_000_000).toFixed(2)}M`;
-  if (Math.abs(v) >= 1_000) return `฿${(v / 1_000).toFixed(0)}K`;
-  return `฿${Math.round(v).toLocaleString()}`;
-}
+
 
 export function PortfolioRollupPanel({ year, scenario }: Props) {
   const { language } = useLanguage();

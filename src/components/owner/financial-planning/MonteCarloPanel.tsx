@@ -1,3 +1,4 @@
+import { formatPlanningBaht as fmt } from '@/lib/finance/formatPlanningBaht';
 import { useMemo, useState } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -13,12 +14,7 @@ interface Props {
   baseInput: DcfInput;
 }
 
-function fmt(v: number): string {
-  if (!Number.isFinite(v)) return '—';
-  if (Math.abs(v) >= 1_000_000) return `฿${(v / 1_000_000).toFixed(2)}M`;
-  if (Math.abs(v) >= 1_000) return `฿${(v / 1_000).toFixed(0)}K`;
-  return `฿${Math.round(v).toLocaleString()}`;
-}
+
 
 function pctFmt(v: number, digits = 1): string {
   return `${(v * 100).toFixed(digits)}%`;

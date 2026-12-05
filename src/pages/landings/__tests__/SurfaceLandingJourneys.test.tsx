@@ -10,6 +10,8 @@ import LegalSurfaceLandingPage from '../LegalSurfaceLandingPage';
 import BuildSurfaceLandingPage from '../BuildSurfaceLandingPage';
 import InvestorLandingPage from '../InvestorLandingPage';
 import SecondHomeLandingPage from '../SecondHomeLandingPage';
+import KidsLandingPage from '@/pages/kids/KidsLandingPage';
+import WeddingLandingPage from '@/pages/wedding/WeddingLandingPage';
 import { buildSurfaceSeo } from '@/lib/landings/surfaceLandingSeo';
 
 const fixture = vi.hoisted(() => ({ language: 'en' }));
@@ -17,8 +19,8 @@ vi.mock('@/contexts/LanguageContext', () => ({ useLanguage: () => fixture }));
 vi.mock('@/components/seo', () => ({ SEOHead: () => null }));
 // Keep actual pages, copy and router behavior; isolate only application chrome.
 vi.mock('@/components/miniapp/LandingLayout', () => ({
- LandingLayout: ({ title, heroCta, children }: { title: string; heroCta: { label: string; onClick: () => void }; children: ReactNode }) =>
-  <main><h1>{title}</h1><button onClick={heroCta.onClick}>{heroCta.label}</button>{children}</main>,
+ LandingLayout: ({ title, heroCta, children }: { title: string; heroCta?: { label: string; onClick: () => void }; children: ReactNode }) =>
+  <main><h1>{title}</h1>{heroCta && <button onClick={heroCta.onClick}>{heroCta.label}</button>}{children}</main>,
 }));
 afterEach(cleanup);
 
@@ -29,6 +31,8 @@ function CurrentRoute() {
 
 describe.each(['en', 'ru'] as const)('%s scenario landing journeys', language => {
  it.each([
+  [KidsLandingPage, 'International Schools', 'Международные школы', '/education'],
+  [WeddingLandingPage, 'Venues', 'Площадки', '/experiences?tag=wedding-venue'],
   [ArriveSurfaceLandingPage, 'Airport transfer', 'Трансфер из аэропорта', '/transport'],
   [InvestSurfaceLandingPage, 'Off-plan & new builds', 'Off-plan и новостройки', '/newbuilds'],
   [ManageSurfaceLandingPage, 'Calendar & channels', 'Календарь и каналы', '/mc/calendar'],

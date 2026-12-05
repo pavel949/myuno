@@ -1,8 +1,8 @@
+import { LandingServiceChoices } from '@/components/landings/LandingSections';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { LandingLayout } from '@/components/miniapp/LandingLayout';
-import { Baby, GraduationCap, Stethoscope, Compass, Users, Utensils, Shield, ArrowRight } from 'lucide-react';
-import { tokenColor } from '@/lib/utils/hslAlpha';
+import { Baby, GraduationCap, Stethoscope, Compass, Users, Utensils, Shield } from 'lucide-react';
 
 const CATEGORIES = [
   { icon: GraduationCap, labelEn: 'International Schools', labelRu: 'Международные школы', descEn: 'British, American, IB curriculum', descRu: 'Британская, американская, IB программа', path: '/education', color: 'accent-amber' },
@@ -27,21 +27,7 @@ export default function KidsLandingPage() {
       gradient="from-accent via-accent to-accent"
     >
       <div className="px-4 py-8 max-w-lg mx-auto space-y-3">
-        {CATEGORIES.map((cat, i) => {
-          const Icon = cat.icon;
-          return (
-            <button key={i} onClick={() => navigate(cat.path)} className="w-full flex items-center gap-4 p-4 rounded-none border border-border bg-card text-left transition-all hover:[box-shadow:var(--shadow-elevation-2)] ">
-              <div className="w-11 h-11 rounded-none flex items-center justify-center shrink-0" style={{ background: tokenColor(cat.color, 0.15) }}>
-                <Icon className="w-5 h-5" style={{ color: tokenColor(cat.color) }} />
-              </div>
-              <div className="flex-1 min-w-0">
-                <h3 className="font-semibold text-sm text-foreground">{t ? cat.labelRu : cat.labelEn}</h3>
-                <p className="text-xs text-muted-foreground">{t ? cat.descRu : cat.descEn}</p>
-              </div>
-              <ArrowRight className="w-4 h-4 text-muted-foreground shrink-0" />
-            </button>
-          );
-        })}
+        <LandingServiceChoices items={CATEGORIES} isRu={t} onNavigate={navigate} />
       </div>
     </LandingLayout>
   );

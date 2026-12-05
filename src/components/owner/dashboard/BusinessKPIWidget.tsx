@@ -88,6 +88,23 @@ export function BusinessKPIWidget({ role = 'general' }: BusinessKPIWidgetProps) 
     },
   };
 
+  const renderOpsCard = (key: OpsCardKey) => {
+    const card = opsCards[key];
+            return (
+              <OwnerKPICard
+                key={key}
+                compact
+                title={card.title}
+                value={card.value}
+                icon={card.icon}
+                iconColor={card.iconColor}
+                href={card.href}
+                badge={card.badge}
+                loading={loading}
+              />
+            );
+          };
+
   return (
     <div className="space-y-3">
       <div className="grid gap-3 md:grid-cols-2">
@@ -114,42 +131,12 @@ export function BusinessKPIWidget({ role = 'general' }: BusinessKPIWidgetProps) 
       {/* Tier 2: Operational Metrics */}
       <ScrollArea className="w-full md:hidden">
         <div className="flex gap-2 pb-2">
-          {visibleOpsCards.map((key) => {
-            const card = opsCards[key];
-            return (
-              <OwnerKPICard
-                key={key}
-                compact
-                title={card.title}
-                value={card.value}
-                icon={card.icon}
-                iconColor={card.iconColor}
-                href={card.href}
-                badge={card.badge}
-                loading={loading}
-              />
-            );
-          })}
+          {visibleOpsCards.map(renderOpsCard)}
         </div>
         <ScrollBar orientation="horizontal" />
       </ScrollArea>
       <div className="hidden md:grid md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-2">
-        {visibleOpsCards.map((key) => {
-          const card = opsCards[key];
-          return (
-            <OwnerKPICard
-              key={key}
-              compact
-              title={card.title}
-              value={card.value}
-              icon={card.icon}
-              iconColor={card.iconColor}
-              href={card.href}
-              badge={card.badge}
-              loading={loading}
-            />
-          );
-        })}
+        {visibleOpsCards.map(renderOpsCard)}
       </div>
     </div>
   );
