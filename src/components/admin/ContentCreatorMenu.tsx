@@ -256,6 +256,26 @@ export function ContentCreatorMenu({
   const productTypes = CONTENT_TYPES.filter(t => t.group === 'product');
   const propertyTypes = CONTENT_TYPES.filter(t => t.group === 'property');
 
+  const renderContentType = (type: ContentTypeConfig) => (
+    <DropdownMenuItem
+      key={type.id}
+      onClick={() => handleSelect(type)}
+      className="cursor-pointer py-2.5"
+    >
+      <div className={cn('p-1.5 rounded-none mr-3', type.color)}>
+        {type.icon}
+      </div>
+      <div className="flex flex-col">
+        <span className="font-medium">
+          {isRu ? type.labelRu : type.labelEn}
+        </span>
+        <span className="text-xs text-muted-foreground">
+          {isRu ? type.descriptionRu : type.descriptionEn}
+        </span>
+      </div>
+    </DropdownMenuItem>
+  );
+
   return (
     <DropdownMenu open={open} onOpenChange={setOpen}>
       <DropdownMenuTrigger asChild>
@@ -291,25 +311,7 @@ export function ContentCreatorMenu({
             <Package className="h-4 w-4" />
             {isRu ? GROUP_LABELS.service.ru : GROUP_LABELS.service.en}
           </DropdownMenuLabel>
-          {serviceTypes.map((type) => (
-            <DropdownMenuItem
-              key={type.id}
-              onClick={() => handleSelect(type)}
-              className="cursor-pointer py-2.5"
-            >
-              <div className={cn('p-1.5 rounded-none mr-3', type.color)}>
-                {type.icon}
-              </div>
-              <div className="flex flex-col">
-                <span className="font-medium">
-                  {isRu ? type.labelRu : type.labelEn}
-                </span>
-                <span className="text-xs text-muted-foreground">
-                  {isRu ? type.descriptionRu : type.descriptionEn}
-                </span>
-              </div>
-            </DropdownMenuItem>
-          ))}
+          {serviceTypes.map(renderContentType)}
         </DropdownMenuGroup>
 
         <DropdownMenuSeparator />
@@ -320,25 +322,7 @@ export function ContentCreatorMenu({
             <ShoppingCart className="h-4 w-4" />
             {isRu ? GROUP_LABELS.product.ru : GROUP_LABELS.product.en}
           </DropdownMenuLabel>
-          {productTypes.map((type) => (
-            <DropdownMenuItem
-              key={type.id}
-              onClick={() => handleSelect(type)}
-              className="cursor-pointer py-2.5"
-            >
-              <div className={cn('p-1.5 rounded-none mr-3', type.color)}>
-                {type.icon}
-              </div>
-              <div className="flex flex-col">
-                <span className="font-medium">
-                  {isRu ? type.labelRu : type.labelEn}
-                </span>
-                <span className="text-xs text-muted-foreground">
-                  {isRu ? type.descriptionRu : type.descriptionEn}
-                </span>
-              </div>
-            </DropdownMenuItem>
-          ))}
+          {productTypes.map(renderContentType)}
         </DropdownMenuGroup>
 
         <DropdownMenuSeparator />
@@ -349,25 +333,7 @@ export function ContentCreatorMenu({
             <Home className="h-4 w-4" />
             {isRu ? GROUP_LABELS.property.ru : GROUP_LABELS.property.en}
           </DropdownMenuLabel>
-          {propertyTypes.map((type) => (
-            <DropdownMenuItem
-              key={type.id}
-              onClick={() => handleSelect(type)}
-              className="cursor-pointer py-2.5"
-            >
-              <div className={cn('p-1.5 rounded-none mr-3', type.color)}>
-                {type.icon}
-              </div>
-              <div className="flex flex-col">
-                <span className="font-medium">
-                  {isRu ? type.labelRu : type.labelEn}
-                </span>
-                <span className="text-xs text-muted-foreground">
-                  {isRu ? type.descriptionRu : type.descriptionEn}
-                </span>
-              </div>
-            </DropdownMenuItem>
-          ))}
+          {propertyTypes.map(renderContentType)}
         </DropdownMenuGroup>
       </DropdownMenuContent>
     </DropdownMenu>

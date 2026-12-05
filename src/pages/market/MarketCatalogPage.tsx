@@ -1,3 +1,4 @@
+import { marketplaceCategoryIcon } from '@/lib/marketplaceCategoryIcon';
 import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -16,27 +17,7 @@ import { GlobalPreferencesControls } from '@/components/uno/GlobalPreferencesCon
 import { UnifiedHeader } from '@/components/shared/UnifiedHeader';
 
 // Fallback icons
-const getCategoryIcon = (slug: string): string => {
-  const icons: Record<string, string> = {
-    'fruits-vegetables': '🥬',
-    'dairy-eggs': '🥛',
-    'meat': '🥩',
-    'seafood': '🦐',
-    'bakery': '🥖',
-    'beverages': '🥤',
-    'snacks': '🍿',
-    'organic': '🌿',
-    'frozen': '❄️',
-    'pantry': '🏺',
-    'baby': '👶',
-    'household': '🏠',
-    'personal-care': '🧴',
-    'pet-supplies': '🐕',
-    'electronics': '📱',
-    'fashion': '👔',
-  };
-  return icons[slug] || '📦';
-};
+
 
 const MarketCatalogPage = () => {
   const navigate = useNavigate();
@@ -136,7 +117,7 @@ const MarketCatalogPage = () => {
                       />
                     ) : (
                       <div className="w-12 h-12 rounded-none bg-muted flex items-center justify-center text-2xl shrink-0">
-                        {category.icon || getCategoryIcon(category.slug)}
+                        {category.icon || marketplaceCategoryIcon(category.slug)}
                       </div>
                     )}
                     

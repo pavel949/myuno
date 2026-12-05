@@ -1,3 +1,4 @@
+import { marketplaceCategoryIcon } from '@/lib/marketplaceCategoryIcon';
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -9,27 +10,7 @@ import { CategoryDrawer } from './CategoryDrawer';
 import { cn } from '@/lib/utils';
 
 // Fallback category icon mapping
-const getCategoryFallbackIcon = (slug: string) => {
-  const icons: Record<string, string> = {
-    'fruits-vegetables': '🥬',
-    'dairy-eggs': '🥛',
-    'meat': '🥩',
-    'seafood': '🦐',
-    'bakery': '🥖',
-    'beverages': '🥤',
-    'snacks': '🍿',
-    'organic': '🌿',
-    'frozen': '❄️',
-    'pantry': '🏺',
-    'baby': '👶',
-    'household': '🏠',
-    'personal-care': '🧴',
-    'pet-supplies': '🐕',
-    'electronics': '📱',
-    'fashion': '👔',
-  };
-  return icons[slug] || '📦';
-};
+
 
 const MAX_VISIBLE_CATEGORIES = 3;
 
@@ -132,7 +113,7 @@ export function CategoryRibbon() {
           {visibleCategories.map(category => (
             <RibbonButton
               key={category.id}
-              emoji={category.icon || getCategoryFallbackIcon(category.slug)}
+              emoji={category.icon || marketplaceCategoryIcon(category.slug)}
               label={language === 'ru' ? category.name_ru : category.name_en}
               onClick={() => navigate(`/market/category/${category.slug}`)}
             />

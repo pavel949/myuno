@@ -1,3 +1,4 @@
+import { marketplaceCategoryIcon } from '@/lib/marketplaceCategoryIcon';
 import React, { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -16,27 +17,7 @@ import {
 } from '@/hooks/useMarketplace';
 
 // Fallback icons
-const getCategoryIcon = (slug: string): string => {
-  const icons: Record<string, string> = {
-    'fruits-vegetables': '🥬',
-    'dairy-eggs': '🥛',
-    'meat': '🥩',
-    'seafood': '🦐',
-    'bakery': '🥖',
-    'beverages': '🥤',
-    'snacks': '🍿',
-    'organic': '🌿',
-    'frozen': '❄️',
-    'pantry': '🏺',
-    'baby': '👶',
-    'household': '🏠',
-    'personal-care': '🧴',
-    'pet-supplies': '🐕',
-    'electronics': '📱',
-    'fashion': '👔',
-  };
-  return icons[slug] || '📦';
-};
+
 
 interface CategoryAccordionProps {
   searchQuery: string;
@@ -151,7 +132,7 @@ export function CategoryAccordion({ searchQuery, onNavigate }: CategoryAccordion
                 />
               ) : (
                 <div className="w-9 h-9 rounded-none bg-muted flex items-center justify-center text-lg shrink-0">
-                  {category.icon || getCategoryIcon(category.slug)}
+                  {category.icon || marketplaceCategoryIcon(category.slug)}
                 </div>
               )}
               
@@ -193,7 +174,7 @@ export function CategoryAccordion({ searchQuery, onNavigate }: CategoryAccordion
                   />
                 ) : (
                   <div className="w-9 h-9 rounded-none bg-muted flex items-center justify-center text-lg shrink-0">
-                    {category.icon || getCategoryIcon(category.slug)}
+                    {category.icon || marketplaceCategoryIcon(category.slug)}
                   </div>
                 )}
                 

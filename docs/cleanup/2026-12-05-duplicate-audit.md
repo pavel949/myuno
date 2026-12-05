@@ -1,0 +1,71 @@
+# Source duplication and canonical-route cleanup — 2026-12-05
+
+Baseline: main `44885a83f8e85b1f02a6723950d53867d4023adc`, tree `ec4a2ce7105fc79bd3b039506682c5a00dee9095`.
+Scope: application source and Supabase Edge source; excludes test folders and test/spec files. No live records, schema, privileges, payment flows or Edge deployments changed.
+
+## Reproduce
+
+```
+node scripts/qa/duplicate-source-audit.mjs
+node scripts/qa/duplicate-source-audit.mjs --frontend-only
+node --test scripts/qa/duplicate-source-audit.test.mjs
+```
+
+The TypeScript scanner groups function bodies of at least 70 tokens after removing comments/whitespace. Exact groups retain identifiers and literal values. Identifier-normalized matches are investigation candidates, not evidence that business behavior can be merged. Whole-file hashes include CSS. These commands do not establish dead-code safety, security equivalence or runtime correctness and are not an enforced CI duplication budget.
+
+| Measure | Baseline | After cleanup |
+| --- | ---: | ---: |
+| Application + Edge TS/TSX source files | 2,816 | 2,818 |
+| Exact repeated body groups, application + Edge | 36 | 33 |
+| Identifier-normalized candidate groups, application + Edge | 54 | 51 |
+| Exact repeated body groups, frontend | 31 | 28 |
+| Identifier-normalized candidate groups, frontend | 49 | 46 |
+| Explicit `as any` / equivalent casts, application + Edge | 515 | 515 |
+| Explicit casts, frontend | 466 | 466 |
+| Identical browser/Edge file pairs | 3 | 3 |
+
+Tests and audit tooling intentionally add code. This is a reduction in repeated implementation, not a claim that the entire repository shrank or that loading got faster.
+
+## Implemented
+
+- Six landing pages share choice-card and statistics rendering. Each page retains its content, choices, SEO and destination URLs.
+- Four marketplace surfaces share the same category-icon lookup. Unknown and prototype-property names now reliably return the fallback icon instead of an unrenderable inherited object/function.
+- Three content-creation groups share their menu-item renderer; provider identity, content type and action query remain unchanged.
+- These nineteen repeated implementations become four shared implementations, removing fifteen copies.
+- `/mc/quick-expense` becomes a replacement alias for `/mc/expenses/quick`; `/property/commercial/browse` and `/property/land/browse` similarly use their established base catalogues. No old URL is removed. The shared redirect retains repeated query parameters, hash and router state. Parent routes/guards remain intact. These are client router redirects, not claims of HTTP 301/308 responses.
+- Added parity coverage for the intentionally mirrored browser/Edge related-property contract.
+
+## Route review
+
+The register contains 719 route declarations and four identical-path groups. `/property`, `/developer-portal`, `/mc` and `/capital` are legitimate parent layouts and child index routes. Removing either would break layout or access scope. The apparent `/discover/:goal` collision expands into four concrete goal paths; the generic `:code` fallback remains separate. The scanner expands mapped variants before reporting candidates.
+
+The same component under different URLs is not automatically a duplicate: investment operation tabs, cluster-specific surfaces, persona entry points, create/edit steps and property-scoped inventory retain distinct context. Three proven equivalent entry aliases were consolidated as above. No claim is made that every legacy alias has been semantically certified.
+
+## Preserved intentionally / next priorities
+
+- Browser/Edge mirrors: hotel quote, property inventory and related-property ranking. Different packaging contexts make deletion unsafe; parity tests protect their contracts.
+- Cart callbacks remain separate pending explicit review of currency assumptions and offer context. This cleanup does not change prices or monetary authority.
+- Thirteen frontend files exceed 1,000 lines, including configuration and dictionaries; line count alone does not justify splitting them. Prioritize large behavioral components such as listing wizard and contact detail using contract tests.
+- Improve typing at domain boundaries before mechanically removing 466 frontend `any` casts. They are debt, not proof of 466 bugs.
+- The remaining 33 exact-body groups and 51 similarity groups are a review queue, not thirty-three independently verified defects.
+
+## Quality assessment
+
+Expert rubric, five dimensions worth ten points each. Percent means score divided by fifty, not a measured percentage of correct code or production readiness. Catalogue completeness is excluded.
+
+| Dimension | Before | After |
+| --- | ---: | ---: |
+| Duplication and reuse | 6 | 7 |
+| Canonical routing and context preservation | 8 | 9 |
+| Architectural boundaries | 8 | 8 |
+| Typing and maintainability | 6 | 6 |
+| Verification and change safety | 9 | 9 |
+| **Total** | **37/50 (74%)** | **39/50 (78%)** |
+
+## Verification
+
+- 70 focused Vitest tests passed across seven files: actual landing components in RU/EN, provider-bound creation, category fallback, actual MC/property route groups, shared redirect contracts and browser/Edge recommendation parity.
+- Two scanner regression tests passed, including test-file exclusion and mapped-route collision handling.
+- Full TypeScript check passed. Standard isolated Vite build passed (prerender explicitly skipped); changed tracked TypeScript lint reported zero errors and three existing warnings. Exact-commit CI results must be reported with the reviewed revision; a focused green run is not an aggregate or production certificate.
+- Isolated route tests replace page bodies and transition chrome, retaining the actual route groups. They prove alias routing/context behavior, not authenticated production permissions or persisted transactions.
+- No real inquiry/order was submitted. No production release performed for this cleanup.

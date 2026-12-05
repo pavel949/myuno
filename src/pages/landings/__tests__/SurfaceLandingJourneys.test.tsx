@@ -8,6 +8,8 @@ import ManageSurfaceLandingPage from '../ManageSurfaceLandingPage';
 import InvestSurfaceLandingPage from '../InvestSurfaceLandingPage';
 import LegalSurfaceLandingPage from '../LegalSurfaceLandingPage';
 import BuildSurfaceLandingPage from '../BuildSurfaceLandingPage';
+import InvestorLandingPage from '../InvestorLandingPage';
+import SecondHomeLandingPage from '../SecondHomeLandingPage';
 import { buildSurfaceSeo } from '@/lib/landings/surfaceLandingSeo';
 
 const fixture = vi.hoisted(() => ({ language: 'en' }));
@@ -26,6 +28,21 @@ function CurrentRoute() {
 }
 
 describe.each(['en', 'ru'] as const)('%s scenario landing journeys', language => {
+ it.each([
+  [ArriveSurfaceLandingPage, 'Airport transfer', 'Трансфер из аэропорта', '/transport'],
+  [InvestSurfaceLandingPage, 'Off-plan & new builds', 'Off-plan и новостройки', '/newbuilds'],
+  [ManageSurfaceLandingPage, 'Calendar & channels', 'Календарь и каналы', '/mc/calendar'],
+  [LegalSurfaceLandingPage, 'Visa & immigration', 'Виза и иммиграция', '/visa'],
+  [InvestorLandingPage, 'Off-plan & resale deals', 'Новостройки и resale', '/new-developments'],
+  [SecondHomeLandingPage, 'Find your home', 'Подобрать дом', '/property/browse?mode=buy'],
+ ] as const)('retains the actual landing choice destination %s', (Page, en, ru, destination) => {
+  fixture.language = language;
+  render(<MemoryRouter><Page /><CurrentRoute /></MemoryRouter>);
+  const label = screen.getByRole('heading', { name: language === 'ru' ? ru : en, level: 3 });
+  fireEvent.click(label.closest('button')!);
+  expect(screen.getByTestId('current-route').textContent).toBe(destination);
+ });
+
  it('labels the arrival action for the area guide it actually opens', () => {
   fixture.language = language;
   render(<MemoryRouter initialEntries={['/for/arrive']}><ArriveSurfaceLandingPage /><CurrentRoute /></MemoryRouter>);

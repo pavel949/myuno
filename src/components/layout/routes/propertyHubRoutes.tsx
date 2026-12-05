@@ -1,3 +1,4 @@
+import { CanonicalPublicRedirect } from '@/components/routing/CanonicalPublicRedirect';
 /**
  * Property Hub child routes — extracted from AnimatedRoutes.
  * Rendered as nested children of /property under PropertyHub layout.
@@ -116,12 +117,12 @@ export const propertyHubRoutes = (
 
     {/* Commercial RE — persona-gated in nav, open via URL */}
     <Route path="commercial" element={<LazyPage><Pages.CommercialIndex /></LazyPage>} />
-    <Route path="commercial/browse" element={<LazyPage><Pages.CommercialIndex /></LazyPage>} />
+    <Route path="commercial/browse" element={<CanonicalPublicRedirect to={APP_ROUTES.COMMERCIAL} />} />
     <Route path="commercial/:id" element={<LazyPage><Pages.CommercialDetail /></LazyPage>} />
 
     {/* Land Plots — persona-gated in nav, open via URL */}
     <Route path="land" element={<LazyPage><Pages.LandIndex /></LazyPage>} />
-    <Route path="land/browse" element={<LazyPage><Pages.LandIndex /></LazyPage>} />
+    <Route path="land/browse" element={<CanonicalPublicRedirect to={APP_ROUTES.LAND} />} />
     <Route path="land/:id" element={<LazyPage><Pages.LandDetail /></LazyPage>} />
 
     {/* Hotels — operational hospitality (uses CommercialDetail for individual listings) */}
