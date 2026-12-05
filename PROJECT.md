@@ -231,6 +231,8 @@ Passing tests is evidence, **not automatic approval**. Never start the next crit
 **Final rule:** when speed conflicts with canonical integrity, preserve canonical truth. When documentation conflicts with evidence, preserve evidence and update documentation.
 
 ### Service navigation situation mapping (2026-11-18)
+
+Disabled product commerce is excluded from service discovery using the same launch admission as product pages, independently of focus mode. While restaurants and delivery are hidden, their legacy links resolve to the unfiltered services hub rather than an empty food category. This is navigation-only: it does not activate commerce, modify catalogue records or remove existing routes.
 Public service situation filters consume `catalog_life_map` service identities and active `life_situations` through `useCatalogFromDB`. Existing generated deterministic service UUIDs remain canonical; explicit slug aliases do not create duplicate entities. Admin LifeOS mapping edits invalidate catalogue caches. A successful empty mapping is authoritative; static situation tags are degraded loading/error fallback only. Menu parent placement is edited in Master Catalogue; this is distinct from property/project relations and experience topics.
 
 ### Concierge request delivery contract (approved target; activation pending)

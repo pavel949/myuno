@@ -8,6 +8,17 @@ beforeEach(() => setFocusModeActive(false));
 afterEach(() => setFocusModeActive(true));
 const categories = serviceDiscoveryCategories(CATEGORIES, false);
 const blank = { query: '', category: '', situation: '' };
+it.each([true, false])('excludes disabled product commerce for focus=%s without hiding working categories', focus => {
+  const parent = CATEGORIES[0];
+  const source = [{ ...parent, id: 'cat-food-entertainment' as CategoryEntry['id'], services: [
+    { ...parent.services[0], id: 'market', path: '/market', status: 'available' as const },
+    { ...parent.services[0], id: 'market-product', path: '/market/product/example?ref=old', status: 'available' as const },
+  ] }];
+  expect(serviceDiscoveryCategories(source, focus)).toEqual([]);
+  const projected = serviceDiscoveryCategories(CATEGORIES, focus);
+  expect(projected.flatMap(category => category.services).some(service => service.path === '/market')).toBe(false);
+  expect(projected.flatMap(category => category.services).some(service => service.path === '/flowers')).toBe(true);
+});
 describe('canonical service projections and URL state', () => {
   it('keeps literal search words separate from category reset tokens', () => {
     const start = new URLSearchParams('ref=fixture&category=cat-home-services');
